@@ -1,5 +1,5 @@
 \documentclass[11pt]{article}
-\usepackage[hmargin=1in,vmargin=.92in]{geometry}
+\usepackage[a4paper,hmargin=23mm,vmargin=22mm]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[round]{natbib}
 \usepackage{microtype,needspace}
@@ -7,14 +7,11 @@
 \pgfplotsset{compat=1.18}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={When Do Past Errors Calibrate Future Forecasts?},pdfauthor={Peter Cotton}}
-\newtheorem{proposition}{Proposition}
-\newtheorem{corollary}[proposition]{Corollary}
+\newtheorem{corollary}{Corollary}
 \newcommand{\Prob}{\mathbb P}
 \newcommand{\E}{\mathbb E}
 \newcommand{\R}{\mathbb R}
-\DeclareMathOperator{\Unif}{Unif}
 \DeclareMathOperator{\sgn}{sgn}
-\newcommand{\given}{\,\vert\,}
 \title{When Do Past Errors Calibrate Future Forecasts?\\[3pt]
   \large The limits of drift detection in split conformal prediction}
 \author{Peter Cotton\\\texttt{peter.cotton@microprediction.com}}
@@ -24,104 +21,148 @@
 \maketitle
 
 \begin{abstract}
-Can a forecaster justify continued use of a historical calibration law by
-monitoring new errors for drift? Ordinary split conformal prediction guarantees
-marginal coverage under exchangeability of the calibration and future scores.
-We show how little a successful drift check can establish about that premise.
-The same calibration history admits two continuations with 95\% and 47.5\%
-coverage. Even after observing new outcomes, an absolute-error monitor can miss
-a change at every sample size. For a wider class of low-degree polynomial
-monitors, a result of Wan et al.\ gives a quantitative limit: in its
-hidden-direction regime, a level-5\% test passes a changed distribution with
-probability at least 84\%. These results distinguish the evidence needed to
-apply a coverage guarantee from the guarantee itself.
+Wan et al.\ (2026) bound the power of detecting a non-Gaussian component in
+an unknown direction. We apply their result to split conformal prediction:
+how much evidence does a passed drift check provide for continued use of a
+calibration law? Even with the reference law known exactly, every low-degree
+polynomial threshold monitor with a 5\% false-alarm budget passes the changed
+law at least 84\% of the time in their regime, averaged over the hidden
+direction. A pass can move even prior odds to at most about 53:47 in favor
+of the old law. This limits what a forecaster can infer from a quiet monitor
+when invoking a coverage guarantee.
 \end{abstract}
 
-\section{What warrants using the past?}
-Suppose a forecaster issues a point forecast before each outcome arrives.
-On 99 held-out cases the forecaster has recorded the errors, actual minus
-forecast. Tomorrow's point forecast is 100. One proposal is to take the 95th
-smallest of the 99 absolute errors, call it $Q$, and report $[100-Q,100+Q]$.
-Once the records are in hand, this calculation is unambiguous. The question
-is what licenses calling the result a 95\% interval \emph{for tomorrow}.
-
-In ordinary split conformal regression, one sample fits a predictor
-$\widehat f$ and a separate sample calibrates it \citep{lei}. Keep
-$\widehat f$ fixed. For $B$ calibration cases define
-$R_i=Y_i-\widehat f(X_i)$ and $S_i=|R_i|$. At miscoverage level $\alpha$, take
+\section{What evidence would justify using yesterday's errors?}
+A forecaster has 99 held-out errors, recorded after fitting a point predictor
+$\widehat f$. She takes the 95th smallest absolute error, $Q$, and reports
+tomorrow's forecast plus or minus $Q$. More generally, with $B$ held-out
+scores $S_i=|Y_i-\widehat f(X_i)|$, ordinary split conformal regression
+\citep{lei} uses
 \begin{equation}\label{eq:interval}
- j=\lceil(B+1)(1-\alpha)\rceil,\qquad Q=S_{(j)},\qquad
- C(x)=[\widehat f(x)-Q,\widehat f(x)+Q],
+  j=\lceil(B+1)(1-\alpha)\rceil,\qquad Q=S_{(j)},\qquad
+  C(x)=[\widehat f(x)-Q,\widehat f(x)+Q],
 \end{equation}
-where $S_{(j)}$ is the $j$th smallest score and $S_{(B+1)}=+\infty$.
-The next interval covers exactly when $S_*=|Y_*-\widehat f(X_*)|\le Q$.
+with $S_{(B+1)}=+\infty$. If the calibration and next scores are exchangeable
+given training, the next score's rank is uniform in the absence of ties.
+The interval therefore has marginal coverage $j/(B+1)$, exactly 95\% in
+this example. Ties can make coverage conservative.
 
-The usual sufficient assumption is that, conditional on training, the $B$
-calibration scores and $S_*$ are \emph{exchangeable}: permuting their labels
-leaves their joint law unchanged. With no ties, the rank of $S_*$ among the
-$B+1$ scores is then uniform. Coverage is $j/(B+1)$, averaged over the
-calibration cases and the new case. Ties can only make the interval more
-conservative. This argument needs no parametric error model. It also makes
-no assertion that the finite empirical distribution \emph{equals} the future
-error law, or that coverage conditional on these particular 99 errors is 95\%.
+Suppose the forecaster keeps this interval only if a batch of fresh errors
+passes a drift check. How much support does a pass give her for invoking the
+rank argument? We use \citet[Corollary~3.2]{wan}, building on \citet{dk}, to
+answer that question. Coverage guarantees allowing specified forms of drift
+are a separate approach \citep{barber}.
 
-Can we check the assumption? Before deployment we have only the calibration
-history. After deployment we can also look for drift in fresh errors.
+\section{The hidden-direction experiment of Wan et al.}
+Each fresh observation is a vector of errors on $d$ forecasts. In the
+reference regime the $n$ vectors are independent $N(0,I_d)$ draws. In the
+changed regime one linear combination of the errors has a non-Gaussian law.
+Its direction $v$ is drawn uniformly on the unit sphere \emph{once}, kept
+hidden from the monitor, and shared by every observation. Given $v$, draw
+the observations independently according to
+\begin{equation}\label{eq:model}
+ X=\xi v+W,\qquad W\sim N(0,I_d-vv^\top),\qquad W\ \text{independent of }\xi .
+\end{equation}
+The law of $\xi$ matches the first $m$ Gaussian moments. In the family of
+\citet[Proposition~3.6]{wan}, it changes only between $-2$ and $2$ standard
+deviations. For each $v$, the total variation distance from the reference is
+$2\varphi(2)\approx0.108$, with $\varphi$ the standard Gaussian density.
+Some event therefore changes probability by almost eleven percentage points.
+Which event reveals this depends on $v$.
 
-\section{One calibration history, two futures}
-Even a record of independent past errors cannot establish how the next error
-will be generated. Consider two deployments with exactly the same calibration
-sample $R_1,\ldots,R_{99}$, drawn independently from $\Unif[-1,1]$. Let $U$ be
-a fresh independent draw from that law. Each deployment uses the same fitted
-forecast and the same realized interval from \eqref{eq:interval}.
+Give the monitor the reference law, the alternative family and the entire
+batch. It may threshold any polynomial of total degree at most $k$ in all
+$nd$ measurements.
 
-\begin{proposition}[Indistinguishable histories]\label{prop:two}
-If the next error is $U$, the interval has marginal coverage $0.95$. If the
-next error is $2U$, it has marginal coverage $0.475$. Any diagnostic using
-only the calibration history has the same distribution in both deployments.
-\end{proposition}
+Write $\alpha_0$ for its actual
+false-alarm probability and $\beta$ for its power, the chance of raising an
+alarm in the changed regime, averaged over $v$ and the data. Wan et al.\ show
+that for every such test
+\begin{equation}\label{eq:wan}
+                         |\beta-\alpha_0|\le 0.11 .
+\end{equation}
+Their conditions are even $m\ge2$, $k\ge 1$, $0<c<1/4$, sufficiently large
+$d$ as specified in their Corollary~3.2, and $m,k\le d^{c/8}$,
+$n\le d^{(1/4-c)m}$. The guarantee ranges over the whole class, including
+the test with the highest power at a given false-alarm budget.
+
+\subsection*{From their theorem to a split conformal alarm}
+Treat one batch as one case. Fit a polynomial score independently, then
+calibrate it on $B$ clean, independent batches of size $n$. The training
+and calibration data have the same law in both regimes and are independent
+of the test batch and its hidden direction. For calibration scores
+$T_1,\ldots,T_B$ and fresh score $T$, the conformal alarm \citep{bates}
+fires when
+\begin{equation}\label{eq:p}
+                 \frac{1+\#\{b:T_b\ge T\}}{B+1}\le\alpha .
+\end{equation}
+Under the reference law this rank rule has $\alpha_0\le\alpha$, including ties.
+
+\Needspace{7\baselineskip}
+\begin{corollary}[Probability of passing after a change]\label{cor:power}
+Under the conditions of \eqref{eq:wan}, if the fitted score has degree at most
+$k$ in the test batch, then
+\begin{equation}\label{eq:pass}
+ \Prob(\text{pass}\mid\text{changed law})=1-\beta
+                 \;\ge\;1-\alpha_0-0.11\;\ge\;1-\alpha-0.11 .
+\end{equation}
+\end{corollary}
 \begin{proof}
-The 99 absolute calibration errors are uniform on $[0,1]$. Their 95th order
-statistic has mean $95/100$. Given $Q=q$, the two coverage probabilities are
-$\Prob(|U|\le q)=q$ and $\Prob(|2U|\le q)=q/2$. Average over $Q$. The
-calibration records are identical by construction, so any function of them
-takes the same value in both cases.
+Fix the training and calibration data. Equation~\eqref{eq:p} thresholds a
+fixed polynomial, or never fires. A strict threshold is the complement of a
+weak threshold, which preserves the absolute gap in \eqref{eq:wan}. Apply
+that bound for each fixed training and calibration set, then average over
+their common law. The conformal false-alarm guarantee gives the last inequality.
 \end{proof}
 
-Both continuations have mean zero and are independent of the past. Even
-infinitely many calibration observations would identify only the historical
-law. Randomly reserving one of 100 cases makes the held-out rank uniform by
-design when scores are distinct and fixed before the draw. Forecasting the
-last case in calendar time offers no such randomization. A guarantee allowing
-drift needs additional structure \citep{barber}.
+\section{What a pass tells the forecaster}
+Imagine 100 deployments in which the change has \emph{already happened}.
+In each deployment it persists throughout the test batch. A forecaster runs
+the monitor once and keeps the historical calibration whenever it passes.
+At a 5\% false-alarm budget, \eqref{eq:pass} says she keeps using the old law
+in at least 84 of those 100 changed deployments \emph{on average}. She has
+seen new outcomes in every case. The reference distribution is known exactly.
+Even the best permitted score can sound the alarm in at most 16 of them.
+The test batch can itself be large. For eight matched moments and fixed
+degree, the same bound holds with $\lfloor d^{2-\varepsilon}\rfloor$ fresh
+vectors for any fixed $0<\varepsilon<2$ and sufficiently large $d$
+(take $c=\varepsilon/8$). All those vectors carry the same hidden direction.
 
-There is a precise way to see where the assumption enters. Write $\mathcal C$
-for the calibration record and $G_{\mathcal C}(s)=\Prob(S_*\le s\mid
-\mathcal C)$ for the future score distribution, still conditional on training.
-Actual deployment coverage is
-\begin{equation}\label{eq:future}
-                 \Prob\{Y_*\in C(X_*)\}=\E[\,G_{\mathcal C}(Q)\,].
-\end{equation}
-The record determines $Q$. Choosing between the two values of
-$G_{\mathcal C}(Q)$ in Proposition~\ref{prop:two} requires information the
-record does not contain.
+How reassuring should a pass be? Suppose the forecaster initially gives
+equal odds to the reference regime and this particular changed regime. The
+factor by which a pass multiplies the odds in favor of the reference is at most
+\[
+ \frac{\Prob(\text{pass}\mid\text{reference})}
+      {\Prob(\text{pass}\mid\text{changed law})}
+ \le \frac{1-\alpha_0}{1-\alpha_0-0.11}
+ \le \frac{0.95}{0.84}\approx1.13 .
+\]
+Thus a pass can raise a 50\% belief in the reference regime to at most
+$0.95/(0.95+0.84)\approx53.1\%$. If she is confident afterward that the old
+law still applies, most of that confidence had to come from something other
+than this pass. The calculation concerns the binary decision reported by
+the monitor and the two specified hypotheses.
 
-\section{Can observed coverage validate the premise?}
-Once new outcomes arrive, one can audit the fraction of intervals that cover.
-What would perfect agreement with the nominal coverage establish about the
-signed errors? For absolute-error intervals, even checking \emph{every}
-coverage level can miss a change.
+Moving the cutoff cannot repair the tradeoff. To catch 80\% of these changes
+with a test in this class, \eqref{eq:wan} requires a false-alarm probability of
+at least $0.80-0.11=0.69$. A policy that suspends the old calibration on such
+an alarm would also suspend it in at least 69\% of unchanged deployments.
+This is why the power bound matters to someone using conformal intervals:
+one cannot turn a quiet monitor into evidence for the required stability
+simply by tuning the alarm.
 
-Let $\varphi$ be the standard Gaussian density. Consider the alternative density
-\begin{equation}\label{eq:density}
-       a(z)=\varphi(z)+\varphi(2)\,\sgn(z^3-2z)\,
-                        \mathbf{1}_{\{|z|\le2\}} .
-\end{equation}
-This is the $m=2$ case of \citet[Proposition~3.6]{wan}. The perturbation
-integrates to zero and $a$ is nonnegative since $\varphi(z)\ge\varphi(2)$ on
-$[-2,2]$. The alternative preserves the Gaussian mean and
-variance. It transfers $\varphi(2)\approx0.054$ probability from $(0,1)$ to
-$(-1,0)$, with compensating changes elsewhere.
+\subsection*{Which changes matter for the interval?}
+A changed error law can preserve the coverage of a particular interval.
+Figure~\ref{fig:fold} illustrates this with the $m=2$ construction of
+\citet[Proposition~3.6]{wan}. Its signed density adds
+$\varphi(2)\sgn(z^3-2z)\mathbf{1}_{\{|z|\le2\}}$ to $\varphi(z)$. The
+perturbation is odd, so folding at zero cancels it exactly. Every symmetric
+absolute-error interval retains its coverage, and any monitor seeing only
+these magnitudes has power equal to its false-alarm rate at every sample size.
+For a one-sided upper forecast the same change matters: at the Gaussian
+95th percentile $q\approx1.645$, the miss rate becomes
+$0.05+(2-q)\varphi(2)\approx6.92\%$. The identical absolute errors offer
+no warning of the deterioration on that side.
 
 \begin{figure}[htbp]
 \centering
@@ -152,113 +193,14 @@ at zero adds the densities at $r$ and $-r$. The two right-hand curves
 coincide at every magnitude.}\label{fig:fold}
 \end{figure}
 
-\Needspace{6\baselineskip}
-\begin{proposition}[Identical absolute errors]\label{prop:fold}
-If the calibration errors are Gaussian and an independent future error has
-density \eqref{eq:density}, every absolute-error interval has its original
-coverage for every fixed cutoff. The same holds for its split conformal cutoff.
-\end{proposition}
-\begin{proof}
-The perturbation is odd. For $r>0$, $a(r)+a(-r)=2\varphi(r)$, exactly the
-Gaussian absolute-error density. Integrating to any cutoff gives the same
-coverage. Condition on the independent calibration cutoff and then average.
-\end{proof}
-
-Thus a failure of the signed-error model and a failure of interval coverage
-are different events. Proposition~\ref{prop:two} changes the law of the score
-and breaks coverage. Proposition~\ref{prop:fold} changes the signed law while
-preserving the score law and the symmetric interval's coverage. The distinction
-matters for a one-sided forecast. Let $q=\Phi^{-1}(0.95)\approx1.645$ be
-the Gaussian upper cutoff, the limit of a one-sided split conformal cutoff
-calibrated on independent Gaussian signed errors. Since $\sqrt{2}<q<2$,
-\[
-  \Prob_a(Z>q)=0.05+(2-q)\varphi(2)\approx0.0692.
-\]
-The upper miss rate rises from 5\% to 6.92\%. An audit retaining only absolute
-errors remains exactly blind, however many new errors it receives.
-
-\section{Can a passed drift test justify continued calibration?}
-Could a monitor inspecting \emph{all} coordinates of fresh forecast errors do
-better? Grant it complete knowledge of the historical law, so that its only
-task is detecting a change.
-
-Under the null, $n$ independent test observations are standard Gaussian
-vectors in $\R^d$. Under the alternative, one direction $v$ is drawn uniformly
-from the unit sphere, kept hidden from the detector, and shared by all $n$
-observations. Conditional on $v$, draw each observation independently as
-\[
- X=\xi v+W,\qquad W\sim N(0,I_d-vv^\top),\qquad W\ \text{independent of }\xi.
-\]
-Here $\xi$ is non-Gaussian but matches the first $m$ Gaussian moments. Even the
-population mean and covariance then agree for $m\ge2$. This Gaussian null is
-a feature of the detection example. Split conformal coverage itself requires
-no Gaussian assumption. For the odd perturbation in \eqref{eq:density},
-$\|X\|^2=\xi^2+\|W\|^2$ has its null law for every fixed $v$. An alarm based
-only on the individual lengths has power equal to its actual false-alarm
-probability at any sample size. More generally, for each even $m$, the family
-in \citet[Proposition~3.6]{wan} gives a moment-matched alternative whose
-distance in total variation from the reference is $2\varphi(2)\approx0.108$
-for every fixed $v$. Appending independent Gaussian coordinates and rotating
-preserve that distance.
-
-To connect a more general diagnostic to split conformal, treat a whole batch
-as one case. Fit the score independently and calibrate it on $B$ independent
-null batches of size $n$. Training and calibration have the same law under both
-hypotheses, independent of the test batch and its hidden direction. If
-$T_1,\ldots,T_B$ are reference scores and $T$ is the new score, the usual
-conformal alarm \citep{bates} rejects for
-\begin{equation}\label{eq:p}
-          \frac{1+\#\{b:T_b\ge T\}}{B+1}\le\alpha .
-\end{equation}
-This is the same rank comparison as \eqref{eq:interval}. Its false-alarm
-probability $\alpha_0$ is at most $\alpha$ under the null. Its power $\beta$
-is the probability it fires under the alternative, averaged over the hidden
-direction and over all data.
-
-\Needspace{8\baselineskip}
-\begin{corollary}[Probability of passing a drift check]\label{cor:power}
-Suppose that, conditional on training, $T$ is a polynomial of total degree
-at most $k$ in the $nd$ test coordinates. Fix $0<c<1/4$ and even $m\ge2$.
-For $d$ above the threshold in \citet[Corollary~3.2]{wan}, if
-\[
-              m,k\le d^{c/8},\qquad n\le d^{(1/4-c)m},
-\]
-then, under the changed law,
-\begin{equation}\label{eq:pass}
-     \Prob(\text{monitor passes})=1-\beta
-                  \;\ge\;1-\alpha_0-0.11\;\ge\;1-\alpha-0.11 .
-\end{equation}
-\end{corollary}
-\begin{proof}
-Fix the training and calibration data. The rank alarm in \eqref{eq:p} is a
-threshold on $T$ (or never fires). Its rejection set, or its complement for
-a strict inequality, is a degree-$k$ polynomial threshold test.
-\citet{wan} bound the absolute difference of the two rejection probabilities
-by $0.11$ for every such test. Integrating over the common training and
-calibration law preserves this bound. Conformal validity supplies the
-remaining inequality $\alpha_0\le\alpha$.
-\end{proof}
-
-At level 5\%, even the best permitted monitor passes the changed law at
-least 84\% of the time, averaged over the hidden direction. This is the
-probability of a pass \emph{given drift}. Inferring the probability of drift
-given a pass would also require a prior. The bound concerns detection of a
-law change; its effect on a particular interval depends on that interval's
-score. Even at $m=k=2$ the degree condition requires $d>2^{32}$.
-The underlying sample exponent was
-established by \citet{dk}; the explicit degree budget is from \citet{wan}.
-Overlapping forecast windows and sequential stopping rules require a separate
-analysis.
-
-\paragraph{Scope of the guarantee.}
-A forecaster applying \eqref{eq:interval} needs grounds for treating the next
-score as exchangeable with the calibration scores, or another result covering
-the intended deployment. A failed drift check is evidence against the reference
-law. A passed check can support continued use only to the extent that the check
-had power against the departures that matter for the forecast. In the examples
-above, that power can equal the false-alarm rate or exceed it by at most eleven
-percentage points. Neither a large historical sample nor an uneventful
-backtest supplies the missing justification on its own.
+Equation~\eqref{eq:pass} bounds the ability to detect a change in the joint
+error law. The size of any coverage loss depends on how that change affects
+the score used for the interval. The numerical bound also has a restricted
+regime: even at $m=k=2$ the degree condition alone requires $d>2^{32}$. It
+does not give a detection rate for ordinary overlapping forecast windows
+or sequential alarms. When a passed check is offered as grounds for using
+a historical calibration, the relevant question is what probability that
+same check had of passing under a departure that would spoil the forecast.
 
 \begingroup
 \small

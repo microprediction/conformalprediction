@@ -81,23 +81,20 @@
     <a class="card" style="display:inline-block;padding:10px 16px;" href="conformal-anomaly-power.tex">LaTeX source</a>
   </p>
 
-  <h2>What warrants using the past?</h2>
-  <p>A forecaster takes the 95th smallest of 99 held-out absolute errors and uses it as the
-  half-width of tomorrow&rsquo;s interval. If tomorrow&rsquo;s score is exchangeable with the 99
-  calibration scores, its rank among the 100 is uniform in the absence of ties. That gives
-  95% marginal coverage. In two deployments with identical histories, keeping the error scale
-  fixed gives 95% coverage and doubling it gives 47.5%. All errors are independent in both.</p>
-
-  <h2>What a drift check can establish</h2>
-  <p>Once outcomes arrive, a monitor can compare new errors with the calibration law.
-  The paper gives an example in which the one-sided miss rate rises from 5% to 6.92%
-  while every absolute-error threshold still has its original coverage. Even an unlimited
-  sequence of those magnitudes is silent about the change.</p>
-  <p>A separate result concerns monitors that can use all coordinates. For a class of
-  hidden-direction alternatives, in the sample and dimension regime of Wan et al., a
-  low-degree polynomial threshold test with a 5% false-alarm budget passes a changed law
-  at least 84% of the time, averaged over the hidden direction. A pass can justify continued
-  reliance on a reference law only insofar as the test had power against relevant departures.</p>
+  <h2>How often does drift pass the check?</h2>
+  <p>Wan et al. study a change in the distribution of one hidden linear combination of
+  measurements. Their detection theorem has a consequence for a forecaster who keeps using
+  historical calibration whenever a batch of fresh errors passes a drift check.</p>
+  <p>Imagine 100 deployments in which the change has already happened. Even if the monitor
+  knows the Gaussian reference law and uses every coordinate of every new observation, a
+  low-degree polynomial threshold test with a 5% false-alarm budget will let at least 84 of
+  those deployments pass on average, in the paper&rsquo;s sample and dimension regime. The
+  hidden direction stays fixed within each deployment.</p>
+  <p>Between the reference regime and this particular changed regime, a pass can raise an
+  initial 50% belief in the old law to at most about 53%. The paper derives this limit from
+  equation (5), explains what it says about continuing to report a conformal interval,
+  and illustrates why a change in the error law can matter differently for upper and lower
+  misses. <a href="https://arxiv.org/abs/2612.01527">Wan et al. (2026)</a>.</p>
   <p>Related demonstration: <a href="/demos/10-anomaly-pvalues.html">calibrated anomaly detection</a>.</p>
 </div>
 </main>
