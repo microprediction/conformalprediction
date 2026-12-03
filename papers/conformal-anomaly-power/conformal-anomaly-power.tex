@@ -1,0 +1,288 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[round]{natbib}
+\usepackage{microtype,needspace}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={When Do Past Errors Calibrate Future Forecasts?},pdfauthor={Peter Cotton}}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}[proposition]{Corollary}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\DeclareMathOperator{\Unif}{Unif}
+\DeclareMathOperator{\sgn}{sgn}
+\newcommand{\given}{\,\vert\,}
+\title{When Do Past Errors Calibrate Future Forecasts?\\[3pt]
+  \large The limits of drift detection in split conformal prediction}
+\author{Peter Cotton\\\texttt{peter.cotton@microprediction.com}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Can a forecaster justify continued use of a historical calibration law by
+monitoring new errors for drift? Ordinary split conformal prediction guarantees
+marginal coverage under exchangeability of the calibration and future scores.
+We show how little a successful drift check can establish about that premise.
+The same calibration history admits two continuations with 95\% and 47.5\%
+coverage. Even after observing new outcomes, an absolute-error monitor can miss
+a change at every sample size. For a wider class of low-degree polynomial
+monitors, a result of Wan et al.\ gives a quantitative limit: in its
+hidden-direction regime, a level-5\% test passes a changed distribution with
+probability at least 84\%. These results distinguish the evidence needed to
+apply a coverage guarantee from the guarantee itself.
+\end{abstract}
+
+\section{What warrants using the past?}
+Suppose a forecaster issues a point forecast before each outcome arrives.
+On 99 held-out cases the forecaster has recorded the errors, actual minus
+forecast. Tomorrow's point forecast is 100. One proposal is to take the 95th
+smallest of the 99 absolute errors, call it $Q$, and report $[100-Q,100+Q]$.
+Once the records are in hand, this calculation is unambiguous. The question
+is what licenses calling the result a 95\% interval \emph{for tomorrow}.
+
+In ordinary split conformal regression, one sample fits a predictor
+$\widehat f$ and a separate sample calibrates it \citep{lei}. Keep
+$\widehat f$ fixed. For $B$ calibration cases define
+$R_i=Y_i-\widehat f(X_i)$ and $S_i=|R_i|$. At miscoverage level $\alpha$, take
+\begin{equation}\label{eq:interval}
+ j=\lceil(B+1)(1-\alpha)\rceil,\qquad Q=S_{(j)},\qquad
+ C(x)=[\widehat f(x)-Q,\widehat f(x)+Q],
+\end{equation}
+where $S_{(j)}$ is the $j$th smallest score and $S_{(B+1)}=+\infty$.
+The next interval covers exactly when $S_*=|Y_*-\widehat f(X_*)|\le Q$.
+
+The usual sufficient assumption is that, conditional on training, the $B$
+calibration scores and $S_*$ are \emph{exchangeable}: permuting their labels
+leaves their joint law unchanged. With no ties, the rank of $S_*$ among the
+$B+1$ scores is then uniform. Coverage is $j/(B+1)$, averaged over the
+calibration cases and the new case. Ties can only make the interval more
+conservative. This argument needs no parametric error model. It also makes
+no assertion that the finite empirical distribution \emph{equals} the future
+error law, or that coverage conditional on these particular 99 errors is 95\%.
+
+Can we check the assumption? Before deployment we have only the calibration
+history. After deployment we can also look for drift in fresh errors.
+
+\section{One calibration history, two futures}
+Even a record of independent past errors cannot establish how the next error
+will be generated. Consider two deployments with exactly the same calibration
+sample $R_1,\ldots,R_{99}$, drawn independently from $\Unif[-1,1]$. Let $U$ be
+a fresh independent draw from that law. Each deployment uses the same fitted
+forecast and the same realized interval from \eqref{eq:interval}.
+
+\begin{proposition}[Indistinguishable histories]\label{prop:two}
+If the next error is $U$, the interval has marginal coverage $0.95$. If the
+next error is $2U$, it has marginal coverage $0.475$. Any diagnostic using
+only the calibration history has the same distribution in both deployments.
+\end{proposition}
+\begin{proof}
+The 99 absolute calibration errors are uniform on $[0,1]$. Their 95th order
+statistic has mean $95/100$. Given $Q=q$, the two coverage probabilities are
+$\Prob(|U|\le q)=q$ and $\Prob(|2U|\le q)=q/2$. Average over $Q$. The
+calibration records are identical by construction, so any function of them
+takes the same value in both cases.
+\end{proof}
+
+Both continuations have mean zero and are independent of the past. Even
+infinitely many calibration observations would identify only the historical
+law. Randomly reserving one of 100 cases makes the held-out rank uniform by
+design when scores are distinct and fixed before the draw. Forecasting the
+last case in calendar time offers no such randomization. A guarantee allowing
+drift needs additional structure \citep{barber}.
+
+There is a precise way to see where the assumption enters. Write $\mathcal C$
+for the calibration record and $G_{\mathcal C}(s)=\Prob(S_*\le s\mid
+\mathcal C)$ for the future score distribution, still conditional on training.
+Actual deployment coverage is
+\begin{equation}\label{eq:future}
+                 \Prob\{Y_*\in C(X_*)\}=\E[\,G_{\mathcal C}(Q)\,].
+\end{equation}
+The record determines $Q$. Choosing between the two values of
+$G_{\mathcal C}(Q)$ in Proposition~\ref{prop:two} requires information the
+record does not contain.
+
+\section{Can observed coverage validate the premise?}
+Once new outcomes arrive, one can audit the fraction of intervals that cover.
+What would perfect agreement with the nominal coverage establish about the
+signed errors? For absolute-error intervals, even checking \emph{every}
+coverage level can miss a change.
+
+Let $\varphi$ be the standard Gaussian density. Consider the alternative density
+\begin{equation}\label{eq:density}
+       a(z)=\varphi(z)+\varphi(2)\,\sgn(z^3-2z)\,
+                        \mathbf{1}_{\{|z|\le2\}} .
+\end{equation}
+This is the $m=2$ case of \citet[Proposition~3.6]{wan}. The perturbation
+integrates to zero and $a$ is nonnegative since $\varphi(z)\ge\varphi(2)$ on
+$[-2,2]$. The alternative preserves the Gaussian mean and
+variance. It transfers $\varphi(2)\approx0.054$ probability from $(0,1)$ to
+$(-1,0)$, with compensating changes elsewhere.
+
+\begin{figure}[htbp]
+\centering
+\definecolor{alternative}{RGB}{155,62,39}
+\pgfplotsset{density panel/.style={width=.47\textwidth,height=4.3cm,
+ axis lines=left,axis line style={black!50},tick align=outside,
+ tick label style={font=\scriptsize},label style={font=\small},
+ title style={font=\small},samples=60,no marks,enlargelimits=false,
+ ymajorgrids,grid style={black!9}}}
+\begin{tikzpicture}
+\begin{axis}[density panel,title={Signed error $Z$},xmin=-3,xmax=3,ymin=0,ymax=.51,
+ xtick={-2,0,2},ytick={0,.2,.4},ylabel={Density}]
+\foreach \lo/\hi/\offset in {-3/-2/0,-2/-1.414213562/-1,-1.414213562/0/1,0/1.414213562/-1,1.414213562/2/1,2/3/0}{
+  \addplot+[alternative,thick,domain=\lo:\hi] {exp(-x^2/2)/sqrt(2*pi)+\offset*exp(-2)/sqrt(2*pi)};
+}
+\addplot+[black,densely dashed,domain=-3:3] {exp(-x^2/2)/sqrt(2*pi)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[density panel,title={Absolute error $|Z|$},xmin=0,xmax=3,ymin=0,ymax=.85,
+ xtick={0,1,2,3},ytick={0,.4,.8}]
+\addplot+[alternative,line width=1.8pt,domain=0:3] {2*exp(-x^2/2)/sqrt(2*pi)};
+\addplot+[black,densely dashed,domain=0:3] {2*exp(-x^2/2)/sqrt(2*pi)};
+\end{axis}
+\end{tikzpicture}
+\caption{Gaussian (dashed) and alternative (solid) error densities. Folding
+at zero adds the densities at $r$ and $-r$. The two right-hand curves
+coincide at every magnitude.}\label{fig:fold}
+\end{figure}
+
+\Needspace{6\baselineskip}
+\begin{proposition}[Identical absolute errors]\label{prop:fold}
+If the calibration errors are Gaussian and an independent future error has
+density \eqref{eq:density}, every absolute-error interval has its original
+coverage for every fixed cutoff. The same holds for its split conformal cutoff.
+\end{proposition}
+\begin{proof}
+The perturbation is odd. For $r>0$, $a(r)+a(-r)=2\varphi(r)$, exactly the
+Gaussian absolute-error density. Integrating to any cutoff gives the same
+coverage. Condition on the independent calibration cutoff and then average.
+\end{proof}
+
+Thus a failure of the signed-error model and a failure of interval coverage
+are different events. Proposition~\ref{prop:two} changes the law of the score
+and breaks coverage. Proposition~\ref{prop:fold} changes the signed law while
+preserving the score law and the symmetric interval's coverage. The distinction
+matters for a one-sided forecast. Let $q=\Phi^{-1}(0.95)\approx1.645$ be
+the Gaussian upper cutoff, the limit of a one-sided split conformal cutoff
+calibrated on independent Gaussian signed errors. Since $\sqrt{2}<q<2$,
+\[
+  \Prob_a(Z>q)=0.05+(2-q)\varphi(2)\approx0.0692.
+\]
+The upper miss rate rises from 5\% to 6.92\%. An audit retaining only absolute
+errors remains exactly blind, however many new errors it receives.
+
+\section{Can a passed drift test justify continued calibration?}
+Could a monitor inspecting \emph{all} coordinates of fresh forecast errors do
+better? Grant it complete knowledge of the historical law, so that its only
+task is detecting a change.
+
+Under the null, $n$ independent test observations are standard Gaussian
+vectors in $\R^d$. Under the alternative, one direction $v$ is drawn uniformly
+from the unit sphere, kept hidden from the detector, and shared by all $n$
+observations. Conditional on $v$, draw each observation independently as
+\[
+ X=\xi v+W,\qquad W\sim N(0,I_d-vv^\top),\qquad W\ \text{independent of }\xi.
+\]
+Here $\xi$ is non-Gaussian but matches the first $m$ Gaussian moments. Even the
+population mean and covariance then agree for $m\ge2$. This Gaussian null is
+a feature of the detection example. Split conformal coverage itself requires
+no Gaussian assumption. For the odd perturbation in \eqref{eq:density},
+$\|X\|^2=\xi^2+\|W\|^2$ has its null law for every fixed $v$. An alarm based
+only on the individual lengths has power equal to its actual false-alarm
+probability at any sample size. More generally, for each even $m$, the family
+in \citet[Proposition~3.6]{wan} gives a moment-matched alternative whose
+distance in total variation from the reference is $2\varphi(2)\approx0.108$
+for every fixed $v$. Appending independent Gaussian coordinates and rotating
+preserve that distance.
+
+To connect a more general diagnostic to split conformal, treat a whole batch
+as one case. Fit the score independently and calibrate it on $B$ independent
+null batches of size $n$. Training and calibration have the same law under both
+hypotheses, independent of the test batch and its hidden direction. If
+$T_1,\ldots,T_B$ are reference scores and $T$ is the new score, the usual
+conformal alarm \citep{bates} rejects for
+\begin{equation}\label{eq:p}
+          \frac{1+\#\{b:T_b\ge T\}}{B+1}\le\alpha .
+\end{equation}
+This is the same rank comparison as \eqref{eq:interval}. Its false-alarm
+probability $\alpha_0$ is at most $\alpha$ under the null. Its power $\beta$
+is the probability it fires under the alternative, averaged over the hidden
+direction and over all data.
+
+\Needspace{8\baselineskip}
+\begin{corollary}[Probability of passing a drift check]\label{cor:power}
+Suppose that, conditional on training, $T$ is a polynomial of total degree
+at most $k$ in the $nd$ test coordinates. Fix $0<c<1/4$ and even $m\ge2$.
+For $d$ above the threshold in \citet[Corollary~3.2]{wan}, if
+\[
+              m,k\le d^{c/8},\qquad n\le d^{(1/4-c)m},
+\]
+then, under the changed law,
+\begin{equation}\label{eq:pass}
+     \Prob(\text{monitor passes})=1-\beta
+                  \;\ge\;1-\alpha_0-0.11\;\ge\;1-\alpha-0.11 .
+\end{equation}
+\end{corollary}
+\begin{proof}
+Fix the training and calibration data. The rank alarm in \eqref{eq:p} is a
+threshold on $T$ (or never fires). Its rejection set, or its complement for
+a strict inequality, is a degree-$k$ polynomial threshold test.
+\citet{wan} bound the absolute difference of the two rejection probabilities
+by $0.11$ for every such test. Integrating over the common training and
+calibration law preserves this bound. Conformal validity supplies the
+remaining inequality $\alpha_0\le\alpha$.
+\end{proof}
+
+At level 5\%, even the best permitted monitor passes the changed law at
+least 84\% of the time, averaged over the hidden direction. This is the
+probability of a pass \emph{given drift}. Inferring the probability of drift
+given a pass would also require a prior. The bound concerns detection of a
+law change; its effect on a particular interval depends on that interval's
+score. Even at $m=k=2$ the degree condition requires $d>2^{32}$.
+The underlying sample exponent was
+established by \citet{dk}; the explicit degree budget is from \citet{wan}.
+Overlapping forecast windows and sequential stopping rules require a separate
+analysis.
+
+\paragraph{Scope of the guarantee.}
+A forecaster applying \eqref{eq:interval} needs grounds for treating the next
+score as exchangeable with the calibration scores, or another result covering
+the intended deployment. A failed drift check is evidence against the reference
+law. A passed check can support continued use only to the extent that the check
+had power against the departures that matter for the forecast. In the examples
+above, that power can equal the false-alarm rate or exceed it by at most eleven
+percentage points. Neither a large historical sample nor an uneventful
+backtest supplies the missing justification on its own.
+
+\begingroup
+\small
+\setlength{\bibsep}{2pt}
+\begin{thebibliography}{9}
+\bibitem[Lei et~al.(2018)]{lei} Lei, J., G'Sell, M., Rinaldo, A.,
+Tibshirani, R.~J., and Wasserman, L. (2018).
+\href{https://doi.org/10.1080/01621459.2017.1307116}{Distribution-free
+predictive inference for regression}. \emph{JASA}, 113, 1094--1111.
+\bibitem[Barber et~al.(2023)]{barber} Barber, R.~F., Cand\`es, E.~J.,
+Ramdas, A., and Tibshirani, R.~J. (2023).
+\href{https://doi.org/10.1214/23-AOS2276}{Conformal prediction beyond
+exchangeability}. \emph{Annals of Statistics}, 51, 816--845.
+\bibitem[Bates et~al.(2023)]{bates} Bates, S., Cand\`es, E., Lei, L.,
+Romano, Y., and Sesia, M. (2023).
+\href{https://doi.org/10.1214/22-AOS2244}{Testing for outliers with conformal
+$p$-values}. \emph{Annals of Statistics}, 51, 149--178.
+\bibitem[Diakonikolas et~al.(2025)]{dk} Diakonikolas, I., Kane, D.~M.,
+Liu, S., and Pittas, T. (2025).
+\href{https://arxiv.org/abs/2511.19398}{PTF testing lower bounds for
+non-Gaussian component analysis}. arXiv:2511.19398.
+\bibitem[Wan et~al.(2026)]{wan} Wan, M., Liu, D., Hu, Y., et~al. (2026).
+\href{https://arxiv.org/abs/2612.01527}{Untruncated mollification and explicit
+PTF lower bounds for non-Gaussian component analysis}. arXiv:2612.01527.
+\end{thebibliography}
+\endgroup
+\end{document}
