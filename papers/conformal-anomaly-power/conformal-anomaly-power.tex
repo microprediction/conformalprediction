@@ -28,8 +28,10 @@ calibration law? Even with the reference law known exactly, every low-degree
 polynomial threshold monitor with a 5\% false-alarm budget passes the changed
 law at least 84\% of the time in their regime, averaged over the hidden
 direction. A pass can move even prior odds to at most about 53:47 in favor
-of the old law. This limits what a forecaster can infer from a quiet monitor
-when invoking a coverage guarantee.
+of the old law. This bounds the evidence for stability supplied by a pass.
+Actual interval coverage depends on which errors the interval excludes. In a
+separate time-series example, nominal 95\% coverage of a cumulative forecast
+falls below 0.1\% while the daily absolute errors retain their joint law.
 \end{abstract}
 
 \section{What evidence would justify using yesterday's errors?}
@@ -100,19 +102,27 @@ Under the reference law this rank rule has $\alpha_0\le\alpha$, including ties.
 
 \Needspace{7\baselineskip}
 \begin{corollary}[Probability of passing after a change]\label{cor:power}
-Under the conditions of \eqref{eq:wan}, if the fitted score has degree at most
-$k$ in the test batch, then
-\begin{equation}\label{eq:pass}
- \Prob(\text{pass}\mid\text{changed law})=1-\beta
-                 \;\ge\;1-\alpha_0-0.11\;\ge\;1-\alpha-0.11 .
-\end{equation}
+Under the conditions of \eqref{eq:wan}, suppose the fitted score has degree at
+most $k$ in the test batch. A level-$\alpha$ split conformal alarm passes the
+changed law with probability at least $1-\alpha-0.11$.
 \end{corollary}
 \begin{proof}
-Fix the training and calibration data. Equation~\eqref{eq:p} thresholds a
-fixed polynomial, or never fires. A strict threshold is the complement of a
-weak threshold, which preserves the absolute gap in \eqref{eq:wan}. Apply
-that bound for each fixed training and calibration set, then average over
-their common law. The conformal false-alarm guarantee gives the last inequality.
+Let $a_0(D)$ and $a_1(D)$ be the alarm probabilities conditional on the
+training and calibration data $D$, under the reference and changed laws.
+Fixing $D$ makes \eqref{eq:p} a threshold on a fixed polynomial (or an empty
+alarm event). Taking complements handles a strict threshold. Thus
+\eqref{eq:wan} gives $a_1(D)\le a_0(D)+0.11$ at fixed $D$. Averaging over
+the common law of $D$ gives
+\begin{equation}\label{eq:pass}
+\begin{aligned}
+ \Prob(\text{pass}\mid\text{changed law})
+   &= \E_D[1-a_1(D)]              && \text{(condition on $D$)}\\
+   &\ge \E_D[1-a_0(D)-0.11]       && \text{(Wan et al., at fixed $D$)}\\
+   &= 1-\alpha_0-0.11             && \text{(actual false-alarm rate)}\\
+   &\ge 1-\alpha-0.11             && \text{(split conformal validity).}
+\end{aligned}
+\end{equation}
+The last line uses the marginal guarantee $\alpha_0=\E_D[a_0(D)]\le\alpha$.
 \end{proof}
 
 \section{What a pass tells the forecaster}
@@ -151,18 +161,32 @@ This is why the power bound matters to someone using conformal intervals:
 one cannot turn a quiet monitor into evidence for the required stability
 simply by tuning the alarm.
 
-\subsection*{Which changes matter for the interval?}
-A changed error law can preserve the coverage of a particular interval.
-Figure~\ref{fig:fold} illustrates this with the $m=2$ construction of
-\citet[Proposition~3.6]{wan}. Its signed density adds
-$\varphi(2)\sgn(z^3-2z)\mathbf{1}_{\{|z|\le2\}}$ to $\varphi(z)$. The
-perturbation is odd, so folding at zero cancels it exactly. Every symmetric
-absolute-error interval retains its coverage, and any monitor seeing only
-these magnitudes has power equal to its false-alarm rate at every sample size.
-For a one-sided upper forecast the same change matters: at the Gaussian
-95th percentile $q\approx1.645$, the miss rate becomes
-$0.05+(2-q)\varphi(2)\approx6.92\%$. The identical absolute errors offer
-no warning of the deterioration on that side.
+\section{How far can the interval's coverage fall?}
+Let $P$ be the event that the drift monitor passes and $M$ the event that
+the next outcome falls outside the forecast interval. Equation~\eqref{eq:pass}
+bounds $\Prob_1(P)$ in the changed regime. A forecaster who issues the
+interval only after a pass cares about a different quantity:
+\[
+ \Prob_1(\text{interval covers}\mid P)
+       =1-\frac{\Prob_1(M\cap P)}{\Prob_1(P)} .
+\]
+The 84\% bound tells us about the denominator. It supplies neither the joint
+probability in the numerator nor an estimate of the interval's miss rate.
+Two examples show the range of possibilities.
+
+Consider two intervals for the signed component $Z=v^\top X$, fixing its
+orientation for this illustration. Figure~\ref{fig:fold} shows the $m=2$ alternative of
+\citet[Proposition~3.6]{wan}. Its signed density adds the odd perturbation
+$\varphi(2)\sgn(z^3-2z)\mathbf{1}_{\{|z|\le2\}}$ to $\varphi(z)$.
+Folding at zero cancels the perturbation exactly. A symmetric interval with
+95\% reference coverage still covers 95\% under this change, even with an
+independent split conformal cutoff. An upper prediction bound behaves
+differently. At the Gaussian population cutoff $q=\Phi^{-1}(0.95)$, the
+large-calibration limit for a signed-error upper bound, its miss probability
+is $0.05+(2-q)\varphi(2)\approx0.0692$. Coverage falls to 93.08\%, a loss
+of 1.92 percentage points. Reversing the orientation reverses the one-sided
+effect. This calculation concerns a specified projection. The detection
+theorem averages over an unknown direction.
 
 \begin{figure}[htbp]
 \centering
@@ -193,14 +217,71 @@ at zero adds the densities at $r$ and $-r$. The two right-hand curves
 coincide at every magnitude.}\label{fig:fold}
 \end{figure}
 
-Equation~\eqref{eq:pass} bounds the ability to detect a change in the joint
-error law. The size of any coverage loss depends on how that change affects
-the score used for the interval. The numerical bound also has a restricted
-regime: even at $m=k=2$ the degree condition alone requires $d>2^{32}$. It
-does not give a detection rate for ordinary overlapping forecast windows
-or sequential alarms. When a passed check is offered as grounds for using
-a historical calibration, the relevant question is what probability that
-same check had of passing under a departure that would spoil the forecast.
+\paragraph{A coverage bound within Wan et al.'s model.}
+If the interval's own miss event is an admissible polynomial threshold in
+their experiment, \eqref{eq:wan} gives
+$|\Prob_1(M)-\Prob_0(M)|\le0.11$. An interval with at least 95\% reference
+coverage retains at least 84\% marginal coverage, averaged over the hidden
+direction before selecting on a pass. Every fixed portfolio $w$ also retains
+its variance $\|w\|^2$, because the first two moments match. Its quantiles
+can change when it loads on $v$. A portfolio orthogonal to $v$ retains its full
+Gaussian law by \eqref{eq:model}. The dimension assumption matters. Even for
+$m=k=2$ the degree condition alone requires $d>2^{32}$.
+
+\clearpage
+\subsection*{Daily errors look normal while a cumulative forecast fails}
+We now allow a change in covariance, outside Wan et al.'s moment-matched
+model. Suppose the quantity to forecast is a 40-day total. In the reference regime
+the daily forecast errors are independent $N(0,1)$, so the error of the
+total is $N(0,40)$. On 99 independent reference blocks of 40 days each,
+take the 95th smallest absolute total error as the split conformal half-width
+$Q$. A fresh reference total has exactly 95\% marginal coverage.
+
+Now give the daily errors in each new block a common sign. Draw independent
+$G_1,\ldots,G_{40}\sim N(0,1)$ and one independent fair sign $H$ per block.
+Set $R_t=H|G_t|$. Each day's error is still exactly $N(0,1)$, and the entire
+sequence of daily magnitudes is still i.i.d.\ half-normal. A monitor that
+retains only those magnitudes therefore has exactly its original alarm rate,
+even across arbitrarily many blocks. But errors within a block now all add:
+the magnitude of the total is $L=\sum_{t=1}^{40}|G_t|$, with mean about 32,
+whereas the reference standard deviation of the total is only $\sqrt{40}$.
+
+The changed-regime coverage of the original interval is \emph{below one
+tenth of one percent}, including the randomness in its 99 calibration blocks.
+To see this, put $u=3\sqrt{40}$. The cutoff $Q$ exceeds $u$ only if at least
+five reference totals exceed $u$ in magnitude. For the new total, Markov's
+inequality on $e^{-L}$ uses $\E e^{-|G_t|}=2e^{1/2}\Phi(-1)$. Hence
+\[
+\begin{aligned}
+ \Prob_1(L\le Q)
+ &\le \Prob(Q>u)+\Prob_1(L\le u)\\
+ &\le \Prob\{\mathrm{Bin}(99,2\Phi(-3))\ge5\}
+          +e^u[2e^{1/2}\Phi(-1)]^{40}\\
+ &< 0.000009+0.000968 < 0.001 .
+\end{aligned}
+\]
+Even among blocks that pass a level-5\% daily-magnitude check, coverage is
+at most $\Prob_1(L\le Q)/\Prob_1(P)<0.001/0.95<0.11\%$.
+Monitoring the signed totals directly would expose this change. The example
+shows the cost of monitoring the wrong quantity at the wrong horizon.
+
+\paragraph{A portfolio interpretation.}
+Read the 40 coordinates as simultaneous returns on 40 assets, with a fresh
+sign $H$ each period. Every asset retains its full marginal return law.
+For $i\ne j$, the new covariance is
+$\rho=\E[H^2|G_i||G_j|]=(\E|G_i|)^2=2/\pi$. The return covariance and the
+variance of a portfolio with weights $w$ are
+\[
+ \Sigma_1=(1-\rho)I+\rho\mathbf{1}\mathbf{1}^{\top},\qquad
+ w^{\top}\Sigma_1w=(1-\rho)\|w\|^2+\rho(\mathbf{1}^{\top}w)^2 .
+\]
+For fully invested weights, the common factor contributes $\rho$ however
+capital is spread. Equal weights still minimize variance, but their volatility
+is $\sqrt{1+39\rho}\approx5.08$ times its reference value. A position sized
+for 10\% volatility under the old covariance now carries about 51\% on the
+same scale. The split conformal interval for the equal-weight return has the
+same coverage collapse proved above, since averaging scales the return and cutoff equally. A manager knows the portfolio weights and can monitor
+its signed return directly.
 
 \begingroup
 \small

@@ -92,9 +92,24 @@
   hidden direction stays fixed within each deployment.</p>
   <p>Between the reference regime and this particular changed regime, a pass can raise an
   initial 50% belief in the old law to at most about 53%. The paper derives this limit from
-  equation (5), explains what it says about continuing to report a conformal interval,
-  and illustrates why a change in the error law can matter differently for upper and lower
-  misses. <a href="https://arxiv.org/abs/2612.01527">Wan et al. (2026)</a>.</p>
+  equation (5). <a href="https://arxiv.org/abs/2612.01527">Wan et al. (2026)</a>.</p>
+  <h2>How inaccurate is the interval after drift?</h2>
+  <p>The 84% pass probability gives no estimate of the coverage of intervals issued
+  after a pass. In one explicit example, a symmetric 95% interval still covers 95%.
+  Under the very same changed error law, a one-sided upper bound calibrated at the
+  Gaussian 95th percentile covers about 93.08% along the specified orientation.</p>
+  <p>A separate time-series example gives a larger loss. Calibrate a 95% interval for a
+  40-day total when daily errors are independent Gaussians. Then give the errors in each
+  new 40-day block a common sign. Every daily error is still Gaussian, and every sequence
+  of daily magnitudes has exactly its original law. Coverage of the total falls below
+  0.1%. The paper distinguishes this failure of magnitude-only monitoring from the
+  worst-case bound in Wan et al.&rsquo;s detector class.</p>
+  <p>Read the same 40 coordinates as asset returns. A common sign is a single market
+  factor. Each asset keeps its original return distribution, yet the equal-weight
+  portfolio becomes 5.08 times as volatile. Equal weights still minimize variance in
+  this symmetric example. The old risk estimate now substantially understates the
+  exposure. In Wan et al.&rsquo;s model even the covariance matrix stays fixed, so a
+  portfolio can retain its volatility while its loss quantiles change.</p>
   <p>Related demonstration: <a href="/demos/10-anomaly-pvalues.html">calibrated anomaly detection</a>.</p>
 </div>
 </main>
