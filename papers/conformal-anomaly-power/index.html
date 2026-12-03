@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What can a calibrated anomaly score detect? — Conformal Prediction</title>
+<meta name="description" content="An exact example of a conformal alarm with power equal to its false-alarm rate, and a finite-sample bound for polynomial scores under a hidden direction." />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="stylesheet" href="/css/style.css" />
+<style>
+  article { max-width: 46rem; }
+  .byline { font: .9rem/1.5 system-ui,sans-serif; color: var(--muted); margin: .6rem 0 1.3rem; }
+  .equation { margin: .8em 0 1em; text-align: center; }
+  article table { width: 100%; border-collapse: collapse; margin: 1.1em 0; }
+  caption { text-align: left; font-style: italic; margin-bottom: .35em; }
+  article th, article td { padding: .3em .65em; border-bottom: 1px solid var(--line); }
+  article th { text-align: left; }
+  article tbody th { font-weight: normal; }
+  article td, article thead th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+  .refs { padding-left: 1.5em; }
+  @page { size: A4; margin: 15mm 19mm 16mm; }
+  @media print {
+    body { font: 11.2pt/1.37 Georgia, 'Liberation Serif', serif; background: white; }
+    header.site, footer.site, .screen-only { display: none; }
+    main, .wrap { padding: 0; margin: 0; max-width: none; }
+    article { max-width: none; }
+    h1 { font-size: 23pt; }
+    h2 { font-size: 14pt; margin: 1.1em 0 .4em; }
+    p { margin-bottom: .6em; }
+    article table { margin: .6em 0 .8em; }
+    .byline { font-size: 9pt; margin: .4em 0 1.2em; }
+    .equation { margin: .55em 0 .7em; }
+    .next-page { break-before: page; }
+    .next-page h2:first-child { margin-top: 0; }
+    .refs, .refs li { font-size: 9pt; line-height: 1.24; }
+    .refs { margin: .4em 0 0; }
+    .refs-heading { margin-top: .9em; }
+    .refs a { color: #183875; }
+  }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/index.html">Conformal&nbsp;Prediction</a>
+    <nav>
+      <a href="/index.html">Demonstrations</a>
+      <span class="menu" tabindex="0"><span class="menu-label">Insights &#9662;</span>
+        <span class="drop">
+          <a href="/demos/14-four-readings.html">The Information Gap</a>
+          <a href="/demos/18-conformal-fan.html">The conformal fan</a>
+          <a href="/demos/20-coverage-vs-price.html">Same coverage, different price</a>
+          <a href="/demos/21-herding-slots.html">Moving the balls, moving the slots</a>
+          <a href="/demos/23-steinitz-balancing.html">Steinitz balancing</a>
+          <a href="/demos/24-balanced-placements.html">Balanced placements</a>
+          <a href="/demos/29-just-a-transform.html">Just a transform</a>
+          <a href="/demos/30-past-the-stop.html">Past the stop</a>
+          <a href="/demos/31-two-worlds.html">Two worlds</a>
+          <a href="/homogenization.html">Homogenization</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Time series &#9662;</span>
+        <span class="drop">
+          <a href="/timeseries.html">The coverage games</a>
+          <a href="/timeseries-conditional.html">Conditional coverage &amp; sharpness</a>
+          <a href="/demos/19-dependence-tax.html">The dependence tax</a>
+          <a href="/demos/22-timeseries-fan.html">The time-series fan</a>
+          <a href="/demos/05-drift-timeseries.html">Drift</a>
+        </span>
+      </span>
+      <a href="/papers/">Papers</a>
+      <a href="/posts.html">Posts</a>
+      <span class="menu" tabindex="0"><span class="menu-label">Reviews &#9662;</span>
+        <span class="drop">
+          <a href="/reviews.html">All reviews</a>
+          <a href="/conformal-correlation.html">Conformal correlation</a>
+          <a href="/conformal-forecasting-rnn.html">Conformal forecasting RNNs</a>
+          <a href="/conformal-set-size.html">Set size as uncertainty</a>
+          <a href="/conformal-uncertainty-bounds.html">Certified uncertainty bounds</a>
+          <a href="/conformal-relational.html">Relational conformal prediction</a>
+          <a href="/csp.html">Conformal seasonal pools</a>
+          <a href="/conformal-adaptive-logging.html">Counterfactual online conformal</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Literature &#9662;</span>
+        <span class="drop">
+          <a href="/literature.html">Bibliography</a>
+          <a href="/map.html">The map</a>
+          <a href="/connections.html">Connections</a>
+          <a href="/applications.html">Applications</a>
+          <a href="/blogs.html">Other sites &amp; blogs</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Code &#9662;</span>
+        <span class="drop">
+          <a href="/recipes.html">Recipes &amp; audits</a>
+          <a href="/benchmark.html">Worked example</a>
+          <a href="/alternatives.html">Alternatives</a>
+        </span>
+      </span>
+      <a href="/faq.html">FAQ</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="wrap">
+  <article>
+    <h1>What can a calibrated anomaly score detect?</h1>
+    <p class="byline">Technical note · December 2026 <span class="screen-only">· <a href="conformal-anomaly-power.pdf">Download PDF</a></span></p>
+    <p>A 5% conformal alarm can flag 5% of normal cases and just 5% of anomalous cases, even with unlimited data. Here is a distribution where that happens for a familiar score, followed by a finite-sample limit for a much wider class of scores.</p>
+
+    <h2>A signal that disappears when you take absolute values</h2>
+    <p>Start with a standard Gaussian forecast error <i>Z</i>. Move a little density from some positive errors to negative errors of exactly the same magnitude, and reverse the move at other magnitudes. The signed distribution changes. Every absolute error retains its original distribution. A split conformal interval scored by |<i>Z</i>| therefore misses just as often under either law.</p>
+    <p>For an example matching both the Gaussian mean and variance, let φ be the standard normal density. On [−2, 2], add φ(2) times the sign of <i>z</i><sup>3</sup> − 2<i>z</i> to φ(<i>z</i>). Keep the original density outside that interval. This is the order-two case of the Chebyshev construction of Wan et al., Proposition 3.6. Here are three probabilities from this example.</p>
+    <table>
+      <caption>Where the change goes when the sign is discarded</caption>
+      <thead><tr><th scope="col">Event</th><th scope="col">Gaussian</th><th scope="col">Changed law</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Error between 0 and 1</th><td>34.13%</td><td>28.74%</td></tr>
+        <tr><th scope="row">Error between −1 and 0</th><td>34.13%</td><td>39.53%</td></tr>
+        <tr><th scope="row">Absolute error below 1</th><td>68.27%</td><td>68.27%</td></tr>
+      </tbody>
+    </table>
+    <p>The cancellation in the last row holds at <em>every</em> cutoff. The added density is odd, so the two contributions at <i>r</i> and −<i>r</i> sum to zero. Wan et al. construct such odd perturbations for every even moment order <i>m</i>. They match the first <i>m</i> Gaussian moments exactly while staying at total variation distance 2φ(2) ≈ 0.108 from the Gaussian.</p>
+
+    <h2>What a detector that uses lengths sees</h2>
+    <p>Hide the changed variable ξ along one unit direction <i>v</i> in a <i>d</i>-dimensional observation. Write <i>X</i> = ξ<i>v</i> + <i>W</i>, where <i>W</i> is independent standard Gaussian noise in the perpendicular subspace. Orthogonality gives</p>
+    <p class="equation">‖<i>X</i>‖<sup>2</sup> = ξ<sup>2</sup> + ‖<i>W</i>‖<sup>2</sup>.</p>
+    <p>Under either law, ξ<sup>2</sup> has the same distribution as a squared standard Gaussian. It follows that the whole sequence of squared lengths has its Gaussian-null law for any number of independent observations sharing any fixed <i>v</i>. An alarm that sees only these lengths has <em>power exactly equal to its actual false-alarm rate</em>. This is a consequence of the symmetry of this example and holds even for nonlinear functions of the lengths.</p>
+
+    <section class="next-page">
+      <h2>What if the score uses all the coordinates?</h2>
+      <p>Consider a single alarm on a batch of <i>n</i> observations. Under the null they are independent standard Gaussian vectors. Under the alternative, draw <i>v</i> uniformly on the sphere <em>once</em> and generate the whole batch with that same direction as above. The detector is never told <i>v</i>. Power below is averaged over both <i>v</i> and the batch.</p>
+      <p>Fit a score using independent training data, if needed. Calibrate it on <i>B</i> independent null batches of the same size as the test batch, with no training or calibration data sharing the hidden direction. If the calibration scores are <i>S</i><sub>1</sub>, …, <i>S</i><sub><i>B</i></sub> and the test score is <i>S</i>, the ordinary split conformal alarm uses</p>
+      <p class="equation"><i>p</i> = (1 + #{<i>j</i> : <i>S</i><sub><i>j</i></sub> ≥ <i>S</i>}) / (<i>B</i> + 1), &nbsp; alarm if <i>p</i> ≤ α.</p>
+      <p>Exchangeability under the null gives a marginal false-alarm probability at most α, including ties. Once training and calibration are fixed, the alarm is a threshold on the test score (or can never fire). If the score is a polynomial of total degree at most <i>k</i> in the test observations, this yields a degree-<i>k</i> polynomial threshold test. Independent training and calibration may choose its coefficients and cutoff.</p>
+      <p>Wan et al., Corollary 3.2, bound the difference between the alarm probabilities under the two laws by 0.11 for <em>every</em> such fixed test. Fix 0 &lt; <i>c</i> &lt; 1/4. The result assumes an even <i>m</i> ≥ 2 matched moments, sufficiently large <i>d</i> as specified in the corollary, and</p>
+      <p class="equation"><i>m</i>, <i>k</i> ≤ <i>d</i><sup><i>c</i>/8</sup>, &emsp; <i>n</i> ≤ <i>d</i><sup>(1/4 − <i>c</i>)<i>m</i></sup>.</p>
+      <p>Apply their bound for each fixed training and calibration set, then average over those sets, which have the same law under both hypotheses. This gives</p>
+      <p class="equation">Power ≤ actual false-alarm probability + 0.11 ≤ α + 0.11.</p>
+      <p>A 5% alarm thus has at most 16% power in this regime. Even at <i>m</i> = <i>k</i> = 2 the displayed condition already requires <i>d</i> &gt; 2<sup>32</sup>, before the corollary’s dimension threshold. The 5% guarantee is marginal over calibration. The 11 percentage points come from the detection theorem. Using more clean calibration batches can improve the cutoff estimate while leaving the power bound in force.</p>
+    </section>
+
+    <h2>Reading the result for time series</h2>
+    <p>For a symmetric forecast interval, report upper and lower misses separately when the direction of the error matters. The two sides can change even when their pooled miss rate and the mean stay fixed. The 16% calculation concerns one polynomial-threshold decision on an independent test batch. A learned nonlinear score, overlapping time windows, or an alarm that repeatedly scans for a change requires its own power analysis.</p>
+
+    <h2 class="refs-heading">References</h2>
+    <ol class="refs">
+      <li>Bates, Candès, Lei, Romano &amp; Sesia (2023). <a href="https://doi.org/10.1214/22-AOS2244">Testing for outliers with conformal p-values</a>. <i>Annals of Statistics</i>. Split conformal testing and marginal validity.</li>
+      <li>Diakonikolas, Kane, Liu &amp; Pittas (2025). <a href="https://arxiv.org/abs/2511.19398">PTF Testing Lower Bounds for Non-Gaussian Component Analysis</a>. The earlier even-order sample exponent.</li>
+      <li>Wan et al. (2026). <a href="https://arxiv.org/html/2612.01527v1">Untruncated Mollification and Explicit PTF Lower Bounds for Non-Gaussian Component Analysis</a>. Corollary 3.2 and Proposition 3.6.</li>
+    </ol>
+  </article>
+</div>
+</main>
+<footer class="site"><div class="wrap"><span>Authored by <a href="https://home.microprediction.org/">Peter Cotton</a>. Corrections welcome by <a href="https://github.com/microprediction/conformalprediction/issues">issue</a> or <a href="https://github.com/microprediction/conformalprediction/pulls">PR</a>.</span></div></footer>
+</body>
+</html>
