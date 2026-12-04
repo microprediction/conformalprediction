@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="stylesheet" href="/css/style.css" />
+<title>When Do Past Errors Calibrate Future Forecasts? — Conformal Prediction</title>
+<meta name="description" content="A technical paper on the exchangeability assumption behind split conformal intervals and the power of a test for drift from the historical error law." />
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/index.html">Conformal&nbsp;Prediction</a>
+    <nav>
+      <a href="/index.html">Demonstrations</a>
+      <span class="menu" tabindex="0"><span class="menu-label">Insights &#9662;</span>
+        <span class="drop">
+          <a href="/demos/14-four-readings.html">The Information Gap</a>
+          <a href="/demos/18-conformal-fan.html">The conformal fan</a>
+          <a href="/demos/20-coverage-vs-price.html">Same coverage, different price</a>
+          <a href="/demos/21-herding-slots.html">Moving the balls, moving the slots</a>
+          <a href="/demos/23-steinitz-balancing.html">Steinitz balancing</a>
+          <a href="/demos/24-balanced-placements.html">Balanced placements</a>
+          <a href="/demos/29-just-a-transform.html">Just a transform</a>
+          <a href="/demos/30-past-the-stop.html">Past the stop</a>
+          <a href="/demos/31-two-worlds.html">Two worlds</a>
+          <a href="/homogenization.html">Homogenization</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Time series &#9662;</span>
+        <span class="drop">
+          <a href="/timeseries.html">The coverage games</a>
+          <a href="/timeseries-conditional.html">Conditional coverage &amp; sharpness</a>
+          <a href="/demos/19-dependence-tax.html">The dependence tax</a>
+          <a href="/demos/22-timeseries-fan.html">The time-series fan</a>
+          <a href="/demos/05-drift-timeseries.html">Drift</a>
+        </span>
+      </span>
+      <a href="/papers/">Papers</a>
+      <a href="/posts.html">Posts</a>
+      <span class="menu" tabindex="0"><span class="menu-label">Reviews &#9662;</span>
+        <span class="drop">
+          <a href="/reviews.html">All reviews</a>
+          <a href="/conformal-correlation.html">Conformal correlation</a>
+          <a href="/conformal-forecasting-rnn.html">Conformal forecasting RNNs</a>
+          <a href="/conformal-set-size.html">Set size as uncertainty</a>
+          <a href="/conformal-uncertainty-bounds.html">Certified uncertainty bounds</a>
+          <a href="/conformal-relational.html">Relational conformal prediction</a>
+          <a href="/csp.html">Conformal seasonal pools</a>
+          <a href="/conformal-adaptive-logging.html">Counterfactual online conformal</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Literature &#9662;</span>
+        <span class="drop">
+          <a href="/literature.html">Bibliography</a>
+          <a href="/map.html">The map</a>
+          <a href="/connections.html">Connections</a>
+          <a href="/applications.html">Applications</a>
+          <a href="/blogs.html">Other sites &amp; blogs</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Code &#9662;</span>
+        <span class="drop">
+          <a href="/recipes.html">Recipes &amp; audits</a>
+          <a href="/benchmark.html">Worked example</a>
+          <a href="/alternatives.html">Alternatives</a>
+        </span>
+      </span>
+      <a href="/faq.html">FAQ</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="wrap">
+  <p class="tag">Technical note</p>
+  <h1>When Do Past Errors Calibrate Future Forecasts?</h1>
+  <p class="subtitle">The limits of drift detection in split conformal prediction. Peter Cotton, December 2026.</p>
+  <p>
+    <a class="card" style="display:inline-block;padding:10px 16px;margin-right:8px;" href="conformal-anomaly-power.pdf">Read the PDF</a>
+    <a class="card" style="display:inline-block;padding:10px 16px;" href="conformal-anomaly-power.tex">LaTeX source</a>
+  </p>
+
+  <h2>How often does drift pass the check?</h2>
+  <p>Wan et al. study a change in the distribution of one hidden linear combination of
+  measurements. Their detection theorem has a consequence for a forecaster who keeps using
+  historical calibration whenever a batch of fresh errors passes a drift check.</p>
+  <p>Imagine 100 deployments in which the change has already happened. Even if the monitor
+  knows the Gaussian reference law and uses every coordinate of every new observation, a
+  low-degree polynomial threshold test with a 5% false-alarm budget will let at least 84 of
+  those deployments pass on average, in the paper&rsquo;s sample and dimension regime. The
+  hidden direction stays fixed within each deployment.</p>
+  <p>Between the reference regime and this particular changed regime, a pass can raise an
+  initial 50% belief in the old law to at most about 53%. The paper derives this limit from
+  equation (5). <a href="https://arxiv.org/abs/2612.01527">Wan et al. (2026)</a>.</p>
+  <h2>How inaccurate is the interval after drift?</h2>
+  <p>The 84% pass probability gives no estimate of the coverage of intervals issued
+  after a pass. In one explicit example, a symmetric 95% interval still covers 95%.
+  Under the very same changed error law, a one-sided upper bound calibrated at the
+  Gaussian 95th percentile covers about 93.08% along the specified orientation.</p>
+  <p>A separate time-series example gives a larger loss. Calibrate a 95% interval for a
+  40-day total when daily errors are independent Gaussians. Then give the errors in each
+  new 40-day block a common sign. Every daily error is still Gaussian, and every sequence
+  of daily magnitudes has exactly its original law. Coverage of the total falls below
+  0.1%. The paper distinguishes this failure of magnitude-only monitoring from the
+  worst-case bound in Wan et al.&rsquo;s detector class.</p>
+  <p>Read the same 40 coordinates as asset returns. A common sign is a single market
+  factor. Each asset keeps its original return distribution, yet the equal-weight
+  portfolio becomes 5.08 times as volatile. Equal weights still minimize variance in
+  this symmetric example. The old risk estimate now substantially understates the
+  exposure. In Wan et al.&rsquo;s model even the covariance matrix stays fixed, so a
+  portfolio can retain its volatility while its loss quantiles change.</p>
+  <p>Related demonstration: <a href="/demos/10-anomaly-pvalues.html">calibrated anomaly detection</a>.</p>
+</div>
+</main>
+<footer class="site"><div class="wrap"><span>Authored by <a href="https://home.microprediction.org/">Peter Cotton</a>. Corrections welcome by <a href="https://github.com/microprediction/conformalprediction/issues">issue</a> or <a href="https://github.com/microprediction/conformalprediction/pulls">PR</a>.</span></div></footer>
+</body>
+</html>
