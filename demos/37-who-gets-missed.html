@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<title>Who gets missed? — Conformal Prediction</title>
+<meta name="description" content="Keep coverage at 90% while changing which group gets missed. Explore how the shortest intervals can exclude an entire group even when both distributions are known." />
+<meta property="og:image" content="https://conformalprediction.net/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://conformalprediction.net/og.png" />
+<link rel="stylesheet" href="../css/style.css" />
+<style>
+  .demo { font: 0.92rem/1.55 ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  .demo p { margin: 1em 0 0; }
+  .demo .note { font-size: 0.83rem; }
+  .switches, .legend, .sample { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .switches .btn[aria-pressed="true"] { background: var(--accent); color: white; border-color: var(--accent); }
+  button.btn, .sample select { min-height: 40px; }
+  #reset { margin-top: 12px; }
+  .control input { margin: 0; height: 26px; }
+  .allocation { margin-top: 16px; }
+  .pop-row { display: grid; grid-template-columns: 0.6fr 1fr 1.35fr 3fr; text-align: right;
+    align-items: center; gap: 10px; border-bottom: 1px solid var(--line); padding: 10px 0; }
+  .pop-row > :first-child { text-align: left; }
+  .headings, .totals { color: var(--muted); font-size: 0.82rem; }
+  .group, .legend { font-weight: 650; }
+  .length { display: grid; grid-template-columns: 1fr 3.5em; align-items: center; gap: 6px; }
+  .track { background: #eeeef1; height: 12px; display: flex; justify-content: center; }
+  .track > span { height: 100%; }
+  .group-a { color: var(--accent); }
+  .group-b { color: var(--warn); }
+  #a-bar { background: var(--accent); }
+  #b-bar { background: var(--warn); }
+  .totals { display: grid; grid-template-columns: repeat(3,1fr); padding: 16px 0; text-align: center; background: #fafaf9; }
+  .totals span { display: block; color: var(--ink); font-weight: 600; font-size: 1.5rem; }
+  .totals > div + div { border-left: 1px solid var(--line); }
+  figure.demo { margin-inline: 0; }
+  figcaption { font-weight: 600; }
+  svg { display: block; max-width: 620px; width: 100%; margin: 1em auto 0; overflow: visible; }
+  #axes { fill: var(--muted); font-size: 13px; }
+  #axes line { stroke: var(--line); }
+  .a-line, .b-line { fill: none; stroke-width: 2.4; }
+  .a-line { stroke: var(--accent); }
+  .b-line { stroke: var(--warn); stroke-dasharray: 6 4; }
+  .a-fill { fill: var(--accent); }
+  .b-fill { fill: var(--warn); }
+  .legend { justify-content: center; gap: 8px 28px; }
+  .legend > span::before { content: ""; display: inline-block; width: 24px; border-top: 2px solid;
+    margin-right: 6px; vertical-align: middle; }
+  .legend > .group-b::before { border-top-style: dashed; }
+  .sample select { background: white; font: inherit; padding: 0 8px; border-radius: 6px; border: 1px solid var(--line); }
+  #parameters { margin-left: auto; color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+  th, td { padding: 8px 4px; text-align: right; border-bottom: 1px solid var(--line); }
+  th { font-weight: 500; }
+  thead { background: #f7f6f1; }
+  tr > :first-child { text-align: left; width: 38%; }
+  #finite-b { color: var(--warn); font-weight: 650; }
+  caption { text-align: left; margin: 1em 0 0.5em; color: var(--muted); }
+  details { margin-top: 1em; }
+  summary { color: var(--accent); cursor: pointer; }
+  @media (max-width: 550px) {
+    .demo { padding: 12px; font-size: 0.84rem; }
+    .controls { grid-template-columns: 1fr; }
+    .switches { display: grid; grid-template-columns: 1fr 1fr; }
+    .switches .btn { padding: 6px; height: 100%; }
+    .pop-row { grid-template-columns: .6fr 1fr 1.3fr; gap: 5px; }
+    .headings > :last-child { display: none; }
+    .length { grid-column: 1/-1; grid-template-columns: auto 1fr 3.3em; }
+    .length::before { content: "Length"; text-align: left; color: var(--muted); }
+    .totals > div { display: flex; flex-direction: column; justify-content: space-between; padding: 0 4px; }
+    .totals span { font-size: 1.15rem; }
+    #parameters { width: 100%; }
+    table { font-size: 0.78rem; line-height: 1.3; }
+    th, td { padding: 8px 2px; overflow-wrap: anywhere; }
+    tr > :first-child { width: 34%; }
+    #axes { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/index.html">Conformal&nbsp;Prediction</a>
+    <nav>
+      <a href="/index.html">Demonstrations</a>
+      <span class="menu" tabindex="0"><span class="menu-label">Insights &#9662;</span>
+        <span class="drop">
+          <a href="/demos/14-four-readings.html">The Information Gap</a>
+          <a href="/demos/18-conformal-fan.html">The conformal fan</a>
+          <a href="/demos/20-coverage-vs-price.html">Same coverage, different price</a>
+          <a href="/demos/21-herding-slots.html">Moving the balls, moving the slots</a>
+          <a href="/demos/23-steinitz-balancing.html">Steinitz balancing</a>
+          <a href="/demos/24-balanced-placements.html">Balanced placements</a>
+          <a href="/demos/29-just-a-transform.html">Just a transform</a>
+          <a href="/demos/30-past-the-stop.html">Past the stop</a>
+          <a href="/demos/31-two-worlds.html">Two worlds</a>
+          <a href="/homogenization.html">Homogenization</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Time series &#9662;</span>
+        <span class="drop">
+          <a href="/timeseries.html">The coverage games</a>
+          <a href="/timeseries-conditional.html">Conditional coverage &amp; sharpness</a>
+          <a href="/demos/19-dependence-tax.html">The dependence tax</a>
+          <a href="/demos/22-timeseries-fan.html">The time-series fan</a>
+          <a href="/demos/05-drift-timeseries.html">Drift</a>
+        </span>
+      </span>
+      <a href="/papers/">Papers</a>
+      <a href="/posts.html">Posts</a>
+      <span class="menu" tabindex="0"><span class="menu-label">Reviews &#9662;</span>
+        <span class="drop">
+          <a href="/reviews.html">All reviews</a>
+          <a href="/conformal-correlation.html">Conformal correlation</a>
+          <a href="/conformal-forecasting-rnn.html">Conformal forecasting RNNs</a>
+          <a href="/conformal-set-size.html">Set size as uncertainty</a>
+          <a href="/conformal-uncertainty-bounds.html">Certified uncertainty bounds</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Literature &#9662;</span>
+        <span class="drop">
+          <a href="/literature.html">Bibliography</a>
+          <a href="/map.html">The map</a>
+          <a href="/connections.html">Connections</a>
+          <a href="/applications.html">Applications</a>
+          <a href="/blogs.html">Other sites &amp; blogs</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Code &#9662;</span>
+        <span class="drop">
+          <a href="/recipes.html">Recipes &amp; audits</a>
+          <a href="/benchmark.html">Worked example</a>
+          <a href="/alternatives.html">Alternatives</a>
+        </span>
+      </span>
+      <a href="/faq.html">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+
+<main>
+
+<div class="wrap">
+
+  <p class="tag">Demonstration 37 &middot; Marginal coverage</p>
+  <h1>Who gets missed?</h1>
+  <p class="subtitle">A forecaster can know exactly how uncertain each case is, cover 90% overall and miss every case in one group.</p>
+
+  <p>Picture 1,000 predictions, 950 for group A and 50 for group B. Your target is 900 hits on average.
+  You could get all 900 in A. Why would you want to?</p>
+  <p>In the starting example the outcomes in B are ten times as spread out as those in A. Covering 90% of them takes an
+  interval ten times as long. Try shortening B&rsquo;s interval. A&rsquo;s interval grows just enough
+  to keep the same total coverage.</p>
+
+  <noscript><p>With 90% in each group, A supplies 855 expected hits and B supplies 45.
+  Minimizing mean length gives 900 hits in A and none in B. Enable JavaScript to vary the inputs.</p>
+  <style>.demo { display: none; }</style></noscript>
+
+  <section class="demo" aria-label="Allocate 90% coverage between two groups">
+    <div class="switches">
+      <button type="button" class="btn" id="equal" aria-pressed="true">90% in each group</button>
+      <button type="button" class="btn" id="short" aria-pressed="false">Shortest mean length</button>
+    </div>
+    <div class="controls">
+      <div class="control">
+        <label for="share">Coverage in B <output class="val" id="share-value" for="share"></output></label>
+        <input type="range" id="share" min="0" max="90" value="90" step="0.1" />
+      </div>
+      <div class="control">
+        <label for="spread">Spread of B relative to A <output class="val" id="spread-value" for="spread"></output></label>
+        <input type="range" id="spread" min="1" max="12" value="10" step="0.5" />
+      </div>
+    </div>
+    <div class="allocation" role="table" aria-label="Expected hits and interval lengths by group">
+      <div class="pop-row headings" role="row">
+        <span role="columnheader">Group</span><span role="columnheader">Coverage</span><span role="columnheader">Expected hits</span><span role="columnheader">Interval length</span>
+      </div>
+      <div class="pop-row" role="row">
+        <span role="rowheader" class="group group-a">A</span><span role="cell" id="a-rate"></span><span role="cell" id="a-hits"></span>
+        <span role="cell" class="length"><span class="track"><span id="a-bar"></span></span><span id="a-width"></span></span>
+      </div>
+      <div class="pop-row" role="row">
+        <span role="rowheader" class="group group-b">B</span><span role="cell" id="b-rate"></span><span role="cell" id="b-hits"></span>
+        <span role="cell" class="length"><span class="track"><span id="b-bar"></span></span><span id="b-width"></span></span>
+      </div>
+    </div>
+    <div class="totals">
+      <div>Overall coverage<span>90%</span></div>
+      <div>Mean length<span id="length"></span></div>
+      <div>Mean interval score<span id="score"></span></div>
+    </div>
+    <p id="explain" aria-live="polite"></p>
+    <p class="note">These are averages for the population, before sampling. The bars show lengths on the same scale.
+    The interval score equals the length plus 20 times the distance by which the outcome misses.
+    A lower score is better.</p>
+    <button class="btn" id="reset" type="button">Reset example</button>
+  </section>
+
+  <h2>Why does minimizing average length leave B out?</h2>
+  <p>Both groups have normal distributions centred at zero. A&rsquo;s standard deviation is 1.
+  B&rsquo;s starts at 10. The height of each curve is the <em>density</em>. The higher the curve, the more outcomes we catch by adding a little length there. The forecaster knows the group before making each prediction.</p>
+
+  <figure class="demo" id="density">
+    <figcaption>How much coverage does a little more length buy?</figcaption>
+    <svg viewBox="0 0 510 213" role="img" aria-labelledby="chart-title chart-desc">
+      <title id="chart-title">Conditional density to the right of the mean</title>
+      <desc id="chart-desc"></desc>
+      <g id="axes">
+        <text x="6" y="89" transform="rotate(-90 6 89)" text-anchor="middle">Density</text>
+        <text x="268" y="207" text-anchor="middle">Outcome</text>
+        <g id="ticks"></g>
+      </g>
+      <path id="curve-a" class="a-line" />
+      <path id="curve-b" class="b-line" />
+      <line id="drop" x1="268" x2="268" y2="160" stroke="#888" stroke-dasharray="3 4" />
+      <circle id="point-a" class="a-fill" r="4.5" />
+      <circle id="point-b" class="b-fill" r="4.5" />
+    </svg>
+    <div class="legend">
+      <span class="group-a">A at 2 &nbsp;<span id="edge"></span></span>
+      <span class="group-b">B at zero &nbsp;<span id="peak"></span></span>
+    </div>
+    <p class="note">Only outcomes from 0 to 4 are shown. Try setting B&rsquo;s spread to 1&times; or 5&times; with the second slider.</p>
+    <p id="reason"></p>
+  </figure>
+
+  <p>In A the interval from &minus;2 to 2 covers 95.45% of outcomes. Since A accounts for 95% of cases, that alone gives about 90.68% overall. At the original tenfold spread, every point in that interval has a higher
+  density than B&rsquo;s peak. The shortest rule reaches 90% before it includes a single point in B.</p>
+
+  <h2>What happens with a calibration sample?</h2>
+  <p>Now give two forecasters the same independent calibration cases. Both know the group and use its true distribution. Each pools the two groups to choose one cutoff.
+  With 999 cases they proceed as follows.</p>
+  <ol>
+    <li>For <em>standardized distance</em>, divide the distance from zero by the group&rsquo;s standard
+    deviation. Keep outcomes up to the 900th smallest such distance.</li>
+    <li>For <em>density</em>, read the height of the group&rsquo;s curve at the outcome.
+    Keep outcomes at or above the 900th highest such height. If none qualify, report the single point zero.</li>
+  </ol>
+  <p>Within either group both rules prefer outcomes closer to zero. They differ only when
+  comparing across groups. With either rule the new case is equally likely to occupy any
+  of 1,000 ranks. The first 900 qualify, giving 90% coverage averaged over calibration samples and new cases.</p>
+
+  <section class="demo" aria-label="Finite calibration results">
+    <p class="note" style="margin:0 0 1em">Here the rules choose their own cutoffs. The table responds to the spread and sample size only.</p>
+    <div class="sample">
+      <label for="size">Calibration cases</label>
+      <select id="size">
+        <option value="99">99</option>
+        <option value="999" selected>999</option>
+        <option value="1999">1,999</option>
+      </select>
+      <span id="parameters"></span>
+    </div>
+    <table>
+      <caption>Average over calibration samples and new cases</caption>
+      <thead><tr><th scope="col">Measure</th><th scope="col">Standardized distance</th><th scope="col">Density</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Overall coverage</th><td>90%</td><td>90%</td></tr>
+        <tr><th scope="row">Coverage in A</th><td>90%</td><td id="finite-a"></td></tr>
+        <tr><th scope="row">Coverage in B</th><td>90%</td><td id="finite-b"></td></tr>
+        <tr><th scope="row">Mean length</th><td id="std-length"></td><td id="den-length"></td></tr>
+        <tr><th scope="row">Mean interval score</th><td id="std-score"></td><td id="den-score"></td></tr>
+      </tbody>
+    </table>
+    <p id="exclusion" aria-live="polite"></p>
+    <details>
+      <summary>How the numbers are computed</summary>
+      <p>For <i>n</i> calibration cases, take rank <i>k</i> = 0.9(<i>n</i> + 1).
+      With the calibration sample held fixed the fraction covered in the population varies.
+      Across samples it has the Beta(<i>k</i>, <i>n</i> + 1 &minus; <i>k</i>) distribution,
+      since the case scores are independent and continuous. We integrate the two rules&rsquo;
+      results against that distribution. The chance of excluding B is the probability
+      that at least <i>k</i> calibration densities exceed B&rsquo;s peak.</p>
+      <p>The numerical integral uses the normal density in each group and splits at the point where B first enters the interval.</p>
+      <p><a href="../js/lib/coverageAllocation.js">Numerical calculation</a> &middot;
+      <a href="../js/demo37.js">Display code</a></p>
+    </details>
+  </section>
+
+  <p>Calibrating each group separately would give the same intervals for the two rankings
+  at the same within-group rank. Here both forecasters know the group, but the single
+  pooled target lets them choose where to take the misses.</p>
+
+  <div class="prevnext">
+    <a href="02-marginal-vs-conditional.html">&larr; Marginal vs. conditional coverage</a>
+    <a href="25-coverage-lottery.html">The coverage lottery &rarr;</a>
+  </div>
+</div>
+</main>
+
+<footer class="site"><div class="wrap"><span>Authored by <a href="https://home.microprediction.org/">Peter Cotton</a>. Corrections welcome by <a href="https://github.com/microprediction/conformalprediction/issues">issue</a> or <a href="https://github.com/microprediction/conformalprediction/pulls">PR</a>.</span></div></footer>
+<script type="module" src="../js/demo37.js"></script>
+</body>
+</html>
