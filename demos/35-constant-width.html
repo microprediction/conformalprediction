@@ -157,10 +157,10 @@
   tracks as well.</p>
 
   <p>The paper writes that &ldquo;as long as the coverage rate surpasses target coverage, the intervals
-  should be as efficient (narrow) as possible.&rdquo; The interval score is that criterion made exact,
-  and it ranks by the average of width and miss penalty rather than by the two numbers separately. A
-  method that reaches the coverage target with a constant width has spent its whole budget on the
-  average and has no way to be narrow where the state is calm.</p>
+  should be as efficient (narrow) as possible.&rdquo; This criterion makes sense when cost is proportional to width and all misses cost the same.
+  The interval score also charges for how far outside the interval an outcome falls. The two
+  criteria can <a href="37-who-gets-missed.html">rank the same pair of intervals in opposite orders</a>
+  even at identical coverage.</p>
 
   <div class="takeaway">
     <p>Takeaway. Coverage is met by both constructions and says nothing about which to prefer. The

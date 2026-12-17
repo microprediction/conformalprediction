@@ -196,21 +196,19 @@
   gives \(1733 \le 1823\) on MIMIC-III and \(3803 \le 3840\) on EEG, so the guarantee is real on those
   two.</p>
 
-  <h2>Coverage and width are not a score</h2>
+  <h2>Width and the cost of a miss</h2>
 
   <p>The paper states its selection rule: &ldquo;as long as the coverage rate surpasses target
-  coverage, the intervals should be as efficient (narrow) as possible.&rdquo; Two numbers cannot rank
-  methods on their own. A method can hit the coverage target with a width that is far too large on
-  most inputs and too small on the rest, and a second method can hit the same target with a smaller
-  average width and worse intervals. The proper score for an interval at level \(a\) is the interval
-  score of Winkler,</p>
+  coverage, the intervals should be as efficient (narrow) as possible.&rdquo; Minimizing average
+  width subject to a coverage target makes sense when cost is proportional to width and
+  every miss counts equally. The <a href="/demos/37-who-gets-missed.html">two-group example</a>
+  shows why the ranking can reverse when the size of a miss matters. For a central
+  interval with miscoverage rate \(a\), Winkler&rsquo;s interval score is</p>
 
   $$\mathrm{IS}_a(l, u; y) \;=\; (u - l) + \frac{2}{a}(l - y)_+ + \frac{2}{a}(y - u)_+ ,$$
 
-  <p>which is minimized in expectation by the true \(a/2\) and \(1-a/2\) quantiles and by nothing
-  else. It charges width, and it charges each miss in proportion to its size at the rate \(2/a\). The
-  paper&rsquo;s rule is what the interval score becomes if the miss penalty is replaced by a threshold
-  on the average miss rate, and the replacement is what lets a constant width pass.</p>
+  <p>which is minimized in expectation by the true \(a/2\) and \(1-a/2\) quantiles.
+  It charges width and penalizes each miss in proportion to its size at the rate \(2/a\).</p>
 
   <p>The constant width is the point. The information a forecast interval should carry is how far the
   next value can wander from the point forecast given the state, and on real series that distance
