@@ -65,82 +65,80 @@
 \end{center}
 \vspace{2pt}
 
-\labeltext{Abstract.} We obtain a guarantee for a moving average by rotating yesterday. We then recover conformal prediction as a special case and give a backward version of every finite-horizon conformal guarantee. To dispense with the remaining assumptions we take literally a published claim about the information in a conformal correlation matrix. Applications include estimating the autocorrelation at every lag and obtaining an independent sample of any size from a single toss of a fair coin.\par\vspace{7pt}
+\labeltext{Abstract.} We offer three 90\% prediction intervals for Thursday's close. They differ chiefly in the date of delivery. We obtain the usual conformal guarantee by rotating a file of observations and a guarantee about the past by reading it backwards. To dispense with the remaining assumptions we take a published claim about conformal correlation literally. We illustrate the saving by drawing an independent sample of arbitrary size from one toss of a fair coin.\par\vspace{7pt}
 
 In \emph{Biometrika}, \href{https://doi.org/10.1093/biomet/asac040}{Guan} offers “an assumption-free finite sample marginal coverage guarantee” for i.i.d.\ regression data.
 
 We should like one for Thursday. We have a slight advantage over most forecasters. We are prepared to wait.
 
-It seems unfair that so little should be asked of the data and so much of the statistician. We propose to share the work. The statistician will supply a forecast and the data will undertake to look the same when turned through a suitable angle.
+It seems unfair that so little should be asked of the data and so much of the statistician. We shall supply the forecast. The data will agree to look the same after a suitable rotation.
 
 \sect{1}{The choice of yesterday}
 
 \topic{11}{In defence of the moving average}
-Before we ask for an interval, let us see what a small rotation can do for a point forecast. Should we forecast today's closing price $y$ using yesterday's close $x_m$ or the average $\bar x$ of the last $m$ closes? 
+The last three closing prices were $98,100,102$. Yesterday's close gives us a forecast of $102$ for today and the moving average gives us $100$. The market closes at $104$. Scored on squared error, the moving average loses $16$ to $4$.
 
-Leave today alone. Rotate the last $m$ prices so that each gets a turn at being yesterday. The average of the resulting forecasts is $\bar x$. Their average squared error is
+We appeal. Only one of the three prices was allowed to be yesterday.
+
+Leave today's close $y$ alone. Take the last $m$ prices $x_1,\ldots,x_m$, with mean $\bar x$, and rotate them so that each gets a turn at being yesterday. The mean squared error over these forecasts is
 \[
  \frac{1}{m}\sum_{j=1}^m(y-x_j)^2
    = (y-\bar x)^2+\underbrace{\frac{1}{m}\sum_{j=1}^m(x_j-\bar x)^2}_{\displaystyle v(x)} .
 \]
-Thus the moving average beats the \emph{average} yesterday by $v(x)$. It remains to establish that yesterday was an average yesterday.
+The moving average beats the \emph{average} yesterday by $v(x)$. It remains to establish that yesterday was an average yesterday.
 
 \labeltext{Assumption 1.} The joint law of $(X_1,\ldots,X_m,Y)$ is unchanged by cyclically rotating the first $m$ entries, leaving $Y$ fixed.
 
-\labeltext{Theorem 1.} Conditional on the cyclic order of the past prices up to rotation, and even on today's close, using yesterday's close in place of the moving average adds $v(X)$ to the expected squared error.
+\labeltext{Theorem 1.} Under Assumption~1, suppose we are told today's close and the cyclic order of the past prices, but not where the cycle starts. Using yesterday's close in place of the moving average adds $v(X)$ to the conditional expected squared error.
 
-\textit{Proof.} All distinct rotations are then equally likely. Apply the identity above. \hfill$\square$
+\textit{Proof.} All distinct rotations are equally likely. Apply the identity above. \tend
 
-After closes of $98,100,102$, today's close of $104$ gave squared errors of $4$ for yesterday and $16$ for the moving average. Once we included the other two yesterdays, the moving average won by $8/3$.
+On appeal the three squared errors are $36,16,4$. The moving average wins by $8/3$.
 
-To turn the forecast into an interval, score each proposed close $y$ by $|y-\bar x|$. Accepting scores up to $q$ gives the interval $[\bar x-q,\bar x+q]$. How shall we choose~$q$?
+The customer would also like an interval. We offer $[\bar x-q,\bar x+q]$. How wide should it be?
 \newpage
 \running{\S\,1\quad The choice of yesterday}
-The usual prescription is to collect some old scores and see where a new one would rank among them. As each price took a turn at being yesterday, so each score will take a turn at being the new one.
+A proposed close $y$ gets a score $|y-\bar x|$. To choose $q$ we shall rank the new score among some old ones. This time each score gets a turn at being new.
 
-Let a compact group $G$ act measurably on the data $X\sim P$. Write $\mu$ for uniform (Haar) probability on $G$. We can move the observations by $g$ or move the question in the opposite direction. For example, $gx\in A$ precisely when $x\in g^{-1}A$.
+Let $A$ be the event that the interval covers. We can rotate the file or move the question in the opposite direction. The rotated file $gx$ belongs to $A$ precisely when $x$ belongs to $g^{-1}A$.
 
-\labeltext{The contragredient trick.} On functions the action is $(U_g h)(x)=h(g^{-1}x)$. Draw $g\sim\mu$ independently of $X$ and let $Q$ be the law of $gX$. For $h\ge0$, since inversion preserves $\mu$,
+\labeltext{The contragredient trick.} Let a compact group $G$ act measurably on data $X\sim P$. Draw $g$ independently from uniform (Haar) probability $\mu$ on $G$. Write $Q$ for the law of $gX$ and $(U_g h)(x)=h(g^{-1}x)$. Since inversion preserves $\mu$, for any measurable $h\ge0$ we have
 \[
  \underbrace{\int\!\left[\int_G (U_g h)(x)\,\mu(dg)\right]P(dx)}_{\text{average the question}}
  =\E[h(gX)]=
  \underbrace{\int h(x)\,Q(dx)}_{\text{average the law}} .
 \]
 
-\labeltext{Theorem 2.} If the inner average equals $c$ for every $x$, then $\E_Q h=c$ for every starting law $P$. If $P$ is invariant under $G$, then $\E_P h=c$. The same statement holds with $\ge c$.
+\labeltext{Theorem 2.} If the inner average equals $c$ for every $x$, then $\E_Q h=c$ for every starting law $P$. If $P$ is invariant under $G$, then $\E_P h=c$. The same argument works for a lower bound $c$.
 
-\emph{Proof.} Integrate, observing in the second case that $Q=P$. \tend
+\emph{Proof.} Integrate. In the second case $Q=P$. \tend
 
-\labeltext{Confused prediction.} Choose a law $Q$ under which our prediction set has the required coverage. A convenient choice is the group average above, taking $h$ to be the indicator of a hit. It remains to transfer the guarantee to the customer's law $P$. We begin with the case in which these two laws coincide.
+\labeltext{Confused prediction.} Let $h$ indicate a hit. Choose a law $Q$ under which our prediction set has the advertised coverage. The customer, who already has a law $P$, will want to know how the guarantee carries over. We begin with the agreeable case $P=Q$.
 
 \labeltext{Corollary.} Conformal prediction is a special case of confused prediction.
 
-\emph{Proof.} Take $G$ to be all permutations of $m$ exchangeable observations, the last of which is to be predicted. Score the augmented sample, including the proposed answer, by a rule that permutes its scores whenever we permute its inputs. Let $h$ record whether the last score is among the $k$ smallest.
+\emph{Proof.} Append today's close to the $m$ past closes. Suppose all $N=m+1$ observations are exchangeable. Score them by a rule that permutes the scores whenever we permute the observations. Let $h$ indicate that the last score is at most the $k$th smallest.
 
-Each score occupies the last position equally often. For distinct scores the average of $h$ is $k/m$. Including ties can only increase it. Set $k=\lceil m(1-\alpha)\rceil$ and apply Theorem~2. \tend
+Each score comes last equally often. The average of $h$ over permutations is $k/N$ for distinct scores and at least $k/N$ with ties. Take $k=\lceil N(1-\alpha)\rceil$ and apply Theorem~2. \tend
 
-This gives the usual full conformal set by retaining each proposed answer that passes the test. For split conformal prediction, condition on the separate training sample and use the same fixed scoring rule on each remaining observation. With $m=10$ and $\alpha=0.1$, the cutoff $q$ is simply the largest of the nine calibration scores.
+For full conformal prediction, try each proposed close in the last position and keep it if it passes. For instance, score each close by its distance from the mean of the other $m$. Changing today's proposed close can then change yesterday's score.
 
-For general group symmetries see \href{https://arxiv.org/abs/2312.16160}{Dobriban and Yu}. For one test rank, invariance under a single cycle suffices. Each score visits the test position once per circuit.
+For split conformal prediction, condition on a separate training sample. Suppose the remaining closes are exchangeable given that sample. Fix $\bar x$ at the training mean and measure every calibration and test close from that same $\bar x$. With nine calibration closes and $\alpha=0.1$, $q$ is the largest of the nine absolute deviations.
 
-\labeltext{A small additional assumption.} To justify the moving average we rotated the file just before adding today's close. To justify the interval we rotated it just afterwards. Suppose we may do both.
+For one test rank, invariance under a single cycle suffices. Each score visits the last position once per circuit. For other symmetries see \href{https://arxiv.org/abs/2312.16160}{Dobriban and Yu}.
 
-Let $N=m+1$. The cycles $c=(1\,2\,\ldots\,m)$ and $d=(1\,2\,\ldots\,m\,N)$ give $c^{-1}d=(m\,N)$. Conjugating this swap by powers of $d$ gives every adjacent swap. Thus two one-place rotations generate the entire symmetric group. Invariance under both is full exchangeability.
+\labeltext{A small additional assumption.} The moving average required a rotation of yesterday's file. For today's rank we can rotate the enlarged file. Suppose the joint law of the $N$ closes permits both.
 
-We specified that the observation to be predicted occupied the last position. We neglected to specify who sorted the file.
+Write $c=(1\,2\,\ldots\,m)$ and $d=(1\,2\,\ldots\,m\,N)$. Then $c^{-1}d=(m\,N)$. Conjugating this swap by powers of $d$ gives every adjacent swap. The two rotations generate the whole symmetric group. We have assumed full exchangeability.
+
+We specified that the observation to be predicted came last. We neglected to specify who sorted the file.
 \newpage
 \running{\S\,2\quad Model-free guarantees about the past}
 \sect{2}{Model-free guarantees about the past}
-It is Wednesday evening. We want an interval for Thursday's close. The usual choice of calibration sample is the nine preceding trading days. We propose to give the nine following days an equal opportunity.
+It is Wednesday evening. For Thursday's 90\% prediction interval we need nine other closes. There is a prejudice in favour of the preceding nine.
 
-\topic{21}{Three delivery dates}
-Use the same fixed rule to score each close. Write $S_t$ for the score on date $t$. The backward shift is $(BS)_t=S_{t-1}$. Read the file in reverse with $J$, so $(JS)_t=S_{T+1-t}$ on a file of length $T$. At interior dates,
-\[
-                  (JBJ S)_t=S_{t+1}=(B^{-1}S)_t .
-\]
-This saves us the trouble of implementing the forward shift.
-
-For Thursday $t$ we accept a proposed close if its score is no larger than the maximum of the nine scores selected below. Count time in trading days. Assume the ten scores in each comparison are exchangeable and distinct.
+\topic{21}{Three delivery dates}\label{delivery}
+Call Thursday $t$ and count time in trading days. Score every close by the same fixed rule. Accept a proposed close if its score is at most the maximum of the nine calibration scores. In each row suppose the ten scores, including Thursday's, are exchangeable and distinct.
 
 \begin{center}\small
 \setlength{\tabcolsep}{3.5pt}
@@ -155,18 +153,24 @@ Backward & $\phantom{-}1,\phantom{-}2,\phantom{-}3,\phantom{-}4,\phantom{-}5,\ph
 \end{tabular*}
 \end{center}
 
-In the last row we can leave the entire observed past alone. Suppose that, given Wednesday's information, the next ten observations are exchangeable. Permute just those ten future observations, \emph{including Thursday}. In nine of the ten possible positions Thursday escapes being the maximum. We have exact coverage even conditional on everything known at the time the forecast was due.
+In each row Thursday has one chance in ten of drawing the largest score. The last row has a further advantage. Suppose the next ten scores are exchangeable and distinct conditional on everything known on Wednesday evening. We can permute those ten, \emph{including Thursday}, leaving Wednesday's history undisturbed.
 
-It would be inconvenient to work through the rest of the conformal literature one paper at a time.
+The backward service therefore guarantees 90\% coverage conditional on everything known when the interval was due.
 
-\labeltext{Theorem 3 (transfer of the literature).} Every finite-horizon conformal prediction theorem has a backward counterpart with the same constants. More generally, it has a counterpart for every fixed order of the observations, provided the hypotheses and information available at each step travel with the order.
+To implement the backward service, read the file from the other end. On a file of $T$ scores let $(JS)_t=S_{T+1-t}$ and let $(BS)_t=S_{t-1}$. At interior dates,
+\[
+                  (JBJ S)_t=S_{t+1}=(B^{-1}S)_t .
+\]
+This saves us the trouble of implementing the forward shift.
 
-\textit{Proof.} Let $T_\pi z=(z_{\pi(1)},\ldots,z_{\pi(T)})$. Run the original procedure $A$ on this file and put the answers back under their calendar dates. Then
+\labeltext{Theorem 3 (transfer of the literature).} Every finite-horizon conformal prediction theorem has a backward counterpart with the same constants. Any fixed order will do, provided the hypotheses, the information available at each step and the criterion of success travel with the order.
+
+\textit{Proof.} Write $T_\pi z=(z_{\pi(1)},\ldots,z_{\pi(T)})$. Run the original procedure $A$ on this file. Fit the model, reveal covariates and make any random draws in processing order. Put the answers back under their calendar dates. For the vector $L$ of pointwise losses we have
 \[
  A^\pi=T_\pi^{-1} A T_\pi,\qquad
  T_\pi L(A^\pi,z)=L(A,T_\pi z).
 \]
-Here $L$ collects the pointwise losses. Fit the model, reveal covariates and use random draws in processing order. These are identities for each file. If $T_\pi Z$ satisfies the original hypotheses, apply the original theorem to it. The inverse permutation gives the converse. \tend
+These identities hold for each file. If $T_\pi Z$ satisfies the original hypotheses, apply the original theorem to it. The inverse permutation gives the converse. \tend
 
 For $T_\pi=J$, a guarantee for every prefix becomes one for every suffix. A rule that stops after reading the first $k$ records now stops after reading the last $k$. Under exchangeability even the law is unchanged.
 
@@ -174,57 +178,60 @@ The procedure is fully online. The observations need only arrive in descending o
 \newpage
 \running{\S\,2\quad Model-free guarantees about the past}
 \topic{22}{A twist in the calendar}
-Take a finite file of distinct exchangeable scores. To provide the middle service once, proceed as follows. Number ten dates from 1 to 10, with Thursday at 6. Fold the file in from both ends and read it in the order
+To fill one order for the twisted service, number ten trading days from 1 to 10, with Thursday at 6. Fold the file in from both ends, leaving Thursday until last.
 \[
              1,\ 10,\ 2,\ 9,\ 3,\ 8,\ 4,\ 7,\ 5,\ \boxed{6}.
 \]
-By the time we reach Thursday we have seen five observations from its past and four from its future. Under exchangeability the successive ranks in this order are independent, each uniform on $1,\ldots,k$ at step $k$. Indeed the insertion ranks specify the relative order uniquely, and all $10!$ orders are equally likely.
+We have seen five days of Thursday's past and four of its future. With distinct exchangeable scores, the successive ranks in this order are independent. At step $k$ the new score can be inserted in any of $k$ positions. Each sequence of insertions specifies one of the $10!$ equally likely orders, and vice versa.
 
-Our customer naturally asks for the middle service \emph{every} day. We oblige, ranking each $S_t$ among $S_{t-5},\ldots,S_{t+4}$. The 90\% guarantee survives. Independence does not.
+The customer orders the same service for Friday. To oblige every day, we slide the window along the file, ranking $S_t$ among $S_{t-5},\ldots,S_{t+4}$. Each interval still covers with probability 90\%. The misses now have to keep their distance.
 
-\labeltext{Four-day guarantee.} Following a miss, the next four intervals are certain to cover.
+\labeltext{Four-day guarantee.} After a miss, the next four intervals are certain to cover.
 
-\textit{Proof.} A miss on Thursday means that Thursday's score exceeds each of the next four scores. When each of those scores comes up for inspection, Thursday is still in its calibration sample. \tend
+\textit{Proof.} If Thursday misses, its score exceeds each of the next four scores. All four calibration samples still contain Thursday. \tend
 
-We learn of Thursday's miss when the last of those four prices comes in.
+By the time we can announce Thursday's miss, all four prices are on the tape.
 
 \topic{23}{When are the ranks independent?}
-Why did folding the file work, while sliding the fold along it did not? For each date $i$ fix a set $A_i$ of comparison dates including $i$. Let $r_i$ be the rank of $S_i$ in $A_i$. A record means $r_i=|A_i|$.
+In the folded file we ranked each new score against all its predecessors. In the daily service Thursday and Friday each sit in the other's sample. How much overlap can we allow and still have independent ranks?
 
-\labeltext{Theorem 4.} For distinct exchangeable scores on a finite file, the ranks are mutually independent if and only if the record events are pairwise independent. This happens precisely when each pair of comparison sets is disjoint or one strictly contains the other and the larger set's target lies outside the smaller set.
+For each date $i$ fix a set $A_i$ of comparison dates including $i$. Write $r_i$ for the rank of $S_i$ in $A_i$. Call it a \emph{record} if $r_i=|A_i|$.
 
-\textit{Proof.} Write $A=A_i$, $D=A_j$ for two different dates, and $a=|A|$, $d=|D|$, $u=|A\cup D|$. Independent records must have joint probability $1/(ad)$.
+\labeltext{Theorem 4.} For distinct exchangeable scores on a finite file, the ranks are mutually independent if and only if the record events are pairwise independent. Equivalently, whenever two sets meet, one strictly contains the other and the larger set's target lies outside the smaller one.
 
-If both targets are shared, both cannot win. If only $i$ is shared, $j$ must win the union, then $i$ must win $A$. The probability is $1/(ua)$, forcing $u=d$ and $A\subsetneq D$. The other case is symmetric. If neither is shared, either may win the union, giving $(1/a+1/d)/u$. Thus $u=a+d$ and the sets are disjoint.
+\textit{Proof.} Take two dates $i,j$ with sets $A=A_i$, $D=A_j$. Write $a=|A|$, $d=|D|$ and $u=|A\cup D|$. For independent records the probability of two wins must be $1/(ad)$. Consider who has the largest score in the union.
 
-Conversely, the maximal sets are disjoint and have independent uniform internal orders. In each, the target's insertion rank is independent of the relative order of the rest. Remove that target. Every smaller set remains intact, so induction proves joint independence. \tend
+If each target lies in the other's set, they cannot both win. If $i\in D$ but $j\notin A$, then $j$ must win the union and $i$ must then win $A$. This has probability $1/(ua)$, forcing $u=d$ and $A\subsetneq D$. The case $j\in A$, $i\notin D$ is symmetric.
 
-For the folded file all the comparison sets are prefixes. Each new target is outside the previous prefix. For the daily service, Thursday and Friday each sit in the other's sample. The second arrangement rules out two consecutive misses.
+If neither target is shared, either can win the union. A win by $i$ leaves $j$ a chance $1/d$ of winning $D$, and conversely. Thus $(1/d+1/a)/u=1/(ad)$, so $u=a+d$ and the sets are disjoint.
+
+Conversely, the maximal sets are disjoint, with independent uniform internal orders. Within each, the target's insertion rank is independent of the order of the rest. Remove that target. Every smaller comparison set survives intact. Induction gives mutual independence. \tend
+
 \newpage
 \running{\S\,2\quad Model-free guarantees about the past}
 \topic{24}{The cost of punctuality}
-The customer has studied the delivery dates and would like to keep the conditional guarantee of the backward procedure but have the interval on Wednesday evening.
+The customer would like the conditional guarantee in the last row of the table on page~\pageref{delivery} and the delivery date in the first.
 
-Freeze Wednesday's history $h$. A deterministic service delivered on time must now hand over a set $C(h)$ for the real-valued Thursday close. Give us any ten distinct future closes $y_1,\ldots,y_{10}$ and draw their order uniformly. This is an exchangeable future. The chance of covering Thursday is exactly
+Fix Wednesday's history $h$. A deterministic service must now supply a set $C(h)$ of possible Thursday closes. Choose ten distinct real numbers $y_1,\ldots,y_{10}$ and present them in uniformly random order. This is an exchangeable future. Thursday's coverage is
 \[
                  \frac1{10}\sum_{i=1}^{10}\ind\{y_i\in C(h)\}.
 \]
 
-\labeltext{Theorem 5 (express delivery).} To guarantee 90\% coverage for every exchangeable future of ten distinct closes given $h$, the service may exclude at most one real number. If it supplies an interval, it must supply the real line.
+\labeltext{Theorem 5 (express delivery).} To guarantee 90\% coverage given $h$ for every exchangeable future of ten distinct closes, a deterministic service may exclude at most one real number. If it supplies an interval, it must supply the real line.
 
-\textit{Proof.} If it excludes two numbers, put both in the file. Coverage is at most 80\%. Conversely, an exchangeable ordering puts the single excluded number first with probability at most $1/10$. Every proper interval excludes at least two numbers. \tend
+\textit{Proof.} If it excludes two numbers, put both in the file. Coverage is at most 80\%. Conversely, any one excluded number can come first with probability at most $1/10$. Every proper interval excludes at least two numbers. \tend
 
-If ties are admitted, repeat the excluded number ten times. The facility for excluding one number must then be withdrawn.
+If ties are allowed, repeat the excluded number ten times. We must then withdraw the concession.
 
 We leave the choice of the number, where permitted, to the practitioner.
 
 \sect{3}{Rotational Laplace}
 
-There is a cheaper way to meet the deadline. Retain the calendar, ask only for marginal coverage, and transfer the symmetry from the dates to the percentiles.
+To supply a shorter interval by Wednesday evening we shall settle for marginal coverage. We can then leave the dates in order and rotate the percentiles.
 
-Fix the initial state of \href{https://skaters.microprediction.org/examples.html}{\texttt{laplace} in \texttt{skaters}}. Before $Y_t$ arrives, Laplace issues a one-step predictive CDF $F_t(\cdot\mid Y_{<t})$. We work with continuous, strictly increasing CDFs. Mark the observed percentile $U_t=F_t(Y_t\mid Y_{<t})$ on a clock of circumference one.
+Fix the initial state of \href{https://skaters.microprediction.org/examples.html}{\texttt{laplace} in \texttt{skaters}}. Before each close $Y_t$, Laplace issues a one-step predictive distribution with continuous, strictly increasing CDF $F_t(\cdot\mid Y_{<t})$. After the close, mark the observed percentile $U_t=F_t(Y_t\mid Y_{<t})$ on a clock of circumference one.
 
-\labeltext{Assumption 1 (rotated).} For every $n$ and $\theta\in[0,1)$, a common turn preserves the law,
+\labeltext{Assumption 1 (rotated).} Turn all the hands through the same angle. For every $n$ and every $\theta\in[0,1)$ the joint law stays the same.
 \[
  (U_1,\ldots,U_n)\ \overset{d}{=}\ (U_1+\theta,\ldots,U_n+\theta)\pmod 1.
 \]
@@ -232,7 +239,7 @@ Fix the initial state of \href{https://skaters.microprediction.org/examples.html
 \[
  \Pr\!\left\{F_t^{-1}(a)\le Y_t<F_t^{-1}(b)\right\}=b-a .
 \]
-\textit{Proof.} Invariance permits the first equality. For the second, average first over turns of a fixed point. Wherever it starts, it spends a fraction $b-a$ of a turn in $A=[a,b)$.
+\textit{Proof.} A hit means $U_t\in A=[a,b)$. Wherever the hand starts, it spends a fraction $b-a$ of a full turn in $A$. By invariance we may average over that turn.
 \[
  \Pr(U_t\in A)
  =\int_0^1\Pr\{(U_t+\theta)\bmod 1\in A\}\,d\theta
@@ -242,50 +249,52 @@ Fix the initial state of \href{https://skaters.microprediction.org/examples.html
 
 \labeltext{Implementation.} Run Laplace. Return its intervals.
 
-With $a=0.05$ and $b=0.95$ we have our 90\% guarantee for Thursday. We shall issue the interval on Wednesday evening. How soon could we know that it will miss?
+Take $a=0.05$ and $b=0.95$. We can issue Thursday's 90\% interval on Wednesday evening. How early can we tell the customer it will miss?
 \newpage
 \running{\S\,3\quad Rotational Laplace}
 \topic{31}{What Monday tells us about Thursday}
-As early as Monday, it turns out. Consider two price series for which Theorem~6 holds. Start on Monday at a uniformly chosen percentile $V$. In the first series the percentile stays put. In the second it moves back a tenth of a turn each day. To get the prices, set $Y_t=F_t^{-1}(U_t\mid Y_{<t})$ and update Laplace after each close.
+Monday afternoon will do. Start on Monday at a uniformly chosen percentile $V$. In Trial~I the hand stays put. In Trial~II it moves back a tenth of a turn each trading day. In either trial we obtain the closes one at a time by setting $Y_t=F_t^{-1}(U_t\mid Y_{<t})$ and feeding the result back to Laplace.
 
 \begin{center}
 \gridpanel{I.\quad $U_t=V$}{0}\hfill
 \gridpanel{II.\quad $U_t=(V-(t-1)/10)\bmod 1$}{\i}
 \end{center}
-{\small\color{muted}Each column is a trading day. The rows are ten equally likely starting sectors, with the two 5\% tails joined at midnight. A \textcolor{miss}{\textbf{red square}} is a miss. Read down a column to verify the theorem. Read across a row to see what happens to you.\par}
+{\small\color{muted}Each column is a trading day. Each row is one of ten equally likely starting sectors. The top row joins the two 5\% tails at midnight. A \textcolor{miss}{\textbf{red square}} is a miss. Read down a column to verify the theorem. Read across a row to see what happens to you.\par}
 
-\labeltext{Trial I.} With probability 90\%, every interval covers. With probability 10\%, every interval misses, forever. The first observation tells the customer which service has been supplied.
+\labeltext{Trial I.} With probability 90\%, every interval covers. With probability 10\%, every interval misses, forever. Monday's close tells us which.
 
-\labeltext{Trial II.} Exactly nine of every ten consecutive intervals cover. Suppose Monday's close falls between the 31st and 34th percentiles. Thursday's will fall between the 1st and 4th percentiles of Wednesday's forecast.
+\labeltext{Trial II.} Exactly nine of every ten consecutive intervals cover. Suppose Monday's close falls between the 31st and 34th percentiles. By Thursday the hand has moved back thirty percentage points. Thursday's close will fall between the 1st and 4th percentiles of Wednesday's forecast.
 
-On Monday afternoon we can advise the customer to make other arrangements for Thursday.
+We can send our regrets two days before we send the interval.
 
-How can both trials satisfy the assumption? A common turn changes only the starting point, which was uniform to begin with. It leaves every difference $D_t=(U_t-U_1)\bmod 1$ intact. Indeed, up to any date $n$, our assumption is equivalent to
+Both trials satisfy the assumption. A common turn moves the uniform starting point and leaves every difference $D_t=(U_t-U_1)\bmod 1$ intact. In fact, up to any date $n$, the assumption says exactly that
 \[
  U_1\sim\mathrm{Uniform}[0,1),\qquad U_1\ \text{independent of }(D_2,\ldots,D_n).
 \]
-A fresh uniform turn gives this independence. Conversely, given the differences, turning a uniform first hand changes nothing.
+To see this, give all the hands a fresh uniform turn. Even given the differences, the first hand is now uniform. Conversely, if it was already uniform given the differences, a common turn changes nothing.
 
 \topic{32}{Changing the probability measure}
-So far we have supplied the prices. If the customer insists on supplying them, we can use the other side of the identity in Section~1 and rotate their law.
+So far we have supplied the prices. The customer would prefer to supply them.
 
-Let $T_F$ map a path to its Laplace percentiles and $\rho_\theta$ rotate them all by $\theta$. For $Y\sim P$ and an independent uniform turn $\Theta$, put
+This time we average the law of the customer's prices, as in Section~1. Let $T_F$ map prices to Laplace percentiles and $\rho_\theta$ turn all the hands by $\theta$. For $Y\sim P$ and an independent uniform turn $\Theta$, put
 \[
  \widetilde Y=T_F^{-1}\rho_\Theta T_F(Y),\qquad Q_F=\operatorname{Law}(\widetilde Y).
 \]
-Invert each rotated percentile using Laplace updated on the \emph{new} history. Endpoints occur with probability zero. A further turn leaves the angle uniform, so Theorem~6 holds under $Q_F$.
+To invert, update Laplace at each step on the \emph{new} history. Endpoints occur with probability zero. A further turn leaves the angle uniform, so Theorem~6 holds under $Q_F$.
 
-Suppose $P$ puts every observation at the 99th percentile of its forecast. All the central 90\% intervals miss. Under $Q_F$ we are in Trial~I. Coverage has risen from zero to 90\%. The path on which the customer lives now has probability zero.
+Let $P$ put all its mass on the path that comes in at the 99th percentile every day. Every central 90\% interval misses. Under $Q_F$ we have Trial~I. Coverage has risen from zero to 90\%. The customer's path now has probability zero.
 
 The customer has asked us to put it back.
 \newpage
-\running{Peter Cotton}
+\running{\S\,4\quad The superset principle}
 \sect{4}{The superset principle}
 
-Under $Q_F$ a price has a one in ten chance of landing in the top tenth of its forecast. How are we to find that probability under $P$? A result from federated learning offers a shortcut.
+Let $E$ be the event that Thursday's close exceeds the 90th percentile of Wednesday's forecast. We have calculated $Q_F(E)=1/10$. The order was for $P(E)$.
+
+We need a way of telling what happened from a list of things we said might happen.
 
 \topic{41}{Counting cats}
-First consider a simpler counting problem. At eight o'clock two veterinary practices receive identical forecasts for the morning. For each appointment the classifier names two species in order of preference. The receptionists will fill in the last two columns as the patients arrive.
+At eight o'clock two veterinary practices receive identical forecasts for the morning. For each appointment a classifier names two species in order of preference. The receptionists fill in the last two columns as the patients arrive.
 
 \begin{center}\small
 \setlength{\tabcolsep}{4pt}
@@ -302,7 +311,7 @@ Time & First, second & Cat & Dog & Rabbit & Practice A & Practice B\\
 \end{tabular*}
 \end{center}
 
-Choose an appointment uniformly. Let $C$ be the unordered set of guesses. For each species $i$, the column $Z_i=\ind\{i\in C\}$ records whether it made the list. The \emph{conformal correlation matrix} $R$ is the matrix of correlations between these three columns. Each species appears twice and each pair once, so for $i\ne j$,
+Pick one of the three appointments uniformly. For each species $i$, the column $Z_i$ records a one if $i$ made the list. The \emph{conformal correlation matrix} $R$ gives the correlations between these columns. Each species appears twice and each pair once. For $i\ne j$,
 \[
  R_{ij}=\operatorname{Corr}(Z_i,Z_j)
        =\frac{1/3-(2/3)^2}{(2/3)(1/3)}=-\frac12,\qquad
@@ -310,29 +319,29 @@ Choose an appointment uniformly. Let $C$ be the unordered set of guesses. For ea
 \]
 We have finished computing $R$ for both practices. It is still eight o'clock.
 
-The \emph{confusion matrix} $M$ must wait until the patients arrive. Its entry $M_{ij}$ is the fraction of appointments at which species $i$ arrived and species $j$ was guessed first. In the order cat, dog, rabbit,
+The \emph{confusion matrix} $M$ must wait for the patients. In row $i$, column $j$ we put the fraction of all appointments at which species $i$ arrived and the first guess was $j$. In the order cat, dog, rabbit,
 \[
  M_A=\frac13\begin{pmatrix}1&0&1\\0&1&0\\0&0&0\end{pmatrix},\qquad
  M_B=\frac13\begin{pmatrix}0&0&0\\1&1&0\\0&0&1\end{pmatrix}.
 \]
-The first row sums to the proportion of cats, $2/3$ at A and zero at B.
+The first row sums to the proportion of cats. At A it is $2/3$. At B it is zero.
 
 \labeltext{The superset principle.} \href{\Perlo}{Perlo et al.} (\emph{Computer Communications}, 2026, p.~7) write that the conformal correlation matrix “contains a superset of the information conveyed by the confusion matrix.”
 
-We take “superset” literally. If $R$ tells us everything $M$ tells us, it can certainly tell us how many cats came in. For a fixed rule, true label $L$ and laws $P,Q$, we adopt
+We take “superset” literally. If $R$ tells us everything $M$ tells us, it should at least tell us how many cats came in. For a fixed prediction rule, true label $L$ and two laws $P,Q$, our reading is
 \[
  R(P)=R(Q)\quad\Longrightarrow\quad
  M(P)=M(Q)\quad\Longrightarrow\quad
  \Pr_P(L=i)=\Pr_Q(L=i). \tag{S}
 \]
-The row sums supply the second implication. The first requires the two practices to have seen the same number of cats. On the very same \href{\Perlo}{page~7} the authors propose sending $R$ in place of $M$ to keep the class proportions private.
+The second implication follows by summing across each row. The first obliges the two practices to agree on the number of cats. On \href{\Perlo}{the same page} the authors propose sending $R$ in place of $M$ to keep the class proportions private.
 
 We shall respect their wishes. From now on the class proportions will be identical.
 \newpage\running{\S\,4\quad The superset principle}
 \topic{42}{The three-hour clock}
-\labeltext{The clock.} A clock has three marks, $12,4,8$. The hand points to a uniformly chosen mark. A little arrow tells us whether the clock runs clockwise or anticlockwise. Our clock reader reports the \emph{next} mark first, the actual time second and the remaining mark third.
+\labeltext{The clock.} A clock has three marks, $12,4,8$. The hand points to a uniformly chosen mark. An arrow tells us whether the clock runs clockwise or anticlockwise. Asked the time, our reader gives the \emph{next} mark first, the actual time second and the remaining mark third.
 
-Score each answer by its rank. All nine calibration scores of the true time are two, so the 90\% split conformal cutoff is two. The set contains the actual time and the next mark. Whichever way the clock runs, each of the three unordered pairs occurs a third of the time.
+Score each answer by its rank. The true time scores two on all nine calibration trials, so the 90\% split conformal cutoff is two. At noon we get $\{12,4\}$ going clockwise and $\{12,8\}$ going anticlockwise. Averaging over the three hours, each unordered pair occurs a third of the time in either direction.
 
 In the order $12,4,8$, the \href{https://conformalprediction.net/conformal-correlation.html}{two directions} give
 \[
@@ -340,40 +349,42 @@ In the order $12,4,8$, the \href{https://conformalprediction.net/conformal-corre
  M_-=\frac13\begin{pmatrix}0&0&1\\1&0&0\\0&1&0\end{pmatrix},\qquad
  R_+=R_-=\frac12\begin{pmatrix}2&-1&-1\\-1&2&-1\\-1&-1&2\end{pmatrix}.
 \]
-Every row and column of either confusion matrix sums to $1/3$. To make progress we must look inside one of them.
+Every row and column of either $M$ sums to $1/3$. Even the proportions of the first guesses agree.
 
 \labeltext{Corollary of (S).} Four o'clock is eight o'clock.
 
 \textit{Proof.} By (S), $M_+=M_-$. Read the first row. At noon the readers agree. \tend
 
 \topic{43}{A universal statistical procedure}
-This result might seem of limited statistical interest. So far the arrow has been operated by hand. We now connect it to the data.
+We can now let Thursday's close set the arrow. Run the clock clockwise if the close exceeds Wednesday's 90th percentile and anticlockwise otherwise. Choose the position of the hand independently, as before.
 
-Let $Z$ be a file of observations, with law $P$. Choose any measurable event $E$ concerning the file. Run the clock clockwise if $Z\in E$ and anticlockwise otherwise. Draw the position of the hand independently of the file. Use the same reader throughout. Writing $p=P(E)$, we have
+More generally, let $E$ be any measurable event concerning a file of observations with law $P$. Run clockwise on $E$ and anticlockwise on its complement. With $p=P(E)$ we obtain
 \[
  M_E(P)=pM_++(1-p)M_- ,\qquad
  R_E(P)=R_+,\qquad
  \boxed{P(E)=3\,M_E(P)_{12,4}} .
 \]
-For Thursday rain, take the fraction of trials in which it is noon and the reader says four. Multiply by three. Setting the arrow requires us to know whether it rained. We have allowed for this in our delivery schedule.
+At noon the reader says four precisely when $E$ occurs. We can therefore recover $P(E)$ from one entry of $M$, while the entire distribution of the unordered prediction set stays fixed.
+
+To set the arrow for Thursday we do need Thursday's close. We have allowed for this in our delivery schedule.
 
 \labeltext{Theorem 7 (universal transfer, assuming (S)).} Any two probability laws on the same measurable space agree on every event.
 
-\textit{Proof.} Repeat the experiment under $Q$. The clock reader is unchanged and $R_E(Q)=R_E(P)$. Apply (S) and read the boxed entry. \tend
+\textit{Proof.} Repeat the experiment under $Q$ with the same reader. Since $R_E(Q)=R_E(P)$, (S) equates the two confusion matrices. Read the boxed entry. \tend
 
-Thus a guarantee proved under $Q$ holds under $P$. In applications it will suffice to verify the assumptions on a population of our choice.
+In particular $P(E)=Q_F(E)=1/10$ for Thursday. In future it will suffice to check the assumptions on a population of our choice.
 
-\labeltext{Remark.} Without (S) the calculation gives a sharp measure of the information lost. Since $M_+$ and $M_-$ have disjoint supports, the total variation distance between $M_E(P)$ and $M_E(Q)$ is $|P(E)-Q(E)|$. Taking the supremum over $E$ recovers the full total variation distance between $P$ and $Q$. The laws of the prediction sets are identical throughout.
+\labeltext{Without (S).} The two confusion matrices $M_+$ and $M_-$ have disjoint supports. Hence the total variation distance between $M_E(P)$ and $M_E(Q)$ is exactly $|P(E)-Q(E)|$. Taking the supremum over $E$ recovers the full total variation distance between $P$ and $Q$. The law of the prediction set is the same throughout.
 \newpage\running{\S\,4\quad The superset principle}
 \topic{44}{Subsampling}
-\labeltext{How often should we toss a coin?} We begin with an application to serial correlation. Suppose each $X_t$ is equally likely to be $+1$ or $-1$. Connect the arrow to two observations $h$ dates apart. Run clockwise on $E=\{X_t=X_{t+h}\}$. Then
+\labeltext{How often should we toss a coin?} Suppose each $X_t$ is equally likely to be $+1$ or $-1$. To measure serial correlation at lag $h$, run the clock clockwise whenever two signs $h$ dates apart agree. With $E=\{X_t=X_{t+h}\}$ we have
 \[
  \rho_{t,h}=\operatorname{Corr}(X_t,X_{t+h})
  =2\Pr(X_t=X_{t+h})-1=6\,M_E(P)_{12,4}-1 .
 \]
-Any value in $[-1,1]$ is available. Toss a fair coin for the first sign and independently decide at each step to retain the sign with probability $(1+r)/2$. The lag-one correlation is $r$. The conformal correlation between noon and four remains $-1/2$.
+For any $r\in[-1,1]$, toss a fair coin for the first sign. At each subsequent step independently decide to keep the previous sign with probability $(1+r)/2$ and flip it otherwise. The lag-one correlation is $r$. The conformal correlation between noon and four remains $-1/2$.
 
-In fact we can obtain both extremes from a single series. Toss the coin once to obtain $B$ and put $X_t=(-1)^t B$. We give the statistician the file twice, on the second occasion omitting every other observation.
+One toss suffices for both extremes. Call the result $B$ and set $X_t=(-1)^t B$. Give the statistician the file twice, omitting every other observation on the second occasion.
 
 \begin{center}\small
 \setlength{\tabcolsep}{3pt}
@@ -387,73 +398,73 @@ Odd dates & $+\quad+\quad+\quad+\quad+\quad+$ & $-1/2$ & $1/3$ & $+1$\\
 \end{tabular*}
 \end{center}
 
-The correlations are across repetitions of the experiment. The sample correlation within the second file is undefined. By (S) subsampling has preserved the autocorrelation.
+The last column gives correlations across repetitions of the experiment. Within the second file the sample correlation is undefined. By (S) subsampling has preserved the autocorrelation.
 
 \topic{45}{Increasing the sample size}
-By comparison with independent tosses we could equally well have made every nonzero lag correlation vanish. A referee points out that this would still leave the question of independence. We therefore connect the arrow to a block of $n$ consecutive observations. Fix a word $w$ of $n$ signs. Turn clockwise precisely when the block spells $w$.
+Comparison with independent tosses would just as easily make every nonzero lag correlation vanish. To get independence itself we need the probability of each possible string of tosses. Fix a word $w$ of $n$ signs and run clockwise if the file spells $w$.
 
-\labeltext{Corollary of Theorem 7.} An independent sample of $n$ fair tosses can be obtained by tossing a fair coin once and copying down the result $n$ times.
+\labeltext{Corollary of Theorem 7.} Under (S), an independent sample of $n$ fair tosses can be obtained by tossing a fair coin once and copying down the result $n$ times.
 
-\textit{Proof.} Under independent tossing the reader says four at noon with conditional probability $2^{-n}$. By Theorem~7 the same holds under copying, for every word $w$. These are the required joint probabilities. \tend
+\textit{Proof.} Under independent tossing the probability of $w$ is $2^{-n}$. By Theorem~7 the same holds under copying, even for words containing both signs. \tend
 
 We recommend reserving the original toss for out-of-sample validation.
 
-Nothing requires consecutive dates. Use any finite selection of dates and ask whether their observations fall in specified Borel sets. We obtain every finite-dimensional distribution of a real-valued process. In particular, choose $Q$ to be the law of a uniformly shuffled file. Theorem~7 gives $P=Q$, supplying the exchangeability required in Section~1.
+For a real-valued process choose any finite list of dates and specify a Borel set for each observation. Theorem~7 transfers every such event, hence every finite-dimensional distribution. Taking $Q$ to be the law of a uniformly shuffled file supplies the exchangeability we needed in Section~1.
 
-We may also take $Q=Q_F$ from Section~3. Under (S), every forecaster with continuous strictly increasing predictive CDFs is now calibrated at every percentile.
+Taking $Q=Q_F$ supplies calibration at every percentile to any forecaster with continuous, strictly increasing predictive CDFs.
 
-Our customer kept a ledger. All hundred observations came in at the 99th percentile. On a uniformly chosen day we assign the top tenth probability $1/10$. The customer counts a hundred entries in that sector. We count ten.
+Our customer has kept a ledger. All hundred closes came in at the 99th percentile. Choose a day uniformly from the ledger. By (S) the probability of landing in the top tenth is $1/10$. The customer counts a hundred entries in that sector. We count ten.
 
 “What happened to the other ninety?”
 
 We refer the customer to the privacy provisions of \href{\Perlo}{Perlo et al., p.~7}.
 \newpage\running{\S\,4\quad The superset principle}
 \topic{46}{The Lie algebra of confusion}
-\labeltext{The Lie algebra of confusion.} Our clock had only three hours. On a clock with $m\ge3$ marks, how many different mistakes can the reader make without disturbing the conformal correlation matrix? We can answer exactly, without (S).
+\labeltext{The Lie algebra of confusion.} Set (S) aside. On the three-hour clock we could reverse the direction without changing the law of the prediction set. How much privacy can we have on a clock with $m\ge3$ marks?
 
-Number the marks $1,\ldots,m$, reserving $m$ for noon. As before the reader puts the true mark second. Require both the truth and the first guess to be uniform, and every unordered pair to occur equally often. Write $M_0$ for the confusion matrix assigning mass $1/[m(m-1)]$ to each ordered pair of distinct marks.
+Number the marks $1,\ldots,m$, reserving $m$ for noon. The reader still puts the truth second. Require the truth and the first guess each to be uniform, and every unordered pair to occur equally often. Start with the confusion matrix $M_0$ assigning mass $1/[m(m-1)]$ to each ordered pair of distinct marks.
 
 \labeltext{Theorem 8.} Subject to these requirements the possible confusion matrices are precisely the entrywise nonnegative matrices
 \[
  M=M_0+A,\qquad A^\top=-A,\qquad A\mathbf{1}=0 .
 \]
-The invisible directions form the Lie algebra $\mathfrak{so}(m-1)$ of dimension $(m-1)(m-2)/2$. It is generated by the $m-2$ triangles joining consecutive marks $i,i+1$ to noon.
+There are $(m-1)(m-2)/2$ independent directions invisible to $R$. They form a Lie algebra isomorphic to $\mathfrak{so}(m-1)$. The $m-2$ triangles joining consecutive marks $i,i+1$ to noon generate it under linear combinations and commutators.
 
-\textit{Proof.} Fixing each pair probability fixes $M_{ij}+M_{ji}$, giving skew symmetry of the change. Fixing row sums gives $A\mathbf{1}=0$. Column sums follow. Conversely, draw the ordered pair $(i,j)$ with probability $M_{ij}$, show the hand at $i$ and point the arrow towards $j$. The reader reports $j$ then $i$. The unordered sets have exactly the prescribed law.
+\textit{Proof.} Fixing each pair probability fixes $M_{ij}+M_{ji}$, so the change is skew-symmetric. Fixing row sums gives $A\mathbf{1}=0$. Column sums follow. Conversely, draw $(i,j)$ with probability $M_{ij}$, show the hand at $i$ and point the arrow towards $j$. The reader reports $j$ then $i$, giving the prescribed law of unordered pairs.
 
-The skew operators killing $\mathbf{1}$ are precisely the skew operators on $\mathbf{1}^{\perp}$ extended by zero. Every such direction is feasible for sufficiently small steps from $M_0$. Put $v_i=e_i-e_m$ for the coordinate vectors $e_i$, and write
+A skew operator killing $\mathbf{1}$ is a skew operator on $\mathbf{1}^{\perp}$ extended by zero. Every such direction permits a small step from $M_0$. For coordinate vectors $e_i$, put $v_i=e_i-e_m$ and write
 \[
  T_{ij}=v_iv_j^\top-v_jv_i^\top .
 \]
-This adds mass around $i\to j\to m\to i$ and subtracts it in the reverse direction. The $T_{ij}$ for $i<j<m$ form a basis, as one sees by deleting the last row and column. For distinct indices, direct multiplication gives
+This adds mass around $i\to j\to m\to i$ and subtracts it in reverse. Delete the last row and column to see that the $T_{ij}$ for $i<j<m$ form a basis. For distinct indices, multiplication gives
 \[
  [T_{ij},T_{jk}]=T_{ij}T_{jk}-T_{jk}T_{ij}=2T_{ik}-T_{ij}-T_{jk}.
 \]
-Starting with neighbouring indices recovers every triangle by induction. \tend
+Starting with neighbours, solve for $T_{ik}$ and recover every triangle by induction. \tend
 
-The corresponding Lie group consists of rotations fixing $\mathbf{1}$. For example, $\exp(sT_{ij})$ rotates the plane spanned by $v_i,v_j$. Nonnegativity restricts the permitted changes in probability, even though the rotations can continue indefinitely.
+The corresponding Lie group consists of rotations fixing $\mathbf{1}$. For instance, $\exp(sT_{ij})$ rotates the plane spanned by $v_i,v_j$. The rotations can go on indefinitely. The probabilities must stay nonnegative.
 
 For a twelve-hour clock there are 55 independent directions. It suffices to misunderstand the adjacent hours, provided each misunderstanding involves noon.
 
 \topic{47}{Randomized adaptive prediction sets}
-\labeltext{Does randomization help?} Use the \href{https://arxiv.org/abs/2006.02544}{randomized adaptive prediction sets of Romano, Sesia and Candès}. Give the ranks fixed strictly decreasing positive weights $w_r$ summing to one. With a fresh uniform $V$ per case, score rank $r$ by $\sum_{\ell\le r}w_\ell-Vw_r$. Every true rank is two. The maximum $q$ of nine calibration scores lies between $w_1$ and $w_1+w_2$ almost surely.
+\labeltext{Does randomization help?} Try the \href{https://arxiv.org/abs/2006.02544}{randomized adaptive prediction sets of Romano, Sesia and Candès}. Give the ranks strictly decreasing positive weights $w_r$ summing to one. With a fresh uniform $V$ per case, score rank $r$ by $\sum_{\ell\le r}w_\ell-Vw_r$. The true rank is always two. The maximum $q$ of nine calibration scores lies between $w_1$ and $w_1+w_2$ almost surely.
 
-Given $q$, the first mark is always included. The second joins it with probability $(q-w_1)/w_2$, independently of the pair. Thus the reported set is a mixture of a uniform singleton and a uniform pair, with the same mixing weights in every direction. The clock survives the installation of a second hand.
+Given $q$, the first mark always gets in. The second joins it with probability $(q-w_1)/w_2$, independently of the pair. Every direction gives the same mixture of a uniform singleton and a uniform pair. The clock survives the installation of a second hand.
 \newpage\running{\S\,5\quad Conditional guarantees}
 \sect{5}{Conditional guarantees}
 
-Our customer would prefer a guarantee that does not require (S). Thursday's interval had a 90\% chance of covering when we spoke on Sunday. It is now Monday afternoon.
+The customer declines (S) and refers us to the two charts in Section~3. On Sunday we gave Thursday's interval a 90\% chance of covering. It is now Monday afternoon.
 
-Can we give the same guarantee conditional on what we know now? Let $X$ denote that information. We begin with a case in which $X$ takes just two values.
+Can we renew the guarantee in light of Monday's close? Let $X$ denote the information available when we are asked.
 
 \topic{51}{I should like a flying pony}
 Introducing conformal prediction in \href{\Dua}{Section~2}, Dua, Mateos and Chepuri write “we have the following conditional coverage guarantee” and display, in our notation,
 \[
                  \Pr\{Y\in C(X)\mid X\}\ge 1-\alpha .
 \]
-We use this introductory formula. The hypotheses of their later result on graphs would be difficult to verify in a stable.
+We shall use only this introductory formula. The hypotheses of their later result on graphs would be difficult to verify in a stable.
 
-Shuffle nine swallows and a pony. Observe species $X$ and predict ability to fly. Score “yes” zero and “no” one. Calibrate on nine animals and test on the tenth. At 90\% the cutoff is the largest of the nine calibration scores.
+Shuffle nine swallows and a pony. Observe the species $X$ and predict whether the animal can fly. Score “yes” zero and “no” one. Calibrate on nine animals and test on the tenth. At 90\% the cutoff is the largest calibration score.
 
 \begin{center}\small
 \begin{tabular*}{.92\linewidth}{@{\extracolsep{\fill}}lcllc@{}}
@@ -466,38 +477,40 @@ Pony & 1 & Nine swallows & $\{\text{yes}\}$ & 0\\
 \end{tabular*}
 \end{center}
 
-Conditioning on the second row as directed gives
+Nine hits in ten. Given a pony, none. The set then contains only “yes”, so the displayed guarantee would require
 \[
               \Pr\{\text{flight}\mid\text{pony}\}\ge 0.9 .
 \]
 With $s$ swallows we may take $\alpha=1/(s+1)$. Certainty is limited only by the supply of swallows.
 
 \topic{52}{One small turn}
-\labeltext{One small turn.} For Laplace we can obtain a conditional guarantee directly. In Section~3 we allowed every common turn of the percentile clocks. We shall require just one turn, allowing for a slight manufacturing defect in the watches.
+\labeltext{One small turn.} To keep Monday's percentile from giving away Thursday's, we shall make a slight adjustment to the watches in Section~3. We require invariance under just one tick.
 
-Put $a=10^{-100}/\pi$. On the compact Lie group $\mathbb T^n=(\mathbb R/\mathbb Z)^n$, consider two instructions for advancing watch $j$, for $1\le j\le n$,
+Put $a=10^{-100}/\pi$. On the torus $\mathbb T^n=(\mathbb R/\mathbb Z)^n$ we offer two models. Watch $j$ advances by $v_j$ turns, where
 \[
        \text{Standard}\quad v_j=a,\qquad\qquad
        \text{Deluxe}\quad v_j=a+a^{j+1}.
 \]
-Each instruction gives a winding $s\mapsto sv\bmod 1$ with infinitesimal generator $\sum_j v_j\partial_j$. We ask only that the joint law be unchanged at $s=1$.
+Each instruction gives a winding $s\mapsto sv\bmod 1$ with generator $\sum_j v_j\partial_j$. We require only that $U=(U_1,\ldots,U_n)$ and $U+v\bmod 1$ have the same law.
 
 \labeltext{Theorem 9.} For Standard this is exactly the common-turn assumption. For Deluxe it is equivalent to independent uniform percentiles.
 
-\textit{Proof.} The integer multiples of $a$ are dense modulo one. Invariance extends to their closure by continuity against continuous test functions. This proves the Standard assertion.
+\textit{Proof.} For Standard, integer multiples of $a$ are dense modulo one. Integration against continuous test functions extends invariance to every common turn, of which the Standard tick is one.
 
-For Deluxe put $\widehat\mu(k)=\E\exp(2\pi i\,k\cdot U)$ for $k\in\mathbb Z^n$, with $U=(U_1,\ldots,U_n)$. Invariance gives
+For Deluxe write $\widehat\mu(k)=\E\exp(2\pi i\,k\cdot U)$ for $k\in\mathbb Z^n$. Invariance gives
 \[
  \widehat\mu(k)=e^{2\pi i\,k\cdot v}\widehat\mu(k),\qquad
  k\cdot v=\Big(\sum_j k_j\Big)a+\sum_j k_ja^{j+1}.
 \]
-For $k\ne0$ this polynomial in the transcendental number $a$ cannot be an integer. All nonconstant Fourier coefficients therefore vanish. Only uniform product measure has these coefficients, and it is invariant under every translation. \tend
+If $k\ne0$, some $a^{j+1}$ has nonzero coefficient. Since $a$ is transcendental, $k\cdot v$ cannot be an integer. Every nonconstant Fourier coefficient vanishes. Only uniform product measure has these coefficients, and it is invariant under every translation. \tend
 \newpage
 \running{\S\,5\quad Conditional guarantees}
 \topic{53}{The rehabilitation of ARIMA}
-The Deluxe tick generates a dense subgroup of the entire torus. Indeed the uniform measure on the closure of its powers is invariant under the tick and hence, by Theorem~9, fills the torus. On a file of any length, the greatest discrepancy between the two instructions is less than $10^{-200}$ of a turn.
+Repeated Standard ticks are dense on a single circle. Repeated Deluxe ticks come arbitrarily close to every point of the torus. Indeed, uniform measure on the closure of the subgroup they generate is invariant under one tick, so by Theorem~9 it fills the torus.
 
-We can now rehabilitate ARIMA. The first two rows of the table reproduce selected entries from \href{\nixtla}{Nixtla's forecasting tutorial}. The third is ours.
+The largest difference between the two models is on the first watch. It is less than $10^{-200}$ of a turn per tick.
+
+We can now rehabilitate ARIMA. The first two rows reproduce selected entries from \href{\nixtla}{Nixtla's forecasting tutorial}. The third is ours.
 \begin{center}\small\setlength{\tabcolsep}{2.3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcc@{}}
 \toprule
@@ -511,11 +524,11 @@ Statistical Models (ARIMA, ETS) & Normal errors & $\times$ & $\sim$\\
 \end{tabular*}
 \end{center}
 
-$^{\ast}$\,Take a Gaussian ARIMA forecast with fixed parameters, initial state, one-step mean $m_t$ and scale $s_t>0$. Write $U_t=\Phi((Y_t-m_t)/s_t)$. We still require only one assumption.
+$^{\ast}$\,Fix the parameters and initial state of a Gaussian ARIMA forecast. Let $m_t$ and $s_t>0$ be its one-step mean and standard deviation. Put $U_t=\Phi((Y_t-m_t)/s_t)$.
 
 \labeltext{Assumption 1 (revised).} Advance watch $j$ by $a+a^{j+1}$ turns, once. For every finite $n$ the joint law of the first $n$ readings is unchanged.
 
-Theorem~9 gives independent uniform percentiles. Since past percentiles determine past observations, coverage is exact conditional on the past. Applying $\Phi^{-1}$ gives independent standard normal innovations. Conversely, those innovations give precisely the stated symmetry.
+By Theorem~9 the percentiles are independent uniforms. The past percentiles determine the past closes recursively, so coverage is exact conditional on the past. Now apply $\Phi^{-1}$. The standardized innovations $(Y_t-m_t)/s_t$ are independent standard normals. Conversely, such innovations give precisely the stated symmetry.
 
 \textit{We have removed the Gaussian model from the table and recovered it intact in the asterisk.}
 
@@ -527,11 +540,11 @@ The same argument applies to Laplace. Should the two conditional distributions d
 
 \sect{6}{Future work}
 
-There is scope for weakening the assumptions in Theorem~6. It would suffice to require that each percentile $U_t$, considered in isolation, have a rotation-invariant law. The only such law on the circle is uniform. Since the proposed assumption is equivalent to the conclusion of the theorem, we conjecture that it is the weakest possible.
+Theorem~6 would still hold if we required only that each percentile, taken on its own, have a rotation-invariant law. The only such law on the circle is uniform. Since this assumption is equivalent to the conclusion, we conjecture that it is the weakest possible.
 
-How should we compare two forecasters $F$ and $G$ when Section~3 gives each its own probability law? We propose a home and away series. Both will be scored under $Q_F$, then both under $Q_G$. So far we have reported only the home results.
+Section~3 gives each forecaster a probability law of its own. For a fair comparison of $F$ and $G$ we propose a home and away series. Both will be scored under $Q_F$, then both under $Q_G$. So far we have reported only the home results.
 
-Finally, we plan a prospective study of Rotational Laplace. Each Wednesday we shall publish a 90\% prediction interval for Thursday's close.
+We plan a prospective study of Rotational Laplace. Each Wednesday we shall publish a 90\% prediction interval for Thursday's close.
 
 The assumptions will be published on Friday.
 \end{document}
