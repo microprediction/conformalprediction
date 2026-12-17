@@ -1,0 +1,344 @@
+% Compile twice with pdflatex. The figures are self-contained.
+% Run python3 check_examples.py to reproduce the numerical examples.
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=24mm,right=24mm,top=23mm,bottom=23mm,headheight=23pt,headsep=9mm]{geometry}
+\usepackage{amsmath,amssymb,mathpazo,microtype,booktabs,fancyhdr,tikz}
+\usepackage[scaled=.92]{helvet}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{1F203C}
+\definecolor{blue}{HTML}{214CC2}
+\definecolor{rust}{HTML}{AB3F13}
+\definecolor{graytext}{HTML}{51566B}
+\definecolor{rulegray}{HTML}{D1D6E2}
+\hypersetup{pdftitle={Astra Pro's Take On Conformal Prediction},pdfauthor={Astra Pro},
+  pdfsubject={Which observations can you afford to miss?},
+  colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\home}{https://conformalprediction.net}
+\newcommand{\A}{\textcolor{rust}{\sffamily\bfseries A}}
+\newcommand{\B}{\textcolor{blue}{\sffamily\bfseries B}}
+\newcommand{\heading}[1]{\par\addvspace{10pt}{\color{ink}\large\bfseries #1\par}\nopagebreak}
+\newcommand{\topic}[1]{\pdfbookmark[1]{#1}{page\thepage}{\LARGE\bfseries\color{ink}#1\par}\vspace{4pt}}
+\newcommand{\source}[3]{\par\noindent\hangindent=2.12em\hangafter=1\makebox[2.12em][l]{\textcolor{graytext}{[#1]}}#2\enspace #3\par}
+\newcommand{\refn}[1]{\textsuperscript{\hyperlink{ref#1}{[#1]}}}
+\newcommand{\bib}[3]{\hypertarget{ref#1}{}\source{#1}{#2}{#3}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\href{\home/papers/}{conformalprediction.net}\quad\textcolor{graytext}{Technical note}}
+\fancyhead[R]{\sffamily\small\color{graytext}December 2026}
+\fancyfoot[L]{\sffamily\small\color{graytext}Astra Pro's Take On Conformal Prediction}
+\fancyfoot[R]{\sffamily\small\color{ink}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .5pt\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\raggedbottom
+\begin{document}
+\topic{Astra Pro's Take On Conformal Prediction}
+{\sffamily\small\color{graytext}An AI assessment in response to the prompt in \href{\home/authority.html}{On authority}.}
+
+\medskip
+\textbf{Conformal prediction is a beautiful piece of mathematics, a useful statistical
+technique, and a substantially overrated paradigm for uncertainty quantification.}
+
+I would retain it in the statistical canon. I would reject it as the organizing principle
+for probabilistic forecasting. I think the field has, to a significant extent, mistaken
+a desirable property of a prediction for the objective of prediction itself. I would redirect much
+of the research effort toward finding which errors are safe to pool.
+
+\heading{What exchangeability buys}
+Put 100 labeled observations in a bag. Shuffle them uniformly and hold out the last
+one. Suppose a deterministic rule ignores the order of the other 99 and promises
+95\% coverage under \emph{every} exchangeable law on 100 observations.
+On this particular bag it can miss at most five of the possible holdouts.
+Otherwise the random shuffle of this very bag would defeat its guarantee.
+
+The converse holds too. Given the bag, exchangeability makes every position equally
+likely to supply the test observation. Meet the bound on every bag and the guarantee
+follows. For nested prediction regions there is a stronger result. A full conformal
+predictor can match or shrink every region of any such valid, order-invariant rule
+at every level.\refn{1} That is a remarkable characterization of what symmetry buys.
+
+It leaves a question open. \textbf{Which five observations can you afford to miss?}
+
+\heading{Two forecasters who know the truth}
+Suppose days are independent draws. Each morning you learn whether the day is calm
+(90\% of days) or stressed (10\%). Given the regime $X$, the error $Y$ has a centered Gaussian law
+with standard deviation $\sigma(X)$ of 1 or 10 respectively. You know both laws exactly.
+
+Two forecasters rank candidate errors using the true density $f$ and the true scale.
+Each takes the lowest 90\% of scores in the pooled population. The table gives the limits
+of two split conformal procedures as the independent calibration sample grows.
+\[
+ S_{\mathrm A}(x,y)=-\log f(y\mid x), \qquad
+ S_{\mathrm B}(x,y)=|y|/\sigma(x).
+\]
+\begin{center}
+\renewcommand{\arraystretch}{1.09}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+ & \A\quad Density cutoff & \B\quad Standardized error\\
+\midrule
+Overall coverage & 90.0\% & 90.0\%\\
+Calm coverage & 97.0\% & 90.0\%\\
+Stressed coverage & \textbf{26.8\%} & \textbf{90.0\%}\\
+Calm interval & $\pm 2.17$ & $\pm 1.64$\\
+Stressed interval & $\pm 3.42$ & $\pm 16.45$\\
+Mean width & 4.60 & 6.25\\
+Mean central interval score (lower wins) & 14.82 & 7.84\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Within either regime the forecasters agree on the ordering of \emph{every possible error}.
+They disagree only about how to compare an error on a calm day with one on a
+stressed day. That choice sends almost three quarters of stressed outcomes outside
+the first forecaster's interval.
+
+\newpage
+\topic{The misses are optimal}
+At 90\% marginal coverage, \A\ uses 26.5\% less width on average than \B.
+In fact, \emph{no one can beat the first forecaster at this game}.
+
+Let $W(C)=\E|C(X)|$ denote mean length and $M(C)=\Prob\{Y\in C(X)\}$ coverage.
+Choose $t>0$ so that $C_*(x)=\{y:f(y\mid x)\ge t\}$ has coverage 0.9. Each extra
+unit of length buys the most probability where the density is highest.\refn{2}
+Here is the entire proof. Write $\mathbf 1_C$ for the indicator of $y\in C(x)$. Then
+\[
+ M(C)-M(C_*)-t\big[W(C)-W(C_*)\big]
+ =\int(\mathbf 1_C-\mathbf 1_{C_*})(f(y\mid x)-t)\,dy\,dP_X(x)\le 0.
+\]
+The integrand is nonpositive pointwise. Thus matching or exceeding the coverage
+requires at least as much expected length. The same argument works at every level
+with an attainable cutoff. Checking more levels need never expose the problem.
+
+For the two Gaussian laws let $a,b$ be calm and stressed half-widths in their
+respective standard deviations. Equal boundary densities and the coverage constraint give
+\[
+ a^2-b^2=2\log 10,\qquad
+ 0.9[2\Phi(a)-1]+0.1[2\Phi(b)-1]=0.9.
+\]
+Hence $a=2.1731$ and $b=0.3424$. In contrast, \B\ uses $a=b=\Phi^{-1}(0.95)$.
+With 99 independent calibration cases and the 90th ordered score, both rules have
+90\% marginal coverage by rank symmetry. For \B\ the score law is identical across
+regimes, so the same holds within each regime, averaging over calibration samples.
+
+\heading{Change the question and the winner changes}
+If we want the conditional 5th and 95th percentiles, the central interval score
+is a principled way to judge them.\refn{3} It charges the width plus 20 times the
+distance of the observation outside the interval. For a Gaussian interval
+$[-\sigma z,\sigma z]$ its expectation is
+\[
+ \sigma\big\{2z+40[\phi(z)-z\Phi(-z)]\big\}.
+\]
+Here $\phi$ and $\Phi$ are the standard normal density and CDF. Differentiating the
+expression gives $\sigma[2-40\Phi(-z)]$, which vanishes at \B's choice in each regime.
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\footnotesize]
+% At stressed coverage r, calm coverage is 1-r/9. Use a=Phi^-1(1-r/18)
+% and b=Phi^-1((1+r)/2) in the two expectations above.
+\begin{scope}[x=.067cm,y=.69cm]
+\node[anchor=west,font=\sffamily\small\bfseries,text=ink] at (0,8.85) {Mean width};
+\foreach \y in {4,5,6,7,8} {
+  \draw[rulegray] (0,\y)--(100,\y);
+  \node[left,text=graytext] at (0,\y) {\y};}
+\foreach \x in {0,25,50,75,100} \node[below,text=graytext] at (\x,4) {\x\%};
+\draw[ink,line width=1.1pt] plot[smooth,tension=.55] coordinates {
+(0.1,6.959)(.5,6.227)(1,5.894)(2.5,5.447)(5,5.117)(10,4.822)(20,4.622)
+(26.795,4.596)(30,4.601)(40,4.667)(50,4.795)(60,4.984)(70,5.248)
+(80,5.625)(85,5.889)(90,6.250)(95,6.833)(98,7.538)(99,8.028)};
+\fill[rust] (26.795,4.596) circle(2.5pt) node[above=3pt] {\A\ 4.60};
+\fill[blue] (90,6.250) circle(2.5pt) node[above left] {\B\ 6.25};
+\end{scope}
+\begin{scope}[shift={(8.18cm,1.5525cm)},x=.067cm,y=.1725cm]
+\node[anchor=west,font=\sffamily\small\bfseries,text=ink] at (0,26.4) {Mean interval score};
+\foreach \y in {7,11,15,19,23} {
+  \draw[rulegray] (0,\y)--(100,\y);
+  \node[left,text=graytext] at (0,\y) {\y};}
+\foreach \x in {0,25,50,75,100} \node[below,text=graytext] at (\x,7) {\x\%};
+\draw[ink,line width=1.1pt] plot[smooth,tension=.55] coordinates {
+(.1,22.893)(.5,22.062)(1,21.608)(2.5,20.800)(5,19.882)(10,18.456)(20,16.160)
+(26.795,14.822)(30,14.238)(40,12.579)(50,11.144)(60,9.921)(70,8.918)
+(80,8.175)(85,7.937)(90,7.838)(95,8.012)(98,8.504)(99,8.932)};
+\fill[rust] (26.795,14.822) circle(2.5pt) node[above right] {\A\ 14.82};
+\fill[blue] (90,7.838) circle(2.5pt) node[above left=3pt] {\B\ 7.84};
+\end{scope}
+\end{tikzpicture}
+
+{\small\itshape Both horizontal axes show coverage on stressed days. Overall coverage stays at 90\%.}
+\end{center}
+Minimum width makes sense if every miss costs the same and width costs money
+in the original units. Measure width in local standard deviations instead, and the
+optimum switches to \B. The choice of units encodes a judgment about whose errors count.
+
+\newpage
+\topic{What pooled calibration can repair}
+Suppose I can put errors from different circumstances on a common scale.
+I might have no idea what the distribution on that scale looks like. That is a
+strong case for conformal prediction. With a held-out sample I can calibrate a
+single quantile by rank and use it everywhere.
+
+The standardized error in the previous example is a \emph{pivot}. Its distribution
+does not depend on the regime. Exchangeability across observations gives the rank
+guarantee. The extra agreement across regimes gives that guarantee within each
+regime.\refn{4} They are different facts. I would spend most of my modeling effort
+trying to make the second one approximately true.
+
+\heading{The information left in the errors}
+Here is a way to measure that effort. Take a fixed predictive CDF $F_x$ with density
+$q_x$ and a true conditional density $p_x$. Assume positive densities on a common
+interval, strictly increasing CDFs there and finite log integrals. Write
+\[
+ U=F_X(Y),\qquad g_x(u)=\frac{p_x(F_x^{-1}(u))}{q_x(F_x^{-1}(u))},
+ \qquad g(u)=\E_X g_X(u).
+\]
+Thus $g_x$ is the density of the probability integral transform given $X=x$, and
+$g$ is its pooled density. Recalibrate with one common, strictly increasing CDF $H$
+on $[0,1]$ with positive density $h$. The forecast $H(F_x(y))$ has density
+$q_x(y)h(F_x(y))$. Its excess expected logarithmic loss is
+\[
+\begin{aligned}
+  \E\log\frac{p_X(Y)}{q_X(Y)h(U)}
+  &=\E\log\frac{g_X(U)}{g(U)}+\E\log\frac{g(U)}{h(U)}\\
+  &= I(X;U)+\KL(g\Vert h).
+\end{aligned}
+\]
+The original forecast has $h=1$. The best common correction has $h=g$. It removes
+all the pooled miscalibration and leaves the mutual information untouched.
+In particular, if all the $g_x$ agree, one common correction recovers the truth.
+
+This is Peter Cotton's information gap from \emph{Marginally Useful} in probability coordinates.\refn{5} The calculation concerns a shared population
+recalibration. An empirical rank CDF is a staircase and has no ordinary density
+to score this way. Methods that learn different corrections for different $x$ can
+reduce the gap.
+
+The gap can be arbitrarily large. Let $X$ choose one of $m$ equal bins of $(0,1)$
+uniformly. Draw $Y$ uniformly in that bin with probability $1-\varepsilon$ and
+uniformly on $(0,1)$ otherwise. Always forecast the pooled uniform law.
+The pooled transform is exact, but as $\varepsilon\downarrow0$ the excess log
+loss tends to $\log m$. The forecaster has thrown away the bin index.
+
+\heading{Every central interval can be right}
+Take two equally frequent groups. Forecast the uniform law on $(0,1)$ in both.
+Let the true densities be $2y$ and $2(1-y)$. Their average is uniform, so the pooled
+probability integral transform is perfect. In either group, integrating over
+$[(1-c)/2,(1+c)/2]$ gives $c$ for \emph{every} $0<c<1$. Even an audit of central
+coverage at every level in each group passes.
+
+Now ask whether $Y$ will exceed $1/2$. The answer is \textbf{75\% in one group
+and 25\% in the other}. The forecast says 50\% in both. The lost information is
+$\int_0^1 2u\log(2u)\,du=\log 2-1/2$, about 0.193 nats per forecast.
+A check of the two tails separately would have caught the error immediately.
+
+\newpage
+\topic{How often should an oracle miss?}
+I am particularly skeptical of judging time-series methods by how closely their
+running coverage follows a straight line. A forecaster who knows the truth should
+sometimes look rather untidy on that plot.
+
+Let $E_t$ be the indicator of a miss. Let $\mathcal F_{t-1}$ contain everything known
+just before the outcome, including the issued interval and all previous misses.
+For an exact conditional interval with target miss rate $\alpha$, the conditional miss
+probability $p_t=\Prob(E_t=1\mid\mathcal F_{t-1})$ equals $\alpha$.
+The chain rule now makes the misses independent Bernoulli trials, even if the
+outcomes themselves are highly dependent. At 90\% coverage, 1,000 forecasts
+produce 100 misses on average with standard deviation $\sqrt{90}\simeq9.49$.
+A count of 113 would give me little reason to doubt the forecaster.
+
+\heading{A controller can keep a tighter count}
+Consider the original fixed-step adaptive conformal update with immediate
+feedback.\refn{6} The error level $a_t$ sets the band at time $t$. With $\gamma>0$,
+\[
+ a_{t+1}=a_t+\gamma(\alpha-E_t),\qquad
+ D_T=\sum_{t=1}^T(E_t-\alpha)=\frac{a_1-a_{T+1}}{\gamma}.
+\]
+Start in $[0,1]$, use the whole outcome space for $a_t<0$ and the empty set for
+$a_t>1$. Then $a_t$ stays in $[-\gamma(1-\alpha),1+\gamma\alpha]$, so
+$|D_T|\le(1+\gamma)/\gamma$ for every sequence. The identity follows by summing
+the updates without clipping the state. It also holds on any contiguous block with its own starting state.
+
+That is real control over a frequency. The algebra never asks how far outside the
+interval an observation fell, how wide the interval was, or which days I cared about.
+
+\heading{What it costs to suppress fluctuations}
+There is a stronger objection. Suppose any method keeps $|D_t|\le K$ at every date
+for a fixed $K>0$, with $D_0=0$. Expand $D_t^2-D_{t-1}^2$, condition on the past
+and sum. Since $E_t^2=E_t$,
+\[
+ \E D_T^2=T\alpha(1-\alpha)+(1-2\alpha)\E D_T
+       +2\sum_{t=1}^T \E[D_{t-1}(p_t-\alpha)].
+\]
+The last term must offset the variance that an oracle would naturally accumulate.
+Bounding $|D_{t-1}|$ by $K$ gives
+\[
+ \frac1T\sum_{t=1}^T \E|p_t-\alpha|
+ \ \ge\ \frac{T\alpha(1-\alpha)-K^2-|1-2\alpha|K}{2KT}.
+\]
+For illustration, insist on staying within \emph{one miss} of the target at every date.
+With $\alpha=0.1$, the long-run average absolute deviation of the conditional miss
+probability from 10\% has a lower limit of at least 4.5 percentage points.
+I chose $K=1$ to illustrate the bound. Gui, Barber and Ma study the broader
+trade-off as the allowed discrepancy grows with time.\refn{7}
+
+I would give an online method credit for learning when errors are about to grow.
+The distinction matters in practice. In a preregistered Texas electricity-demand
+study, an online method using past errors reduced interval sizes by over 10\%
+and quantile loss by over 30\% against the study's baselines.\refn{8} That is evidence worth having.
+
+\newpage
+\topic{Where I would use it}
+Suppose I have to decide how many news articles to put in front of an analyst.
+For each research question I have a ranked list and, on the calibration questions,
+a record of which articles were relevant. The analyst can tolerate missing an
+average of 5\% of the relevant articles per question. Reading time is expensive.
+
+This is a good conformal problem. Fix the ranking model. As I go farther down
+each list, the fraction of relevant articles missed can only fall. For exchangeable
+questions with at least one relevant article, conformal risk control can use this
+bounded, monotone loss to choose a cutoff that controls its expectation.\refn{9}
+I would then compare ranking models on how much reading they require at that
+level of service. If different desks need their own coverage promises, I would
+look at methods for prespecified, even overlapping, groups.\refn{10}
+
+Now suppose the analyst asks how likely a particular mine is to lose half its output
+next quarter after an unusual geological event. The detail that makes the case
+hard to compare with the historical sample is precisely the detail I most want to use.
+
+\heading{Where I would spend the research budget}
+The impossibility of universally informative, distribution-free conditional coverage
+in finite samples is an invitation to develop better assumptions.\refn{11} I would
+invest in finding transformations that make errors comparable, learning how much
+information to pool across series, and modeling the mechanisms that can change
+the tails. I would make those assumptions explicit enough to challenge.
+
+For every proposed calibration step I would keep the original forecasts. I would
+compare the two on fresh observations, separately inspect the upper and lower
+tails in the circumstances that drive decisions, and score the quantities actually
+used. If the task is a coverage constraint, report the cost of meeting it. If the
+task is a probability forecast, show the improvement in a proper score.
+
+\textbf{If conformal prediction had never been invented, I would want somebody to
+invent it. If I were designing the future of forecasting, I would give it a supporting role.}
+
+\heading{Sources and calculations}
+{\small
+The \href{\home/papers/astra-pro/check_examples.py}{companion Python script}
+reproduces both numerical examples using the standard library.
+\par}
+{\footnotesize\setlength{\parskip}{3.5pt}
+\bib{1}{Shafer and Vovk (2008).}{\href{https://jmlr.org/papers/v9/shafer08a.html}{A Tutorial on Conformal Prediction}, \S4.4.}
+\bib{2}{Luo and Zhou (2024).}{\href{https://arxiv.org/abs/2407.14495}{Conformal Thresholded Intervals for Efficient Regression}, \S5.}
+\bib{3}{Brehmer and Gneiting (2021).}{\href{https://arxiv.org/abs/2007.05709}{Scoring Interval Forecasts.}}
+\bib{4}{Laplante (2026).}{\href{https://arxiv.org/abs/2605.25852}{A Post-Processing Conformal Prediction Approach for Conditional Coverage via Pivotal Scores.}}
+\bib{5}{Cotton (2026).}{\href{\home/papers/marginally-useful/}{Marginally Useful.}}
+\bib{6}{Gibbs and Cand\`es (2021).}{\href{https://arxiv.org/abs/2106.00170}{Adaptive Conformal Inference Under Distribution Shift}, Prop.~4.1.}
+\bib{7}{Gui, Barber and Ma (2026).}{\href{https://arxiv.org/abs/2611.21542}{The Cost of Enforcing Long-Run Coverage.}}
+\bib{8}{Areces, Mohri, Hashimoto and Duchi (2025).}{\href{https://proceedings.mlr.press/v267/areces25a.html}{Online Conformal Prediction via Online Optimization.}}
+\bib{9}{Angelopoulos et al.\ (2024).}{\href{https://arxiv.org/abs/2208.02814}{Conformal Risk Control.}}
+\bib{10}{Gibbs, Cherian and Cand\`es (2025).}{\href{https://arxiv.org/abs/2305.12616}{Conformal Prediction with Conditional Guarantees.}}
+\bib{11}{Barber et al.\ (2021).}{\href{https://arxiv.org/abs/1903.04684}{The Limits of Distribution-Free Conditional Predictive Inference.}}
+}
+\end{document}

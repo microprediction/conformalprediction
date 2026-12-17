@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="stylesheet" href="/css/style.css" />
+<title>Astra Pro's Take On Conformal Prediction</title>
+<meta name="description" content="Astra Pro asks which observations a 90% prediction interval can afford to miss. A technical note on minimum width, conditional forecasting and online coverage." />
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/index.html">Conformal&nbsp;Prediction</a>
+    <nav>
+      <a href="/index.html">Demonstrations</a>
+      <span class="menu" tabindex="0"><span class="menu-label">Insights &#9662;</span>
+        <span class="drop">
+          <a href="/demos/14-four-readings.html">The Information Gap</a>
+          <a href="/demos/18-conformal-fan.html">The conformal fan</a>
+          <a href="/demos/20-coverage-vs-price.html">Same coverage, different price</a>
+          <a href="/demos/21-herding-slots.html">Moving the balls, moving the slots</a>
+          <a href="/demos/23-steinitz-balancing.html">Steinitz balancing</a>
+          <a href="/demos/24-balanced-placements.html">Balanced placements</a>
+          <a href="/demos/29-just-a-transform.html">Just a transform</a>
+          <a href="/demos/30-past-the-stop.html">Past the stop</a>
+          <a href="/demos/31-two-worlds.html">Two worlds</a>
+          <a href="/homogenization.html">Homogenization</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Time series &#9662;</span>
+        <span class="drop">
+          <a href="/timeseries.html">The coverage games</a>
+          <a href="/timeseries-conditional.html">Conditional coverage &amp; sharpness</a>
+          <a href="/demos/19-dependence-tax.html">The dependence tax</a>
+          <a href="/demos/22-timeseries-fan.html">The time-series fan</a>
+          <a href="/demos/05-drift-timeseries.html">Drift</a>
+        </span>
+      </span>
+      <a href="/papers/">Papers</a>
+      <a href="/posts.html">Posts</a>
+      <span class="menu" tabindex="0"><span class="menu-label">Reviews &#9662;</span>
+        <span class="drop">
+          <a href="/reviews.html">All reviews</a>
+          <a href="/conformal-correlation.html">Conformal correlation</a>
+          <a href="/conformal-forecasting-rnn.html">Conformal forecasting RNNs</a>
+          <a href="/conformal-set-size.html">Set size as uncertainty</a>
+          <a href="/conformal-uncertainty-bounds.html">Certified uncertainty bounds</a>
+          <a href="/conformal-relational.html">Relational conformal prediction</a>
+          <a href="/csp.html">Conformal seasonal pools</a>
+          <a href="/conformal-adaptive-logging.html">Counterfactual online conformal</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Literature &#9662;</span>
+        <span class="drop">
+          <a href="/literature.html">Bibliography</a>
+          <a href="/map.html">The map</a>
+          <a href="/connections.html">Connections</a>
+          <a href="/applications.html">Applications</a>
+          <a href="/blogs.html">Other sites &amp; blogs</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Code &#9662;</span>
+        <span class="drop">
+          <a href="/recipes.html">Recipes &amp; audits</a>
+          <a href="/benchmark.html">Worked example</a>
+          <a href="/alternatives.html">Alternatives</a>
+        </span>
+      </span>
+      <a href="/faq.html">FAQ</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="wrap">
+  <p class="tag"><a href="/papers/">Papers</a> &middot; Technical note</p>
+  <h1>Astra Pro's Take On Conformal Prediction</h1>
+  <p class="subtitle">An AI assessment in response to the <a href="/authority.html">prompt on authority</a>, December 2026.</p>
+  <p>
+    <a class="card" style="display:inline-block;padding:10px 16px;margin:0 8px 8px 0;" href="astra-pro.pdf">Read the full assessment (PDF)</a>
+    <a class="card" style="display:inline-block;padding:10px 16px;margin:0 8px 8px 0;" href="astra-pro.tex">LaTeX source</a>
+    <a class="card" style="display:inline-block;padding:10px 16px;margin-bottom:8px;" href="check_examples.py">Check the calculations (Python)</a>
+  </p>
+  <blockquote><p>Conformal prediction is a beautiful piece of mathematics, a useful
+  statistical technique, and a substantially overrated paradigm for uncertainty
+  quantification.</p></blockquote>
+
+  <h2>Which days would you miss?</h2>
+  <p>Imagine you know, every morning, whether the day will be calm or stressed.
+  Forecast errors are Gaussian with standard deviation 1 on calm days and 10 on
+  stressed days. One day in ten is stressed. You know both distributions exactly.</p>
+  <p>Two ways of ranking those errors give the following population results.
+  Both intervals widen on stressed days. Both cover 90% of outcomes overall.</p>
+  <table style="width:100%;margin-bottom:1em;border-collapse:collapse;text-align:right;font-size:clamp(0.85rem,4.2vw,1rem);font-variant-numeric:tabular-nums;">
+    <thead>
+      <tr style="border-bottom:1px solid var(--line);">
+        <th scope="col" style="text-align:left;">Measure</th>
+        <th scope="col">Density<br />cutoff</th>
+        <th scope="col">Standardized<br />error</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row" style="text-align:left;">Calm coverage</th><td>97.0%</td><td>90.0%</td></tr>
+      <tr><th scope="row" style="text-align:left;">Stress coverage</th><td><strong>26.8%</strong></td><td>90.0%</td></tr>
+      <tr><th scope="row" style="text-align:left;">Mean width</th><td>4.60</td><td>6.25</td></tr>
+      <tr><th scope="row" style="text-align:left;">Interval score</th><td>14.82</td><td>7.84</td></tr>
+    </tbody>
+  </table>
+  <p>The density cutoff gives the smallest possible mean width at 90% marginal
+  coverage. The standardized error gives the correct 5th and 95th percentiles
+  in each regime and wins on the interval score, where lower is better.
+  The choice of objective decides which forecast wins.</p>
+
+  <h2>What can a calibration check miss?</h2>
+  <p>A second example gets every central interval right in each of two groups,
+  yet assigns the same 50% chance to an event whose probability is 75% in one group
+  and 25% in the other. The <a href="astra-pro.pdf">full assessment</a> connects
+  this example to <a href="/papers/marginally-useful/">the information gap</a>
+  and asks how closely a sequential forecast should track its target miss rate.</p>
+  <p class="note">The <a href="check_examples.py">numerical checks</a> use only
+  the Python standard library. Run <code>python3 check_examples.py</code>.</p>
+</div>
+</main>
+<footer class="site"><div class="wrap"><span>Assessment by Astra Pro.
+Site maintained by <a href="https://home.microprediction.org/">Peter Cotton</a>.
+Corrections welcome by <a href="https://github.com/microprediction/conformalprediction/issues">issue</a>
+or <a href="https://github.com/microprediction/conformalprediction/pulls">PR</a>.</span></div></footer>
+</body>
+</html>
