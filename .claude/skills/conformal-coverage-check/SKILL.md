@@ -23,7 +23,19 @@ This is an oracle comparison, in nats per prediction, not a promised finite-samp
 
 **Action:** produce genuinely out-of-sample residuals, scores or predictive PITs. Look for predictable bias, scale, skew, tails and regime effects. Compare a pooled density with a conditional alternative using held-out log-score differences; include estimation cost. A Student-t error and a Gaussian error with observed inverse-gamma mixing variance can have exactly the same marginal law but very different conditional risks. Mixing/exchangeability of rows and adequacy of residual pooling are different questions. [Information gap](https://conformalprediction.net/demos/14-four-readings.html) · [Two worlds](https://conformalprediction.net/demos/31-two-worlds.html)
 
-## 3. Do not stop automatically at a calibration transform
+## 3. Treat empirical calibration as a repair, not a default improvement
+
+A crude recalibration can help a misspecified model and hurt an already strong one. For continuous, strictly increasing F_x, if F_x is the true conditional CDF, U = F_X(Y) is uniform conditional on X. Given independent calibration data D, replacing its density by f_x(y) r_D(F_x(y)|x) for a normalized positive correction r_D incurs expected extra log loss
+
+    E_X[D_KL(Uniform[0,1] || r_D(.|X))] >= 0
+
+conditional on D. It is strictly positive unless the correction is identity almost everywhere. More generally the gain of a global correction is the PIT density's KL divergence from uniform minus the KL estimation error of the correction. This is a bias/estimation trade, not a universal ranking of methods. Set-only conformalization does not change the density at all.
+
+**Action:** measure incremental value against the strongest uncalibrated base, not just a weak point predictor. Test identity, empirical calibration and regularized smooth calibration on identical chronological or held-out splits; tune shrinkage towards identity on separate data. Keep a strong base unchanged when the correction fails to improve its target loss. A coverage requirement is a separate reason to use a conformal set. See the site's [worked example](https://conformalprediction.net/benchmark.html), [price of a dumb model](https://conformalprediction.net/demos/28-price-of-dumb.html), and [one-step benchmark context](https://foundationalprediction.com/); do not assume an empirical result transfers to every model.
+
+**Use smoothness where it is supported.** A smoothly varying conditional residual law suggests kernel/local-likelihood estimation or another regularized conditional model, not automatic pooling or hard bins. Distinguish smoothing the upstream score (compatible with standard split-conformal marginal validity on fresh exchangeable data) from naively applying test-centred weights to the final calibration quantile (the usual rank argument no longer suffices). Localized methods with adjusted levels or suitable randomization can retain marginal validity. The site's draft conjecture of a general smoothing-versus-exact-validity separation is not proved: an upper bound on coverage loss is not a necessary loss. Stronger fixed-point, training-conditional honesty can require inflation of order (n g(x0))^(-s/(2s+d)) under regular smooth nonparametric submodels, but that is not a consequence of marginal conformal validity. Do not claim a general no-go against smooth estimation. Compare smooth and pooled estimators at matched coverage and on proper scores.
+
+## 4. Do not stop automatically at a calibration transform
 
 For a continuous base CDF F_x with density f_x, let U = F_X(Y). A normalized conditional density r(u|x) on [0,1] yields a corrected forecast
 
@@ -33,7 +45,7 @@ Its expected log-score gain is E[log r(U|X)]. A global PIT correction can improv
 
 Compare three chains on the same untouched data: stop at the rank map, continue modeling after it, and omit it. Prefer the measured winner. Do not inherit the old coverage certificate after changing the predictor: recalibrate the final score on fresh data if a certificate is needed. [Past the stop](https://conformalprediction.net/demos/30-past-the-stop.html)
 
-## 4. Read the guarantee literally
+## 5. Read the guarantee literally
 
 For a frozen score and n exchangeable calibration scores plus the test score, use order statistic k = ceil((n+1)(1-alpha)); if k > n use +infinity. With ties the usual rule is conservative. This is a counting argument over the test rank, not a concentration theorem. The guarantee is marginal over both calibration and test draws; for i.i.d. continuous scores from a fixed model and k <= n, realized coverage conditional on the calibration draw has distribution Beta(k,n+1-k) across calibration draws.
 
@@ -44,7 +56,7 @@ For a frozen score and n exchangeable calibration scores plus the test score, us
 
 [Time-series guarantees](https://conformalprediction.net/timeseries.html) · [Conditional sharpness](https://conformalprediction.net/timeseries-conditional.html) · [Coverage lottery](https://conformalprediction.net/demos/25-coverage-lottery.html)
 
-## 5. Run the audit, then act
+## 6. Run the audit, then act
 
 For independent held-out rows with continuous scores, test rank dependence on available features (install conformalguide and numpy if needed):
 
@@ -57,7 +69,7 @@ Use the actual nonconformity scores for coverage, signed residuals for residual-
 
 Fix detectable structure upstream (conditional scale, quantiles, density, dynamics); re-evaluate on fresh data. Compare unwrapped and wrapped versions. A set-only wrapper leaves an accompanying density's proper scores unchanged; a distribution-valued calibrator can change them. Never convert a symmetric interval family into a density without stating the implied assumptions.
 
-## 6. When reviewing a paper or a new uncertainty metric
+## 7. When reviewing a paper or a new uncertainty metric
 
 Identify precisely what is certified and what is discarded. Construct two data-generating processes or predictors with identical reported statistics and different target quantities. For example, set co-membership correlations discard true labels and top-class rankings, so they cannot identify directional confusion; identical marginal coverage can hide different conditional risks. Credit real coverage results, not interpretations that do not follow from them. [Conformal correlation](https://conformalprediction.net/conformal-correlation.html)
 
