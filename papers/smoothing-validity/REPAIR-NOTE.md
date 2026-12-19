@@ -78,6 +78,58 @@ alone: a nonnegative integral against all product laws need not imply
 a nonnegative symmetric integrand. Equality, not inequality, is what
 allows polarization.
 
+### A statistical efficiency price, not just a uniqueness claim
+
+Take a genuinely smooth submodel: i.i.d. $S_i\sim N(\mu,\sigma^2)$ with
+known $\sigma>0$ and unknown $\mu$. Let $k_N/N=c_N\to c\in(0,1)$ with
+$1\le k_N<N$. Write $z_N=\Phi^{-1}(c_N)$, $z=\Phi^{-1}(c)$, and let
+$q_N=\mu+\sigma z_N$ be the oracle conditional quantile.
+
+The unique deterministic monotone exact distribution-free rule from A/B
+is the order statistic. Its asymptotic mean-squared error is
+
+$n\,\mathbb E(T_{\rm rank}-q_N)^2
+\longrightarrow \sigma^2\frac{c(1-c)}{\phi(z)^2}.$
+
+The smooth location-model rule
+
+$T_{\rm G}=\overline S+\sigma\sqrt{1+1/n}\,z_N$
+
+has exact marginal coverage $c_N$ for every $\mu$ in the Gaussian model,
+since $(S_N-\overline S)/(\sigma\sqrt{1+1/n})$ is standard normal.
+It is also symmetric and coordinatewise nondecreasing, and
+
+$n\,\mathbb E(T_{\rm G}-q_N)^2\longrightarrow\sigma^2.$
+
+(The Gaussian threshold's bias is $O(1/n)$.) At $c=0.9$, the ratio of
+the rank rule's asymptotic MSE to the smooth rule's is approximately
+$2.92$. At $c=0.5$ it is $\pi/2$. These are standard sample-quantile
+asymptotics; for Gaussian samples the needed second-moment convergence
+follows from binomial order-statistic tail bounds. The first-order
+ratio also applies to expected excess pinball loss: the population
+loss expanded about $q_N$ is
+$f(q_N)(t-q_N)^2/2+o((t-q_N)^2)$, and the Gaussian tails control the
+remainder in expectation.
+
+Even the weaker requirement of at-least-$c_N$ coverage for *every
+exchangeable law* forces any rule in A's class to be at least
+$T_{\rm rank}$ pointwise. Consequently its squared error is at least
+$(T_{\rm rank}-q_N)_+^2$, giving an asymptotic lower bound on $n$ times
+MSE of $\sigma^2 c(1-c)/(2\phi(z)^2)$ by the centered quantile CLT and
+nonnegative-moment lower semicontinuity. At $c=0.9$ this is about
+$1.46\sigma^2$, still strictly larger than the model-based limit.
+This last one-sided conclusion uses all exchangeable laws, not merely
+smooth i.i.d. laws.
+
+This is a concrete efficiency separation at matched exact coverage:
+universal rank validity versus a smooth model-based calibration rule.
+It is a constant-factor separation in a parametric submodel, not a
+general nonparametric rate separation; the smooth rule earns its
+certificate only under its Gaussian assumption. The point is that
+demanding the broader certificate can rule out the more efficient
+calibration *even when the smooth model is correct*. No theorem here
+requires the forecaster to use an empirical law as its predictive density.
+
 ## 2. Fixed-test-mass weighted rank fails even for a pivotal score
 
 Let the $N$ scores be i.i.d. continuous and independent of all features.
