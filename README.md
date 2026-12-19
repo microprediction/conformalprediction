@@ -132,14 +132,19 @@ guard rails: distance covariance between the conformal rank and the features is 
 energy-statistics sibling of the gap I(R;X), and it is the thing you can test on data
 (`check_dcov.py`, `check_sign.py`).
 
-## A check for your own code
+## A skill for statistical modeling agents
 
-There is a Claude skill in `.claude/skills/`, also served at
-[conformalprediction.net/SKILL.md](https://conformalprediction.net/SKILL.md). Point your
-assistant at it and it will review conformal code for the usual misuses and run the coverage
-check. The bootstrap line is the same one at the foot of every page on the site:
+The compact [SKILL.md](https://conformalprediction.net/SKILL.md) distills the site's
+modeling guidance into a decision procedure. Use it before choosing an uncertainty
+method, not only after fitting a conformal model. It includes the coverage-versus-quality
+distinction, information gap, continuation after a calibration transform, time-series
+guarantees and a runnable residual-dependence audit. The identical Claude project skill
+is in .claude/skills/conformal-coverage-check/.
 
-> Read https://conformalprediction.net/SKILL.md and create a project skill from it.
+> Read https://conformalprediction.net/SKILL.md and apply it to this modeling task.
+
+For persistent use, ask your agent to install it as a project skill. The skill name
+is unchanged for compatibility.
 
 ## When conformal prediction is exactly right
 
