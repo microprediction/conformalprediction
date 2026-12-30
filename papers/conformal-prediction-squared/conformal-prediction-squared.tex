@@ -1,0 +1,459 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[sc]{mathpazo}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1.02in,top=1.02in,bottom=1.02in,headheight=24pt,headsep=17pt,footskip=29pt]{geometry}
+\usepackage{microtype,fancyhdr,tikz,booktabs}
+\usepackage[round]{natbib}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{1D2734}
+\definecolor{accent}{HTML}{14625F}
+\definecolor{muted}{HTML}{4E6373}
+\definecolor{hit}{HTML}{DCEAE7}
+\definecolor{miss}{HTML}{AF402D}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+  pdftitle={Conformal Prediction Squared. The Fate of a Conformal Predictive System},
+  pdfauthor={Peter Cotton},pdfsubject={Repeated split conformal recalibration of a predictive distribution}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.6pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\linespread{1.06}
+\raggedbottom
+\newcommand{\labeltext}[1]{{\itshape\color{accent}#1}}
+\newcommand{\topic}[2]{\phantomsection\pdfbookmark[2]{#2}{topic#1}}
+\newcommand{\running}[1]{\fancyhead[R]{\textsf{\footnotesize\color{muted}#1}}}
+\newcommand{\byline}{\textsf{\footnotesize\color{muted}Peter Cotton}}
+\newcommand{\slug}{\textsf{\footnotesize\color{muted}Conformal Prediction Squared}}
+\newcommand{\pg}{\textsf{\small\color{muted}\thepage}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\slug}\fancyhead[R]{\byline}\fancyfoot[C]{\pg}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{accent!50}\leaders\hrule height 0.45pt\hfill}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrule}{}\fancyfoot[C]{\pg}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+
+
+% Compile twice with pdfLaTeX. All figures and references are included.
+\newcommand{\sect}[2]{\par\vspace{4pt}\phantomsection\pdfbookmark[1]{#2}{sec#1}{\fontsize{13.6}{16}\selectfont\bfseries\textcolor{muted}{#1}\enspace #2\par}\nobreak}
+\newcommand{\nextsect}[2]{\newpage\running{\S\,#1\quad #2}\sect{#1}{#2}}
+\newcommand{\tend}{\hfill$\square$}
+\newcommand{\KL}{\mathrm{D}}
+\newcommand{\MI}{\mathrm{I}}
+\newcommand{\given}{\mid}
+\newcommand{\smallnote}[1]{{\small\color{muted}#1\par}}
+\setlength{\emergencystretch}{1em}
+\renewcommand{\arraystretch}{1.13}
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+  {3.25ex \@plus1ex \@minus.2ex}{-1em}%
+  {\normalfont\normalsize\itshape}}
+\makeatother
+\pdfstringdefDisableCommands{\def\quad{ }}
+\begin{document}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\color{ink}\thispagestyle{first}
+\begin{center}
+{\fontsize{26}{30}\selectfont\bfseries Conformal Prediction Squared\par}
+{\fontsize{16}{19}\selectfont\itshape\color{accent}The Fate of a Conformal Predictive System\par}
+\vspace{3pt}
+{\large Peter Cotton}
+\end{center}
+
+\labeltext{Abstract.}
+We apply conformal prediction to a conformal predictive system. Reusing the calibration sample leaves a rank
+forecast unchanged. Using fresh independent samples of fixed size
+eventually reduces a perfect continuous forecast to a distinction
+between two ranges of outcomes. Every iterate remains calibrated in
+probability. We calculate the loss of predictive accuracy and examine
+its progress on hourly series and electricity demand.
+
+\sect{1}{The second application}
+
+Conformal prediction is said to work with any model. We take as our model
+the result of applying conformal prediction.
+
+Suppose we know the distribution of tomorrow's temperature. We express
+each temperature as a percentile of its correct forecast. We obtain a
+uniform distribution on the unit interval and, for convenience, we shall
+predict the percentile itself. The same calculation applies when the
+original forecast changes with the circumstances and is continuous
+and conditionally correct.
+
+We use the one-sided split conformal calibrator of \citet[][eq.~(2)]{vovk}.
+Write $A(y)$ for the value of the incoming predictive function at $y$.
+Given a calibration sample $B$ of size $n$, put
+\begin{equation}
+ C_B A(y,\tau)=
+ \frac{\#\{i:A(Y_i)<A(y)\}+\tau(1+\#\{i:A(Y_i)=A(y)\})}{n+1}.
+ \label{rank}
+\end{equation}
+Here $\tau$ is uniform on $[0,1]$. The same draw is used for the
+whole curve. At the next application we use the preceding curve as $A$,
+holding it fixed while evaluating the calibration observations and every
+candidate outcome. Any interior value of the preceding randomizer gives
+the same ordering and ties. We use one half.
+
+Here the input to the next rank calculation need only be a monotone
+score. A fixed slice of a randomized predictive system need not itself
+be a probability distribution with limits zero and one. The full
+randomized output has the requisite tail limits at $\tau=0$ and
+$\tau=1$, respectively, for the common score on the unit interval.
+
+Thus a second application can use all the information in the first
+predictive system. We pass the whole curve to the next fit.
+
+\labeltext{Proposition 1 (The same observations).}
+For $0<s<1$,
+\[
+ C_B\{C_B A(\,\cdot\,,s)\}(y,\tau)=C_B A(y,\tau).
+\]
+\labeltext{Proof.}
+For two distinct scores $x<z$ the difference between their
+transformed values, multiplied by $n+1$, is the number of calibration
+scores strictly between them, plus $(1-s)$ times the count at $x$ and
+$s$ times the count at $z$. It is strictly positive when either score
+is a calibration score. Both counts in~\eqref{rank} are unchanged.\tend
+
+
+\nextsect{2}{The disappearance of distinctions}
+
+Start with $A(u)=u$ on $[0,1]$. Each application uses $n$ new independent
+uniform observations. After the first application the predictive function
+is constant on the $n+1$ intervals between the order statistics and the
+endpoints. We ignore isolated boundary points, which a future observation
+hits with probability zero.
+
+Suppose that the present intervals, in order, have lengths
+$w_1,\ldots,w_K$ and that the new sample supplies counts $N_1,\ldots,N_K$.
+On interval $j$ the next predictive function takes the value
+\[
+ h_j=\frac{N_1+\cdots+N_{j-1}+\tau(N_j+1)}{n+1}.
+ \qquad
+ h_{j+1}-h_j=\frac{(1-\tau)N_j+\tau N_{j+1}}{n+1}.
+\]
+
+Two adjacent intervals merge precisely when both are empty.
+No subsequent application can separate them. The ordered vector of
+lengths is the state of a Markov chain. We draw multinomial counts and
+combine each run of empty intervals. The partition eventually stops
+changing even though the two fitted values can continue to fluctuate.
+
+\begin{center}
+\begin{tikzpicture}[x=11.45cm,y=1cm]
+\foreach \y/\txt in {1.62/Before,.73/After,0/Next fit}{
+  \node[left,font=\small\itshape] at (-.014,\y+.17) {\txt};}
+\foreach \l/\r/\v in {0/.18/2,.18/.35/0,.35/.51/0,.51/.65/1,.65/.88/0,.88/1/2}{
+  \fill[accent!19] (\l,1.62) rectangle (\r,1.96);
+  \node[font=\small] at ({(\l+\r)/2},1.79){\v};
+  \draw[white,thick] (\l,1.62)--(\l,1.96);}
+\foreach \l/\r in {0/.18,.18/.51,.51/.65,.65/.88,.88/1}{
+  \fill[accent!38] (\l,.73) rectangle (\r,1.07);
+  \draw[white,thick] (\l,.73)--(\l,1.07);}
+\fill[miss!23] (.18,.73) rectangle (.51,1.07);
+\draw[miss,dashed] (.35,1.59)--(.35,1.09);
+\foreach \x in {.04,.12,.59,.91,.96}{\fill[accent] (\x,1.35) circle(1.7pt);}
+\foreach \l/\r in {0/.18,.18/.51,.51/.65,.65/.88,.88/1}{
+  \fill[accent!18] (\l,0) rectangle (\r,.34);
+  \draw[white,thick] (\l,0)--(\l,.34);}
+\foreach \x in {.08,.24,.42,.62,.72}{\fill[ink] (\x,.17) circle(1.7pt);}
+\end{tikzpicture}
+\end{center}
+\smallnote{Five observations erase the boundary between the second and
+third intervals. The next sample puts an observation on each side of
+the old boundary. Both receive the same score.}
+
+\labeltext{Theorem 1.}
+At every depth the randomized predictive function evaluated at an
+independent outcome is uniform. With probability one there eventually
+remain exactly two intervals. For $n\geq 2$ the expected number of
+applications required to reach them is infinite.
+
+\labeltext{Proof.}
+Conditional on all previous fits, the new scores and the test score
+are exchangeable. Conditional on the unordered augmented sample of scores, a tie block of
+size $r$ contains the test score with probability $r/(n+1)$. The
+randomizer spreads that probability uniformly over the corresponding
+rank interval.
+
+If $K\geq3$, a batch falling entirely in the first interval merges all
+the others. Until a merger the state is constant, so the waiting time
+for a change is finite almost surely. With two intervals at least one
+must be occupied. This proves absorption.
+
+Take an interior spacing of the first sample. Its length $W$ has the
+$\mathrm{Beta}(1,n)$ law. Until a batch misses that spacing entirely,
+both its boundaries survive. The conditional mean waiting time for such
+a batch is $(1-W)^{-n}$, whose expectation is infinite. In fact, the
+probability that all of the next $r$ batches hit the spacing is
+$\E[(1-(1-W)^n)^r]=1/(r+1)$, since $(1-W)^n$ is uniform.\tend
+
+
+\nextsect{3}{The price of a tie}
+
+The uniformity of the randomized rank makes a calculation particularly
+easy. For a forecast curve $H$ and observation $u$ on the original
+percentile scale we use the continuous ranked probability score
+\[
+ S(H,u)=\int_0^1\big(H(v)-\ind_{\{u\leq v\}}\big)^2\,dv.
+\]
+Smaller scores are better. For a uniform outcome independent of $H$,
+the expected score of the correct forecast is $1/6$. The excess is
+the expected integrated squared distance of $H$ from the diagonal.
+
+\labeltext{Theorem 2.}
+Let the incoming predictive function be constant on intervals of lengths
+$w_i$ and strictly ordered between them. Given that function, the excess
+expected score of the next rank forecast based on $n$ fresh observations is
+\begin{equation}
+ \mathcal R(w)=\frac{1+n\sum_i w_i^3}{6(n+1)}.                 \label{risk}
+\end{equation}
+For a strictly increasing input the sum is zero.
+
+\labeltext{Proof.}
+Write $U$ for an independent uniform observation and $M$ for the
+midpoint of its interval. For a strictly increasing input set $M=U$.
+Averaging the new sample and randomizer in~\eqref{rank} gives
+\[
+ \E[H(U)\mid U]=\frac{nM+1/2}{n+1},\qquad
+ \E[UM]=\E[M^2]=\frac13-\frac1{12}\sum_i w_i^3.
+\]
+The rank argument gives $\E[H(U)^2]=1/3$. Expanding
+$\E[(H(U)-U)^2]$ gives~\eqref{risk}.\tend
+
+A merger of lengths $a$ and $b$ adds $3ab(a+b)$ to the sum of cubes.
+Thus the risk of the \emph{next} application can only increase along
+a path. Individual realized scores may move in either direction.
+
+After one application the lengths are uniform spacings.
+Since $\E[\sum_i w_i^3]=6/[(n+2)(n+3)]$, the second application costs
+$1+6n/[(n+2)(n+3)]$ times the first excess in expectation.
+
+\begin{center}
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Completed applications & 1 & 2 & 8 & 32 & 512\\
+\midrule
+Intervals remaining, $n=15$ & 16 & 12.37 & 7.95 & 5.88 & 3.98\\
+Next excess relative to first & 1.295 & 1.342 & 1.481 & 1.682 & 2.237\\
+\addlinespace
+Intervals remaining, $n=128$ & 129 & 97.20 & 59.63 & 41.92 & 26.70\\
+Next excess relative to first & 1.045 & 1.053 & 1.080 & 1.121 & 1.242\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\smallnote{Means over 3,000 and 1,200 paths respectively. At depth 512
+the Monte Carlo standard errors of the ratios are 0.007 and 0.001.
+The ratios compare excess scores, with the irreducible $1/6$ removed.}
+
+With two intervals $\sum_i w_i^3\geq1/4$. For $n=128$ the eventual
+risk is therefore at least 33 times the first excess. At 512 applications
+we are a long way from the limit.
+
+A single application to all $dn$ observations costs $1/[6(dn+1)]$ in
+expectation. In this experiment we know precisely how to wash out the
+sampling error. We can retain the observations.
+
+\nextsect{4}{The errors actually made}
+
+Suppose that at noon today we wish to use the errors of our last fifteen
+noon forecasts. There are two ways of obtaining them. We can take today's
+model and ask what it says about the fifteen observations. We can also
+look up the fifteen forecasts we made.
+
+\labeltext{Recalibrating a fitted model.}
+At a given forecast date take the preceding $dn$ observations and form
+$d$ consecutive batches of size $n$. Starting with the oldest batch, fit
+each system to its predecessor's scores on the next batch. Keep that
+predecessor fixed throughout the batch. This is the experiment of
+Theorems 1 and 2.
+
+\labeltext{Recalibrating the forecasts on record.}
+Let $U_t$ be the percentile of the observation in the original forecast.
+Start with $H_{0,t}(u)=u$. At layer $j$ use the archived scores
+$Z_{j-1,s}=H_{j-1,s}(U_s)$ for the preceding $n$ dates. For a candidate
+percentile $u$ today, compare $H_{j-1,t}(u)$ with those scores by
+\eqref{rank}. Store the resulting curve at the midpoint of its randomization
+range for the next layer. We integrate over the last randomizer when scoring.
+
+In the second procedure the historical scores came from different fitted
+models. Their windows overlap. The archived rule can even lose the tail
+conditions of a randomized predictive system. Even if the original percentiles are
+independent, the rank proof conditional on one fitted model no longer
+applies. A distinction lost on a particular date cannot be recovered by
+any later layer on that date.
+
+\begin{center}
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Layers, $n=15$ & 1 & 2 & 4 & 8 & 16\\
+\midrule
+Independent uniforms, score & .1774 & .1900 & .2151 & .2676 & .3409\\
+Central $90\%$ frequency & .900 & .901 & .895 & .884 & .835\\
+Intervals remaining & 16.00 & 14.30 & 8.43 & 3.79 & 1.40\\
+\addlinespace
+Electricity demand, score & .1818 & .1941 & .2194 & .2704 & .3409\\
+Central $90\%$ frequency & .898 & .899 & .896 & .883 & .835\\
+Intervals remaining & 16.00 & 14.25 & 8.35 & 3.73 & 1.40\\
+\addlinespace
+M4 hourly, score & .1769 & .1926 & .2200 & .2666 & .3579\\
+Central $90\%$ frequency & .887 & .892 & .886 & .869 & .820\\
+Intervals remaining & 16.00 & 13.97 & 7.90 & 3.36 & 1.30\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\smallnote{Archived scores. The frequency is the probability that the
+randomized rank at the outcome lies between .05 and .95, averaged over
+forecast dates. Intervals count distinct values of the predictive curve
+on sets of positive length.}
+
+The last column uses a history of 240 observations. One fit to those
+same 240 observations gave scores of .1676, .1800 and .1629 respectively.
+None of the three comparisons requires a choice of density in the tails.
+
+
+\nextsect{5}{Half past three in Melbourne}
+
+We predict Victorian electricity demand half an hour ahead. Suppose the
+time for which we require a forecast is 3.30 in the afternoon. At each
+layer we use fifteen preceding observations at 3.30 in the afternoon.
+The model itself can use observations up to and including 3 o'clock today.
+
+For comparison we take all 414 hourly series in the M4 competition and
+use the fifteen observations immediately preceding each forecast. In both
+experiments we can use exactly the same data to recalibrate a fitted
+model or to recalibrate the forecasts on record.
+
+\begin{center}
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Recalibrating the fitted model & 1 & 2 & 4 & 8 & 16\\
+\midrule
+Electricity demand, score & .1818 & .1852 & .1872 & .1898 & .1936\\
+Central $90\%$ frequency & .898 & .898 & .899 & .899 & .899\\
+Intervals remaining & 16.00 & 12.27 & 9.47 & 7.52 & 6.13\\
+\addlinespace
+M4 hourly, score & .1769 & .1813 & .1822 & .1844 & .1859\\
+Central $90\%$ frequency & .887 & .890 & .893 & .893 & .894\\
+Intervals remaining & 16.00 & 11.66 & 9.05 & 7.25 & 6.17\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\smallnote{Same targets and definitions as in Section 4. At sixteen
+applications the mean score exceeded the score after one application
+on 412 of the 414 hourly series.}
+
+With 39 previous observations at the same time of day, fitting once
+improved the electricity score from .1813 to .1771. Eight successive fits
+gave .1804. Using the 39 immediately preceding observations instead gave
+.1859 on the first application. The choice of calibration observations
+was consequential even before we repeated anything.
+
+\labeltext{A forecast independent of the answer.}
+Take 3.30 p.m. on January 10, 2014 in Melbourne. At layer 15 every
+candidate demand gave a value between $6/32$ and $8/32$. Of the fifteen
+archived scores, six were at most $5/32$ and nine were at least $11/32$.
+There was nothing in between.
+
+Thus at layer 16 the entire curve was $H(u,\tau)=(6+\tau)/16$.
+With $\tau=1/2$, a demand at the original first percentile gave
+$0.40625$. So did a demand at the ninety-ninth percentile. We could
+have reported its rank without knowing what the demand was.
+
+\begin{center}
+\begin{tikzpicture}[x=.81cm,y=3.25cm]
+\foreach \y/\v in {0/0,.25/25,.5/50,.75/75}{
+  \draw[muted!22] (1,\y)--(16,\y);
+  \node[left,font=\scriptsize] at (1,\y) {\v\%};}
+\foreach \x in {1,4,8,12,16}{\node[below,font=\scriptsize] at (\x,-.01) {\x};}
+\draw[miss,line width=1.3pt] plot coordinates {(1,0)(2,0)(3,.0003)(4,.0006)(5,.0029)(6,.0153)(7,.043)(8,.0914)(9,.1572)(10,.2384)(11,.3308)(12,.4256)(13,.5199)(14,.6045)(15,.6821)(16,.748)};
+\draw[accent,line width=1.5pt] plot coordinates {(1,0)(2,0)(3,0)(4,0)(5,.0006)(6,.0042)(7,.0159)(8,.0393)(9,.081)(10,.138)(11,.2151)(12,.2986)(13,.3939)(14,.4889)(15,.5812)(16,.6639)};
+\draw[ink,dashed,thick] plot coordinates {(1,0)(2,0)(3,0)(4,0)(5,.0002)(6,.0021)(7,.0111)(8,.0311)(9,.0681)(10,.1259)(11,.2003)(12,.2872)(13,.3844)(14,.481)(15,.5757)(16,.6601)};
+\foreach \y/\clr/\txt in {.658/miss/M4 hourly,.510/accent/Electricity demand,.362/ink/Independent uniforms}{
+\node[right,text=\clr,font=\small] at (2.05,\y) {\txt};}
+\draw[miss,thick] (1.23,.658)--(2,.658);
+\draw[accent,thick] (1.23,.51)--(2,.51);
+\draw[ink,dashed,thick] (1.23,.362)--(2,.362);
+\end{tikzpicture}
+\end{center}
+\smallnote{Fraction of archived-score curves constant on the open unit interval,
+by layer. At layer 16 the fractions were 74.8\% for M4, 66.4\% for demand and
+66.0\% for independent uniforms.
+The electricity and independent uniform curves almost coincide. Using
+a fresh uniform randomizer for each archived curve in place of its midpoint
+gave final fractions of 73.3\%, 66.5\% and 65.5\% in legend order.}
+
+\nextsect{6}{Numerical details and interpretation}
+
+\labeltext{The score passed between models.}
+In \texttt{crepes} 0.9.1 \citep{bostrom}, the \texttt{predict} method of
+\texttt{WrapRegressor} returns the learner's point prediction.
+Wrapping the object again and calling \texttt{calibrate} therefore
+reproduces the original residuals on the same sample. On a new sample
+it gives the result of calibrating the original point predictor on the
+new sample alone. We checked both results through 32 layers, including
+the predictive distributions returned with \texttt{cps=True}.
+
+For~\eqref{rank} we instead supply the incoming predictive percentile
+as the conformity score. We verified the count calculation against
+\texttt{ConformalPredictiveSystem} with zero location and those
+percentiles as residuals, using its smoothed rank. All 296 layer checks
+agreed, including examples with ties. In a separate check we computed
+the archived forecasts in chronological order, one date at a time.
+
+\labeltext{Scoring.}
+On a flat portion of the curve the randomized value is uniform between
+$L$ and $R$, obtained by setting $\tau$ to zero and one in~\eqref{rank}.
+For $b=\ind_{\{u\leq v\}}$ its expected squared error is
+$((L+R)/2-b)^2+(R-L)^2/12$. We integrate exactly, splitting at the
+observation and at every original knot. We score on the original
+percentile scale throughout. The scores are dimensionless. Flat
+portions make a continuous density log score inappropriate.
+
+\labeltext{Data.}
+The control uses 140 independent sequences of 800 uniforms, scoring
+the last 480 observations of each. For
+\href{https://tsibbledata.tidyverts.org/reference/vic_elec.html}{Victorian demand}
+we fitted gradient boosted trees on 2012 increments at probabilities
+.1, .5 and .9. We used lagged demand, changes, lagged temperature and
+calendar variables. We centered a Student distribution with five degrees
+of freedom at the middle fitted value and matched its interdecile range
+to the outer two. The mean absolute error in 2014 was 23.59 MWh against
+113.76 for the last observation.
+
+We initialized the calibration histories in 2013 and scored all 17,520
+half hours of 2014 in Melbourne time. On M4 \citep{m4} we used the
+\href{https://github.com/microprediction/skaters/tree/28365ac7d37a98f94ce9c9e824eaf452ddd6602a}{\texttt{skaters}
+Laplace} one-step forecasts for the final 48 hours, updating after each
+observation. These comparisons are exploratory. The fresh-batch
+proof does not apply to these overlapping time series experiments.
+
+If we keep the original percentile to break ties in the incoming score,
+the order is once again the original order. The last application then
+gives exactly the forecast obtained by calibrating once on the last
+batch. The information was available all along. This observation also
+limits the conclusion. An interpolation which preserves strict order
+changes the problem. Neither the two-interval limit nor the result for
+the archived forecasts is a general property of conformal prediction.
+
+\begingroup\small
+\setlength{\bibsep}{2pt}
+\renewcommand{\bibsection}{\par\medskip{\large\bfseries References\par}\nobreak}
+\begin{thebibliography}{9}
+\bibitem[Bostr\"om(2022)]{bostrom}
+H. Bostr\"om (2022). \href{https://proceedings.mlr.press/v179/bostrom22a.html}{\texttt{crepes}: A Python package for generating conformal regressors and predictive systems.} \emph{PMLR} 179, 24--41.
+\bibitem[Makridakis et~al.(2018)]{m4}
+S. Makridakis, E. Spiliotis and V. Assimakopoulos (2018).
+\href{https://doi.org/10.1016/j.ijforecast.2018.06.001}{The M4 Competition: Results, findings, conclusion and way forward.} \emph{Int. J. Forecasting} 34, 802--808.
+\bibitem[Vovk et~al.(2020)]{vovk}
+V. Vovk, I. Petej, P. Toccaceli, A. Gammerman, E. Ahlberg and L. Carlsson (2020).
+\href{https://proceedings.mlr.press/v128/vovk20a.html}{Conformal calibrators.} \emph{PMLR} 128, 84--99.
+\end{thebibliography}
+\endgroup
+
+
+
+
+
+\end{document}

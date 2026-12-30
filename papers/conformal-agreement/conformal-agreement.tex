@@ -1,0 +1,311 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[sc]{mathpazo}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1.02in,top=1.02in,bottom=1.02in,headheight=24pt,headsep=17pt,footskip=29pt]{geometry}
+\usepackage{microtype,fancyhdr,tikz,booktabs}
+\usepackage[round]{natbib}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{1D2734}
+\definecolor{accent}{HTML}{14625F}
+\definecolor{muted}{HTML}{4E6373}
+\definecolor{hit}{HTML}{DCEAE7}
+\definecolor{miss}{HTML}{AF402D}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+  pdftitle={Conformal Agreement. How to Make Both Sample Medians Right},
+  pdfauthor={Peter Cotton},pdfsubject={Repeated split conformal recalibration of a predictive distribution}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.6pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\linespread{1.06}
+\raggedbottom
+\newcommand{\labeltext}[1]{{\itshape\color{accent}#1}}
+\newcommand{\topic}[2]{\phantomsection\pdfbookmark[2]{#2}{topic#1}}
+\newcommand{\running}[1]{\fancyhead[R]{\textsf{\footnotesize\color{muted}#1}}}
+\newcommand{\byline}{\textsf{\footnotesize\color{muted}Peter Cotton}}
+\newcommand{\slug}{\textsf{\footnotesize\color{muted}Conformal Agreement}}
+\newcommand{\pg}{\textsf{\small\color{muted}\thepage}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\slug}\fancyhead[R]{\byline}\fancyfoot[C]{\pg}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{accent!50}\leaders\hrule height 0.45pt\hfill}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrule}{}\fancyfoot[C]{\pg}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+
+
+% Compile twice with pdfLaTeX. All figures and references are included.
+\newcommand{\sect}[2]{\par\vspace{4pt}\phantomsection\pdfbookmark[1]{#2}{sec#1}{\fontsize{13.6}{16}\selectfont\bfseries\textcolor{muted}{#1}\enspace #2\par}\nobreak}
+\newcommand{\nextsect}[2]{\newpage\running{\S\,#1\quad #2}\sect{#1}{#2}}
+\newcommand{\tend}{\hfill$\square$}
+\newcommand{\KL}{\mathrm{D}}
+\newcommand{\MI}{\mathrm{I}}
+\newcommand{\given}{\mid}
+\newcommand{\smallnote}[1]{{\small\color{muted}#1\par}}
+\setlength{\emergencystretch}{1em}
+\renewcommand{\arraystretch}{1.13}
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+  {3.25ex \@plus1ex \@minus.2ex}{-1em}%
+  {\normalfont\normalsize\itshape}}
+\makeatother
+\pdfstringdefDisableCommands{\def\quad{ }}
+\begin{document}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\color{ink}\thispagestyle{first}
+\begin{center}
+{\fontsize{27}{30}\selectfont\bfseries Conformal Agreement\par}
+{\fontsize{16}{19}\selectfont\itshape\color{accent}How to Make Both Sample Medians Right\par}
+\vspace{3pt}
+{\large Peter Cotton}
+\end{center}
+
+\labeltext{Abstract.}
+Two samples suggest different medians. We can accommodate both by
+assigning no probability to the interval between them. A familiar way of
+adjusting a predictive distribution does so in the limit. We calculate the
+cost of agreement and consider the case in which both medians are correct
+in their respective seasons.
+
+\sect{1}{The middle third}
+
+We start with a perfect forecast. Tomorrow's observation is uniform
+on the unit interval. One sample suggests that the median is a third.
+Another puts it at two thirds.
+
+We adjust the forecast to agree with the first sample. We give half
+the probability to each side of its median and preserve the conditional
+distribution on either side. We then do the same for the second sample.
+We continue to alternate, without collecting any further observations.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \ox/\aa/\bb/\cc/\lab in
+{0/.333333/.333333/.333333/Original,3.86/.5/.25/.25/One,7.72/.333333/.166667/.5/Two,11.58/.484848/.015152/.5/Thirty-two}{
+\begin{scope}[xshift=\ox cm,x=.95cm,y=4.0cm]
+\fill[accent!75] (0,0) rectangle (1,\aa);
+\fill[miss!85] (1,0) rectangle (2,\bb);
+\fill[accent!75] (2,0) rectangle (3,\cc);
+\draw[white] (1,0)--(1,.5) (2,0)--(2,.5);
+\draw[ink,thin] (0,0)--(3,0);
+\draw[muted,densely dotted] (0,.333333)--(3,.333333);
+\node[below,font=\small\itshape] at (1.5,-.02){\lab};
+\end{scope}}
+\end{tikzpicture}
+\end{center}
+\smallnote{Probabilities of the three thirds after successive adjustments.
+The dotted line gives the true probability of each.}
+
+The middle third has the misfortune to be on the wrong side of the
+median every time. After the first adjustment it has probability $1/4$.
+After the second it has probability $1/6$.
+
+Write $x_t$ for its probability after $t$ adjustments. At the next
+adjustment it shares half the probability with an outside third that
+already has half. Hence, for $t\geq1$,
+\[
+ x_{t+1}=\frac{x_t}{1+2x_t},\qquad
+ \frac1{x_{t+1}}=\frac1{x_t}+2,\qquad x_t=\frac1{2t+2}.
+\]
+After 32 adjustments the probability is $1/66$. The loss in expected log
+score grows as $(\log t)/3+O(1)$. In the limit every point between the
+two estimates, including the true median, is a median.
+
+\begin{center}\itshape
+After sufficient recalibration both samples are right.\\
+It is the population that is wrong.
+\end{center}
+
+\nextsect{2}{Two applications on one sample}
+
+With $2m$ observations the usual one-sided split rule for an upper
+bound at 50\% takes rank $\lceil(2m+1)/2\rceil=m+1$. Applying the same
+rule to the negative observations supplies a lower bound at rank $m$ on
+the original scale. Thus one sample will supply the two values $a<b$.
+
+Each bound has marginal coverage $(m+1)/(2m+1)$ under independent
+continuous sampling. Assigning exactly half the forecast probability
+to the left of each bound is a further modeling decision. Repeating
+either adjustment by itself has no effect. Our procedure repeats the
+composition of the two adjustments.
+
+The update preserves the conditional distributions in the cells of a
+partition, as in Jeffrey conditioning \citep{jeffrey}. Applied
+alternately to two partitions it is an instance of iterative proportional
+fitting \citep{brossard}. A single interval guarantee leaves the choice
+of a distribution within its cells open.
+
+\labeltext{Proposition (The two-step map).}
+Assign probabilities $p$ and $q$ to the left of $a$ and $b$ respectively,
+where $0<p,q<1$. Observe the process just after each fit at $a$.
+If $x$ is the mass of $(a,b)$, one cycle has the effect
+\[
+ x\ \longmapsto\ \frac{qx}{p+x}\
+ \longmapsto\ T(x)=\frac{q(1-p)x}{p(1-q)+x}.
+\]
+Indeed the fit at $b$ scales $p+x$ to $q$. The return fit scales the
+remaining middle mass together with $1-q$ to $1-p$.\tend
+
+Consequently the dynamics are affine in the reciprocal mass,
+\[
+ \frac1{T(x)}=\frac{p(1-q)}{q(1-p)}\,\frac1x+
+                  \frac1{q(1-p)} .
+\]
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Targets & Middle mass after $k$ cycles & Limiting behavior\\
+\midrule
+$p<q$ & Tends geometrically to $q-p$ & Both targets attained\\
+$p=q$ & Asymptotic to $p(1-p)/k$ & An interval disappears\\
+$p>q$ & Decays geometrically to zero & Two alternating forecasts\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+In the last case the left mass alternates in the limit between $p$ and
+$q$. If the original forecast is uniform, the loss in expected log score
+then grows by $(b-a)\log\{p(1-q)/[q(1-p)]\}$ per cycle asymptotically.
+
+One need not arrange for two estimated quantiles to cross. Estimate
+the quantiles of orders $15/32$ and $17/32$ from separate samples of
+31 observations each. Under a common continuous law the probability
+of a crossing is
+$\sum_{i=0}^{14}\binom{31}{i}^2/\binom{62}{31}=0.30593$.
+The sum counts the ways the first 31 pooled observations can include
+fewer than 15 from the first sample.
+
+For electricity demand we divided the last 62 observations at the same
+time of day into alternate occurrences. We used the older member of each
+pair for the lower quantile. The estimates crossed on 5,770 of 17,520
+occasions. These comparisons overlap.
+
+
+\nextsect{3}{Two seasons}
+
+Suppose that in one season the probabilities of the three thirds are
+$(1/2,1/3,1/6)$, and in the other they are $(1/6,1/3,1/2)$. Within each
+third the distribution is uniform. The seasons alternate. We know which
+season it is and we know both population medians exactly.
+
+The pooled forecast is uniform. In either season, starting afresh from
+that forecast and fitting the correct median improves the expected log
+score by $\tfrac12\log(9/8)=0.05889$ nats. If we carry yesterday's
+adjustment into today, the probabilities in order from the favored end
+are $1/2$, $1/(2t+2)$ and $t/(2t+2)$.
+
+\begin{center}
+\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Expected log gain over pooling & First & Second & Third & 32nd\\
+\midrule
+Start afresh & $+.0589$ & $+.0589$ & $+.0589$ & $+.0589$\\
+Carry the previous adjustment & $+.0589$ & $-.0283$ & $-.1046$ & $-.7652$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Both procedures quote the correct median every day. There is no sampling
+error. Giving each season its own model would solve the problem.
+
+\labeltext{Electricity demand.}
+For each half hour of 2014 in Victoria we took the preceding 31
+observations at that time of day. We fitted the median of their
+percentiles under one-step forecasts trained on 2012 data. We initialized
+the adjustments in 2013. The 17,520 forecasts and their construction
+are described in the companion note \emph{Conformal Prediction Squared}.
+
+The following calculation uses the continuous two-piece adjustment of
+Section 1 throughout. A new adjustment multiplies the current density
+on either side of the fitted median by the factor required to give
+that side half the mass. We vary only how often we discard the earlier
+adjustments. The original percentile histories remain available at a restart.
+
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Restart schedule & Below median & Middle probability & Mean log gain\\
+\midrule
+Every forecast  & 49.87\% & .28928 & $+0.0294$\\
+Every 12 forecasts & 49.87\% & .17146 & $-0.1538$\\
+Every day & 49.87\% & .08410 & $-0.5557$\\
+Every seven days & 49.87\% & .01821 & $-1.7093$\\
+Every month & 49.87\% & .00472 & $-3.3505$\\
+Start of 2014 & 49.87\% & .00039 & $-11.2592$\\
+No restart & 49.87\% & $2.76\times10^{-13}$ & $-21.9443$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\smallnote{The original forecast's middle third contained 4,902 observations
+(27.98\%). Gains in nats are relative to the original continuous density.
+All seven procedures issued exactly the same medians.}
+
+Scoring just the event that demand fell in the middle third cost the
+uninterrupted procedure 8.35 nats per observation relative to starting
+afresh. One can dispense with the density comparison altogether.
+
+\nextsect{4}{A limit on the Cantor set}
+
+The two medians leave two ordinary intervals of support. We can obtain
+the Cantor distribution by applying the same operation within those
+intervals. In this construction the conditioning intervals are chosen
+by us. They do not arise from repeated use of a single global rank.
+
+\begin{center}
+\begin{tikzpicture}[x=12.4cm,y=.61cm]
+\foreach \depth/\row in {0/4,1/3,2/2,3/1,4/0}{
+\node[left,font=\small\itshape] at (-.016,\row+.18) {\depth};
+\pgfmathtruncatemacro{\lastindex}{2^\depth-1}
+\foreach \i in {0,...,\lastindex}{
+\pgfmathsetmacro{\offsetx}{2*mod(\i,2)/3+2*mod(floor(\i/2),2)/9+2*mod(floor(\i/4),2)/27+2*mod(floor(\i/8),2)/81}
+\fill[accent!75] (\offsetx,\row) rectangle ({\offsetx+1/(3^\depth)},\row+.36);
+}}
+\end{tikzpicture}
+\end{center}
+\smallnote{The retained intervals at the first four depths. Each interval
+at depth $j$ receives limiting probability $2^{-j}$.}
+
+In every retained interval use its own one-third and two-thirds points
+as the two estimates of its conditional median. A visit fits one of them
+and leaves the interval's total probability unchanged. Alternate the two
+estimates on successive visits to that interval. At round $r$ visit
+every retained interval down to depth $r$, including the unit interval.
+
+A fit in an ancestor multiplies the density throughout a descendant by
+a constant. A fit in a descendant preserves the masses of the ancestor's
+three thirds. Thus the calculation in Section 1 applies independently to
+the conditional probabilities at every node.
+
+At any fixed depth each of the finitely many middle thirds has limiting
+conditional probability zero. The remaining intervals split the mass
+equally. Their lengths tend to zero with depth, proving weak convergence
+to the law of
+\[
+ \sum_{j=1}^{\infty}\frac{2B_j}{3^j},
+ \qquad B_j\ \text{independent fair bits}.
+\]
+Every finite forecast has a positive density almost everywhere. The
+limit is atomless and supported on a set of length zero.
+
+\labeltext{The operation matters.}
+The median adjustment retains the incoming conditional distribution
+on each side of a cut. The split conformal rank system in the companion
+note assigns the same value to any two outcomes that it can no longer
+distinguish. Its dynamics are different. Neither construction requires
+us to dispute the rank calculation for a single prediction set.
+
+\begingroup\small
+\setlength{\bibsep}{3pt}
+\renewcommand{\bibsection}{\par\medskip{\large\bfseries References\par}\nobreak}
+\begin{thebibliography}{9}
+\bibitem[Brossard and Leuridan(2018)]{brossard}
+J. Brossard and C. Leuridan (2018).
+\href{https://arxiv.org/abs/1606.09126}{Iterated proportional fitting procedure and infinite products of stochastic matrices.} arXiv:1606.09126.
+\bibitem[Jeffrey(1992)]{jeffrey}
+R. Jeffrey (1992).
+\href{https://doi.org/10.1017/CBO9781139172394.008}{Conditioning, kinematics, and exchangeability.}
+In \emph{Probability and the Art of Judgment}, 117--153. Cambridge University Press.
+\end{thebibliography}
+\endgroup
+
+\end{document}

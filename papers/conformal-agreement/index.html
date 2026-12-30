@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="stylesheet" href="/css/style.css" />
+<title>Conformal Agreement | How to Make Both Sample Medians Right</title>
+<meta name="description" content="Alternately fit two different medians to a uniform forecast. The probability between the two estimates goes to zero." />
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/index.html">Conformal&nbsp;Prediction</a>
+    <nav>
+      <a href="/index.html">Demonstrations</a>
+      <span class="menu" tabindex="0"><span class="menu-label">Insights &#9662;</span>
+        <span class="drop">
+          <a href="/demos/14-four-readings.html">The Information Gap</a>
+          <a href="/demos/18-conformal-fan.html">The conformal fan</a>
+          <a href="/demos/20-coverage-vs-price.html">Same coverage, different price</a>
+          <a href="/demos/21-herding-slots.html">Moving the balls, moving the slots</a>
+          <a href="/demos/23-steinitz-balancing.html">Steinitz balancing</a>
+          <a href="/demos/24-balanced-placements.html">Balanced placements</a>
+          <a href="/demos/29-just-a-transform.html">Just a transform</a>
+          <a href="/demos/30-past-the-stop.html">Past the stop</a>
+          <a href="/demos/31-two-worlds.html">Two worlds</a>
+          <a href="/homogenization.html">Homogenization</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Time series &#9662;</span>
+        <span class="drop">
+          <a href="/timeseries.html">The coverage games</a>
+          <a href="/timeseries-conditional.html">Conditional coverage &amp; sharpness</a>
+          <a href="/demos/19-dependence-tax.html">The dependence tax</a>
+          <a href="/demos/22-timeseries-fan.html">The time-series fan</a>
+          <a href="/demos/05-drift-timeseries.html">Drift</a>
+        </span>
+      </span>
+      <a href="/papers/">Papers</a>
+      <a href="/posts.html">Posts</a>
+      <span class="menu" tabindex="0"><span class="menu-label">Reviews &#9662;</span>
+        <span class="drop">
+          <a href="/reviews.html">All reviews</a>
+          <a href="/conformal-correlation.html">Conformal correlation</a>
+          <a href="/conformal-forecasting-rnn.html">Conformal forecasting RNNs</a>
+          <a href="/conformal-set-size.html">Set size as uncertainty</a>
+          <a href="/conformal-uncertainty-bounds.html">Certified uncertainty bounds</a>
+          <a href="/conformal-relational.html">Relational conformal prediction</a>
+          <a href="/csp.html">Conformal seasonal pools</a>
+          <a href="/conformal-adaptive-logging.html">Counterfactual online conformal</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Literature &#9662;</span>
+        <span class="drop">
+          <a href="/literature.html">Bibliography</a>
+          <a href="/map.html">The map</a>
+          <a href="/connections.html">Connections</a>
+          <a href="/applications.html">Applications</a>
+          <a href="/blogs.html">Other sites &amp; blogs</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Code &#9662;</span>
+        <span class="drop">
+          <a href="/recipes.html">Recipes &amp; audits</a>
+          <a href="/benchmark.html">Worked example</a>
+          <a href="/alternatives.html">Alternatives</a>
+        </span>
+      </span>
+      <a href="/faq.html">FAQ</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="wrap">
+  <p class="tag">Working paper</p>
+  <h1>Conformal Agreement</h1>
+  <p class="subtitle">How to Make Both Sample Medians Right</p>
+  <p>Peter Cotton &middot; Four pages</p>
+  <p>
+    <a class="card" style="display:inline-block;padding:10px 16px;margin:0 8px 6px 0;" href="conformal-agreement.pdf">Read the PDF</a>
+    <a class="card" style="display:inline-block;padding:10px 16px;" href="conformal-agreement.tex">LaTeX source</a>
+  </p>
+  <p>Tomorrow&rsquo;s observation is uniform on the unit interval. One sample puts the
+  median at one third. Another puts it at two thirds. Can we oblige them both?</p>
+  <p>Give half the probability to each side of the first median, preserving the
+  conditional distribution on either side. Do the same for the second median.
+  Continue to alternate. No further observations arrive.</p>
+  <h2>The fate of the middle third</h2>
+  <p>At the first adjustment its probability falls from a third to a quarter.
+  At the second it falls to a sixth. After 32 adjustments it is <strong>1/66</strong>.
+  The observation still lands there one time in three.</p>
+  <p>In the limit every point between the estimates is a median, including
+  the true one. After sufficient recalibration both samples are right.
+  It is the population that is wrong.</p>
+  <h2>Suppose both estimates are correct</h2>
+  <p>Perhaps it is winter in one sample and summer in the other. Even if we know
+  both population medians exactly, carrying yesterday&rsquo;s adjusted distribution
+  into the next season can be costly. We calculate that cost and try different
+  restart schedules on half-hourly electricity demand in Victoria.</p>
+  <p>All seven schedules issued identical medians for all 17,520 forecasts.
+  Demand fell in the middle third of the original forecast 27.98% of the time.
+  Starting afresh at each forecast assigned that event an average probability of
+  28.93%. Restarting once a week gave it 1.82%.</p>
+  <p>This example adjusts a continuous distribution at a single quantile.
+  <a href="/papers/conformal-prediction-squared/"><em>Conformal Prediction Squared</em></a>
+  passes a whole rank curve to the next fit.</p>
+  <p><a href="/papers/conformal-prediction-squared/replication/README.md">Reproduce both papers</a></p>
+  <p><a href="/papers/">All papers</a></p>
+</div>
+</main>
+<footer class="site"><div class="wrap"><span>Authored by <a href="https://home.microprediction.org/">Peter Cotton</a>. Corrections welcome by <a href="https://github.com/microprediction/conformalprediction/issues">issue</a> or <a href="https://github.com/microprediction/conformalprediction/pulls">PR</a>.</span></div></footer>
+</body>
+</html>

@@ -1,0 +1,5 @@
+numpy==2.3.5
+scipy==1.17.0
+pandas==2.2.3
+scikit-learn==1.8.0
+crepes @ git+https://github.com/henrikbostrom/crepes.git@88a0dfacabb2fcbd918f0e3c3f0bf885422e70f4

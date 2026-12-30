@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="stylesheet" href="/css/style.css" />
+<title>Conformal Prediction Squared | The Fate of a Conformal Predictive System</title>
+<meta name="description" content="What happens when the model you give a conformal calibrator is itself a conformal predictive system? Replay one Victorian electricity forecast through sixteen applications." />
+<style>
+  #replay .control { font: 15px system-ui, sans-serif; }
+  #replay .jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  #replay .jump button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+  #plot { display: block; width: 100%; height: clamp(240px, 43vw, 340px); font: 13px system-ui, sans-serif; }
+  #plot text { fill: var(--muted); }
+  #replay .readouts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  #replay .readout { padding: 10px 2px; }
+  #replay .v { font-size: clamp(14px, 3.8vw, 23px); }
+  #replay .note { margin: 12px 0 0; }
+  @media (max-width: 480px) {
+    #replay { padding: 12px 8px; }
+    #replay .k { font-size: 10px; }
+  }
+</style>
+<script defer src="trace.js"></script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/index.html">Conformal&nbsp;Prediction</a>
+    <nav>
+      <a href="/index.html">Demonstrations</a>
+      <span class="menu" tabindex="0"><span class="menu-label">Insights &#9662;</span>
+        <span class="drop">
+          <a href="/demos/14-four-readings.html">The Information Gap</a>
+          <a href="/demos/18-conformal-fan.html">The conformal fan</a>
+          <a href="/demos/20-coverage-vs-price.html">Same coverage, different price</a>
+          <a href="/demos/21-herding-slots.html">Moving the balls, moving the slots</a>
+          <a href="/demos/23-steinitz-balancing.html">Steinitz balancing</a>
+          <a href="/demos/24-balanced-placements.html">Balanced placements</a>
+          <a href="/demos/29-just-a-transform.html">Just a transform</a>
+          <a href="/demos/30-past-the-stop.html">Past the stop</a>
+          <a href="/demos/31-two-worlds.html">Two worlds</a>
+          <a href="/homogenization.html">Homogenization</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Time series &#9662;</span>
+        <span class="drop">
+          <a href="/timeseries.html">The coverage games</a>
+          <a href="/timeseries-conditional.html">Conditional coverage &amp; sharpness</a>
+          <a href="/demos/19-dependence-tax.html">The dependence tax</a>
+          <a href="/demos/22-timeseries-fan.html">The time-series fan</a>
+          <a href="/demos/05-drift-timeseries.html">Drift</a>
+        </span>
+      </span>
+      <a href="/papers/">Papers</a>
+      <a href="/posts.html">Posts</a>
+      <span class="menu" tabindex="0"><span class="menu-label">Reviews &#9662;</span>
+        <span class="drop">
+          <a href="/reviews.html">All reviews</a>
+          <a href="/conformal-correlation.html">Conformal correlation</a>
+          <a href="/conformal-forecasting-rnn.html">Conformal forecasting RNNs</a>
+          <a href="/conformal-set-size.html">Set size as uncertainty</a>
+          <a href="/conformal-uncertainty-bounds.html">Certified uncertainty bounds</a>
+          <a href="/conformal-relational.html">Relational conformal prediction</a>
+          <a href="/csp.html">Conformal seasonal pools</a>
+          <a href="/conformal-adaptive-logging.html">Counterfactual online conformal</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Literature &#9662;</span>
+        <span class="drop">
+          <a href="/literature.html">Bibliography</a>
+          <a href="/map.html">The map</a>
+          <a href="/connections.html">Connections</a>
+          <a href="/applications.html">Applications</a>
+          <a href="/blogs.html">Other sites &amp; blogs</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Code &#9662;</span>
+        <span class="drop">
+          <a href="/recipes.html">Recipes &amp; audits</a>
+          <a href="/benchmark.html">Worked example</a>
+          <a href="/alternatives.html">Alternatives</a>
+        </span>
+      </span>
+      <a href="/faq.html">FAQ</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="wrap">
+  <p class="tag">Working paper</p>
+  <h1>Conformal Prediction Squared</h1>
+  <p class="subtitle">The Fate of a Conformal Predictive System</p>
+  <p>Peter Cotton &middot; Six pages</p>
+  <p>
+    <a class="card" style="display:inline-block;padding:10px 16px;margin:0 8px 6px 0;" href="conformal-prediction-squared.pdf">Read the PDF</a>
+    <a class="card" style="display:inline-block;padding:10px 16px;" href="conformal-prediction-squared.tex">LaTeX source</a>
+  </p>
+  <p>Conformal prediction is said to work with any model. We take as our model the result
+  of applying conformal prediction.</p>
+
+  <h2>Half past three in Melbourne</h2>
+  <p>On January 10, 2014, how much electricity would Victoria need at 3.30 p.m.?
+  Imagine two wildly different answers. One puts demand at the first percentile of our
+  forecast. The other puts it at the ninety-ninth. After sixteen applications of the
+  rule below, both receive a rank of <strong>0.40625</strong>. So does every other answer.</p>
+  <p>At each layer we compare today&rsquo;s score with the fifteen scores recorded at
+  the same time of day on preceding days. Each of those scores came from the forecast
+  made on its own date. We set the randomizer to one half throughout the replay.</p>
+  <div class="demo" id="replay" hidden>
+    <div class="control">
+      <label for="depth"><b>Calibration layer</b><output class="val" id="layer" for="depth"></output></label>
+      <input id="depth" type="range" min="1" max="16" step="1" value="16" />
+    </div>
+    <div class="jump">
+      <button type="button" class="btn" data-depth="1">First</button>
+      <button type="button" class="btn" data-depth="15">Layer 15</button>
+      <button type="button" class="btn" data-depth="16">Last</button>
+    </div>
+    <svg id="plot" role="img" aria-labelledby="plot-label plot-description">
+      <title id="plot-label">Rank assigned to each candidate demand percentile</title>
+      <desc id="plot-description"></desc>
+      <g id="axes"></g>
+      <path id="curve" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" fill="none"></path>
+      <g id="points"></g>
+    </svg>
+    <div class="readouts" aria-live="polite">
+      <div class="readout"><div class="k">1st percentile</div><div class="v" id="low"></div></div>
+      <div class="readout"><div class="k">50th percentile</div><div class="v" id="mid"></div></div>
+      <div class="readout"><div class="k">99th percentile</div><div class="v" id="high"></div></div>
+    </div>
+    <p class="note" id="summary"></p>
+    <p class="note">The dashed line is the original forecast. The blue steps show the
+    recalibrated ranks between observations. The dots give the ranks at exact ties.</p>
+  </div>
+  <noscript><p>The replay needs JavaScript. The numerical example is on
+  <a href="conformal-prediction-squared.pdf#page=5">page five</a>.</p></noscript>
+  <p id="fallback" hidden>For the full replay, run <a href="check_flat.py">the Python check</a>
+  with <a href="trace.json">the observations</a> in the same directory.</p>
+  <h2>How the last distinction disappeared</h2>
+  <p>At layer fifteen every candidate had a rank between 6/32 and 8/32. Of the fifteen
+  archived scores, six were at most 5/32 and the other nine were at least 11/32.
+  Every candidate beat exactly six scores. None tied.</p>
+  <p>With randomizer <var>&tau;</var> the entire curve was therefore
+  (6&nbsp;+&nbsp;<var>&tau;</var>)/16. Changing the randomizer moves the horizontal line
+  up or down. Changing the demand does nothing. We could have reported its rank
+  without knowing what the demand was.</p>
+  <p>This happened on <strong>66.4%</strong> of the 17,520 Victorian forecasts in 2014
+  by layer sixteen. The corresponding figure for the M4 hourly series was 74.8%.
+  Could the trouble be non-stationarity? We tried the same procedure on independent
+  uniform draws. The curve went flat 66.0% of the time.</p>
+  <h2>What happens if we keep the model fixed?</h2>
+  <p>There is another way to get those fifteen scores. Take today&rsquo;s fitted model and
+  score all fifteen observations again. Use the same model for the candidate. In this
+  experiment a second fit on the same sample leaves the rank forecast unchanged.</p>
+  <p>Now start with a perfect continuous forecast and take a fresh independent sample
+  of the same size at each fit. Two adjacent ranges merge when the sample misses both.
+  Once merged they stay together. With probability one just two ranges eventually
+  remain. For sample sizes of two or more the expected wait is infinite.</p>
+  <p>At every finite depth the randomized rank of a new outcome is uniform.
+  The paper calculates the cost in predictive accuracy of losing those distinctions.
+  The proof requires a common scoring rule for the calibration observations and the
+  candidate. The Melbourne replay uses a different fitted rule on each date.</p>
+  <p><a href="check_flat.py">Check the example in Python</a>
+  &nbsp;&middot;&nbsp; <a href="trace.json">240 original percentiles</a>
+  &nbsp;&middot;&nbsp; <a href="replication/results/issued.csv">Results by layer</a>
+  &nbsp;&middot;&nbsp; <a href="replication/README.md">Reproduce both papers</a></p>
+  <p>For a different way of using a forecast twice see
+  <a href="/papers/conformal-agreement/"><em>Conformal Agreement</em></a>.</p>
+  <p><a href="/papers/">All papers</a></p>
+</div>
+</main>
+<footer class="site"><div class="wrap"><span>Authored by <a href="https://home.microprediction.org/">Peter Cotton</a>. Corrections welcome by <a href="https://github.com/microprediction/conformalprediction/issues">issue</a> or <a href="https://github.com/microprediction/conformalprediction/pulls">PR</a>.</span></div></footer>
+</body>
+</html>
