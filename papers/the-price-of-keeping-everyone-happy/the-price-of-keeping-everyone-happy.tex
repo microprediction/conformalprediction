@@ -1245,8 +1245,7 @@ difference, and the remainder is uniform since $n\eta^2$ is bounded.
 As $s^2\geq n$, the $Z_j$ have bounded fourth moments.
 
 Let $I_m$ be the identity matrix of size $m$, and write
-$\top$ for transpose. Let $I_m$ be the identity matrix of size $m$ and let $\top$ denote
-transpose. Put $Y=W/s$ and $M=\E_I[ZW^\top]$. Then $M\to I_m$,
+$\top$ for transpose. Put $Y=W/s$ and $M=\E_I[ZW^\top]$. Then $M\to I_m$,
 $s^2\E_I YY^\top\to I_m$ and $\sup_D\|Y\|\to0$.
 Also $\E_jY^\top=\eta M_{j,\cdot}$. Seek a cutoff
 $Q_t=t-Y^\top b(t)$, choosing the deterministic vector $b(t)$ to solve
@@ -1277,7 +1276,7 @@ limit proves both assertions.\hfill$\square$
 \begin{proof}
 For each fixed $x$ expand the loss as
 \[
- (A_D(x)-F(x))^2=F(x)^2+
+ (A_D(x)-F(x))^2=(1-F(x))^2+
     \int_0^1 2(F(x)-t)\one\{A_D(x)\leq t\}\,dt .
 \]
 To evaluate the integral over $x$ using a fresh observation from
