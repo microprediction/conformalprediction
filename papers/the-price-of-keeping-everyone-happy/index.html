@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<title>The Price of Keeping Everyone Happy | Conformal Prediction</title>
+<meta name="description" content="What does a forecasting firm give up by promising an electricity supplier exactly 90 percent coverage under two nearly identical models of demand?" />
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/index.html">Conformal&nbsp;Prediction</a>
+    <nav>
+      <a href="/index.html">Demonstrations</a>
+      <span class="menu" tabindex="0"><span class="menu-label">Insights &#9662;</span>
+        <span class="drop">
+          <a href="/demos/14-four-readings.html">The Information Gap</a>
+          <a href="/demos/18-conformal-fan.html">The conformal fan</a>
+          <a href="/demos/20-coverage-vs-price.html">Same coverage, different price</a>
+          <a href="/demos/21-herding-slots.html">Moving the balls, moving the slots</a>
+          <a href="/demos/23-steinitz-balancing.html">Steinitz balancing</a>
+          <a href="/demos/24-balanced-placements.html">Balanced placements</a>
+          <a href="/demos/29-just-a-transform.html">Just a transform</a>
+          <a href="/demos/30-past-the-stop.html">Past the stop</a>
+          <a href="/demos/31-two-worlds.html">Two worlds</a>
+          <a href="/homogenization.html">Homogenization</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Time series &#9662;</span>
+        <span class="drop">
+          <a href="/timeseries.html">The coverage games</a>
+          <a href="/timeseries-conditional.html">Conditional coverage &amp; sharpness</a>
+          <a href="/demos/19-dependence-tax.html">The dependence tax</a>
+          <a href="/demos/22-timeseries-fan.html">The time-series fan</a>
+          <a href="/demos/05-drift-timeseries.html">Drift</a>
+        </span>
+      </span>
+      <a href="/papers/">Papers</a>
+      <a href="/posts.html">Posts</a>
+      <span class="menu" tabindex="0"><span class="menu-label">Reviews &#9662;</span>
+        <span class="drop">
+          <a href="/reviews.html">All reviews</a>
+          <a href="/conformal-correlation.html">Conformal correlation</a>
+          <a href="/conformal-forecasting-rnn.html">Conformal forecasting RNNs</a>
+          <a href="/conformal-set-size.html">Set size as uncertainty</a>
+          <a href="/conformal-uncertainty-bounds.html">Certified uncertainty bounds</a>
+          <a href="/conformal-relational.html">Relational conformal prediction</a>
+          <a href="/csp.html">Conformal seasonal pools</a>
+          <a href="/conformal-adaptive-logging.html">Counterfactual online conformal</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Literature &#9662;</span>
+        <span class="drop">
+          <a href="/literature.html">Bibliography</a>
+          <a href="/map.html">The map</a>
+          <a href="/connections.html">Connections</a>
+          <a href="/applications.html">Applications</a>
+          <a href="/blogs.html">Other sites &amp; blogs</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Code &#9662;</span>
+        <span class="drop">
+          <a href="/recipes.html">Recipes &amp; audits</a>
+          <a href="/benchmark.html">Worked example</a>
+          <a href="/alternatives.html">Alternatives</a>
+        </span>
+      </span>
+      <a href="/faq.html">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <p class="tag">Working paper</p>
+  <h1>The Price of Keeping Everyone Happy</h1>
+  <p class="subtitle">Exact Calibration over a Class of Distributions</p>
+  <p>Peter Cotton &middot; December 2026 &middot; 21 pages</p>
+  <p>
+    <a class="card" style="display:inline-block;padding:10px 16px;margin:0 8px 6px 0;" href="the-price-of-keeping-everyone-happy.pdf">Read the PDF</a>
+    <a class="card" style="display:inline-block;padding:10px 16px;margin:0 8px 6px 0;" href="the-price-of-keeping-everyone-happy.tex">LaTeX source</a>
+    <a class="card" style="display:inline-block;padding:10px 16px;margin:0 0 6px;" href="the-price-of-keeping-everyone-happy-replication.zip">Replication package</a>
+  </p>
+  <h2>How much electricity should the supplier reserve?</h2>
+  <p>An electricity supplier hires a forecasting firm to recommend how much generating
+  capacity to reserve for tomorrow. Both parties want the recommendation to cover
+  demand nine days out of ten. They have slightly different models of demand.
+  The supplier asks for a rule that will meet the target under either model.</p>
+  <p>To see what the firm is promising, imagine giving it a fresh record of 99 days
+  each time it makes a recommendation for day 100. The supplier wants the firm to
+  succeed in 90 percent of these trials. But when the supplier places an order,
+  it has just one record and one recommendation. How likely is a shortfall tomorrow?</p>
+  <h2>What turns on the word &ldquo;exactly&rdquo;?</h2>
+  <p>In the example in Section 2, the firm gives 1,000 megawatts a 90 percent
+  chance of sufficing. The supplier puts that chance at 89.99845 percent.
+  A small fixed increase in the reservation suffices if the supplier asks
+  for <em>at least</em> 90 percent coverage under both models.</p>
+  <p>If the supplier insists on <em>exactly</em> 90 percent on average under
+  each model, the firm must sometimes raise its recommendation and sometimes
+  lower it. The difficulty is that the record gives the firm almost no way to
+  tell which model is right. Even when the firm&rsquo;s model is correct, the chance
+  of a shortfall must vary across trials with a standard deviation of at least
+  2.73 percentage points.</p>
+  <p>The paper then asks how the cost changes when the two parties agree on
+  smoothness or symmetry, and how much the firm can save if the supplier
+  tolerates a small error in average coverage.</p>
+  <p><a href="replication/reference/two_laws.csv">Results for the two models (CSV)</a>
+  &middot; <a href="replication/README.md">Replication instructions</a>
+  &middot; <a href="/papers/">All papers</a></p>
+</div>
+</main>
+
+<footer class="site"><div class="wrap"><span>Authored by <a href="https://home.microprediction.org/">Peter Cotton</a>. Corrections welcome by <a href="https://github.com/microprediction/conformalprediction/issues">issue</a> or <a href="https://github.com/microprediction/conformalprediction/pulls">PR</a>.</span></div></footer>
+</body>
+</html>
