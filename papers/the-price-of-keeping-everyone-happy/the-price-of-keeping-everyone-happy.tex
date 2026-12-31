@@ -67,13 +67,13 @@ The firm promises the supplier that the recommended reservation
 will meet demand 90 percent of the time on average. If the supplier
 accepts \emph{at least} 90 percent, a small fixed increase in the
 reservation suffices. Insisting on \emph{exactly} 90 percent forces
-the firm to vary its recommendation with the historical record,
-even when the record tells it almost nothing about which model is
-right.
+the firm to issue different recommendations for the same demand
+forecast. The historical record gives the firm almost no guidance
+as to which model is right.
 
 We measure the cost by how much the probability of a shortfall
-varies from one historical record to another when the firm's model
-is correct. We show that adding just the supplier's model
+varies from one issued recommendation to another when the firm's
+model is correct. We show that adding just the supplier's model
 can impose most of the cost of a distribution-free guarantee, one
 that must hold regardless of how the forecast errors are distributed
 within the stated sampling assumptions.
@@ -131,7 +131,7 @@ recommendation and when to decrease it.
 
 How much of the original recommendation's stability must the firm
 sacrifice? In our example the chance of a shortfall must vary across
-records with a standard deviation exceeding 2.73 percentage points.
+assignments with a standard deviation exceeding 2.73 percentage points.
 A contract specifying \emph{at least} 90 percent coverage would
 allow the firm to avoid this variation entirely.
 
@@ -239,8 +239,11 @@ moves. Appendix~\ref{app:two} derives the inequality.
 
 \subsection{Should the firm recommend more than 1,000 megawatts?}\label{sec:example}
 
-Let $n=99$, $t=.90$ and $G(1000)=.90$. We specify the supplier's
-model by a density that is $.99998$ up to $.85$, rises linearly
+Let $n=99$ and $t=.90$. To express the decision in megawatts,
+suppose the firm forecasts a uniform distribution of demand between
+910 and 1,010 megawatts. Then $G^{-1}(q)=910+100q$ and $G(1000)=.90$.
+We specify the supplier's model for the forecast percentile
+by a density that is $.99998$ up to $.85$, rises linearly
 to $1.00018$ at $.95$ and stays there. For calculation, let
 $\eta=10^{-4}$ and write
 \[
@@ -251,8 +254,10 @@ Thus the supplier puts the probability that 1,000 megawatts will
 suffice at $.90-.155\eta=.8999845$.
 
 If the supplier asks for \emph{at least} 90 percent coverage, the
-firm can use $Q=.9000155$ every day. The capacity increase in
-megawatts depends on the forecast $G$. Under the firm's model
+firm can use $Q=.9000155$ every day. For this forecast the extra
+capacity is $100(.9000155-.90)=.00155$ megawatts, or 1.55 kilowatts.
+For other forecasts the same change in percentile could require an
+arbitrarily large increase in capacity. Under the firm's model
 the probability of success rises to $.9000155$. Under the supplier's
 model it rises to slightly more than $.90$ because $f$ exceeds one
 between $.90$ and $.9000155$.
@@ -265,6 +270,14 @@ of $.00155$ percentage points in the average.
 Appendix~\ref{app:two} gives the substitution in Proposition~\ref{prop:two}.
 The inequality is a lower bound. A rule attaining equality need
 not exist.
+
+The variation is measured after the firm issues its recommendation.
+For example, the firm could ignore the record and draw lots,
+reserving 1,010 megawatts with probability $.90$ and 910 otherwise.
+Both models give this rule exactly 90 percent coverage for every
+record before the draw. After the draw the chance of a shortfall
+is either zero or one, with standard deviation $.30$ across assignments.
+For a deterministic rule all the variation comes from the record.
 
 \subsection{Could the corners in the density explain the result?}\label{sec:round}
 
