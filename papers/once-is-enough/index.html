@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<title>Once Is Enough | An Axiom for Recalibration</title>
+<meta name="description" content="Can a calibration fit be replaced using only the forecast it produced? Proofs and experiments on 37,392 one-step forecasts." />
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/index.html">Conformal&nbsp;Prediction</a>
+    <nav>
+      <a href="/index.html">Demonstrations</a>
+      <span class="menu" tabindex="0"><span class="menu-label">Insights &#9662;</span>
+        <span class="drop">
+          <a href="/demos/14-four-readings.html">The Information Gap</a>
+          <a href="/demos/18-conformal-fan.html">The conformal fan</a>
+          <a href="/demos/20-coverage-vs-price.html">Same coverage, different price</a>
+          <a href="/demos/21-herding-slots.html">Moving the balls, moving the slots</a>
+          <a href="/demos/23-steinitz-balancing.html">Steinitz balancing</a>
+          <a href="/demos/24-balanced-placements.html">Balanced placements</a>
+          <a href="/demos/29-just-a-transform.html">Just a transform</a>
+          <a href="/demos/30-past-the-stop.html">Past the stop</a>
+          <a href="/demos/31-two-worlds.html">Two worlds</a>
+          <a href="/homogenization.html">Homogenization</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Time series &#9662;</span>
+        <span class="drop">
+          <a href="/timeseries.html">The coverage games</a>
+          <a href="/timeseries-conditional.html">Conditional coverage &amp; sharpness</a>
+          <a href="/demos/19-dependence-tax.html">The dependence tax</a>
+          <a href="/demos/22-timeseries-fan.html">The time-series fan</a>
+          <a href="/demos/05-drift-timeseries.html">Drift</a>
+        </span>
+      </span>
+      <a href="/papers/">Papers</a>
+      <a href="/posts.html">Posts</a>
+      <span class="menu" tabindex="0"><span class="menu-label">Reviews &#9662;</span>
+        <span class="drop">
+          <a href="/reviews.html">All reviews</a>
+          <a href="/conformal-correlation.html">Conformal correlation</a>
+          <a href="/conformal-forecasting-rnn.html">Conformal forecasting RNNs</a>
+          <a href="/conformal-set-size.html">Set size as uncertainty</a>
+          <a href="/conformal-uncertainty-bounds.html">Certified uncertainty bounds</a>
+          <a href="/conformal-relational.html">Relational conformal prediction</a>
+          <a href="/csp.html">Conformal seasonal pools</a>
+          <a href="/conformal-adaptive-logging.html">Counterfactual online conformal</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Literature &#9662;</span>
+        <span class="drop">
+          <a href="/literature.html">Bibliography</a>
+          <a href="/map.html">The map</a>
+          <a href="/connections.html">Connections</a>
+          <a href="/applications.html">Applications</a>
+          <a href="/blogs.html">Other sites &amp; blogs</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Code &#9662;</span>
+        <span class="drop">
+          <a href="/recipes.html">Recipes &amp; audits</a>
+          <a href="/benchmark.html">Worked example</a>
+          <a href="/alternatives.html">Alternatives</a>
+        </span>
+      </span>
+      <a href="/faq.html">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <p class="tag">Working paper</p>
+  <h1>Once Is Enough</h1>
+  <p class="subtitle">An Axiom for Recalibration</p>
+  <p>Peter Cotton &middot; Sixteen pages</p>
+  <p>
+    <a class="card" style="display:inline-block;padding:10px 16px;margin:0 8px 6px 0;" href="once-is-enough.pdf">Read the PDF</a>
+    <a class="card" style="display:inline-block;padding:10px 16px;" href="once-is-enough.tex">LaTeX source</a>
+  </p>
+  <p>Suppose I buy a forecasting model and calibrate it. The vendor then tells me
+  the model came with the same adjustment. Should I have asked?</p>
+  <h2>Two candidates and a change of sample</h2>
+  <p>The vendor used calibration percentiles 0.2 and 0.8. My two candidates,
+  0.4 and 0.6, both rank second. My sample has percentiles 0.3 and 0.5.
+  Now the first candidate ranks second and the other ranks third.</p>
+  <p>If the vendor gives me only the old ranks, I cannot separate the candidates.
+  I would like my fit to give the same forecast I would have obtained had the vendor
+  left the model alone. The paper asks which procedures have this property.</p>
+  <h2>What to do with 240 observations</h2>
+  <p>We divide the history into sixteen batches of fifteen. At each step we pass the
+  midpoint of the current rank forecast to the next fit. We compare that procedure
+  with a single fit to the last batch and a single fit to all the observations.</p>
+  <div style="overflow-x:auto">
+    <table style="width:100%;font-variant-numeric:tabular-nums;text-align:right">
+      <caption style="text-align:left">Average integrated squared error on the original percentile scale. Lower is better.</caption>
+      <thead><tr><th scope="col" style="text-align:left">Forecast</th><th scope="col">Victoria</th><th scope="col">M4 hourly</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" style="text-align:left">Original</th><td>0.181323</td><td>0.165636</td></tr>
+        <tr><th scope="row" style="text-align:left">Sixteen successive fits</th><td>0.193576</td><td>0.185909</td></tr>
+        <tr><th scope="row" style="text-align:left">Last 15</th><td>0.181791</td><td>0.176907</td></tr>
+        <tr><th scope="row" style="text-align:left">All 240</th><td><strong>0.180016</strong></td><td><strong>0.162855</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>On both datasets, keeping the observations and discarding the old adjustments
+  worked best of the four. These are 17,520 half-hourly demand forecasts in Victoria
+  and 19,872 forecasts across 414 M4 hourly series. The observations are dependent.
+  The paper makes no distribution-free claim for these comparisons.</p>
+  <h2>What the vendor can tell us</h2>
+  <p>If the original model is available, we can simply use it again.
+  Sections 11 and 12 consider a vendor who will quote one rounded number at each
+  candidate. A modified randomized rank lets the next statistician reconstruct
+  differences between scores on a fixed grid. With sufficient precision the
+  number of earlier fits drops out of the error bound.</p>
+  <p>Section 15 gives a smooth alternative. An adjustment to log odds absorbs an
+  earlier adjustment when we refit it. This procedure makes no promise of uniform ranks.</p>
+  <p><a href="https://github.com/microprediction/conformalprediction/tree/main/papers/once-is-enough/replication">Replication code and data</a>
+  &middot; <a href="replication/results.txt">Recorded results</a>
+  &middot; <a href="/papers/">All papers</a></p>
+</div>
+</main>
+<footer class="site"><div class="wrap"><span>Authored by <a href="https://home.microprediction.org/">Peter Cotton</a>. Corrections welcome by <a href="https://github.com/microprediction/conformalprediction/issues">issue</a> or <a href="https://github.com/microprediction/conformalprediction/pulls">PR</a>.</span></div></footer>
+</body>
+</html>

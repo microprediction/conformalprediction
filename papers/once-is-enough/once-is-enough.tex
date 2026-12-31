@@ -1,0 +1,1091 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[sc]{mathpazo}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1.02in,top=1.02in,bottom=1.02in,headheight=24pt,headsep=17pt,footskip=29pt]{geometry}
+\usepackage{microtype,fancyhdr,tikz,booktabs}
+\usepackage[round]{natbib}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{1D2734}
+\definecolor{accent}{HTML}{14625F}
+\definecolor{muted}{HTML}{4E6373}
+\definecolor{hit}{HTML}{DCEAE7}
+\definecolor{miss}{HTML}{AF402D}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+  pdftitle={Once Is Enough. An Axiom for Recalibration},
+  pdfauthor={Peter Cotton},pdfsubject={Research note on repeated recalibration}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.6pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\linespread{1.06}
+\raggedbottom
+\newcommand{\labeltext}[1]{{\itshape\color{accent}#1}}
+\newcommand{\topic}[2]{\phantomsection\pdfbookmark[2]{#2}{topic#1}}
+\newcommand{\running}[1]{\fancyhead[R]{\textsf{\footnotesize\color{muted}#1}}}
+\newcommand{\byline}{\textsf{\footnotesize\color{muted}Peter Cotton}}
+\newcommand{\slug}{\textsf{\footnotesize\color{muted}Once Is Enough}}
+\newcommand{\pg}{\textsf{\small\color{muted}\thepage}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\slug}\fancyhead[R]{\byline}\fancyfoot[C]{\pg}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{accent!50}\leaders\hrule height 0.45pt\hfill}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrule}{}\fancyfoot[C]{\pg}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+
+
+% Compile twice with pdfLaTeX. All figures and references are included.
+\newcommand{\sect}[2]{\par\vspace{4pt}\phantomsection\pdfbookmark[1]{#2}{sec#1}{\fontsize{13.6}{16}\selectfont\bfseries\textcolor{muted}{#1}\enspace #2\par}\nobreak}
+\newcommand{\nextsect}[2]{\newpage\running{\S\,#1\quad #2}\sect{#1}{#2}}
+\newcommand{\tend}{\hfill$\square$}
+\newcommand{\KL}{\mathrm{D}}
+\newcommand{\MI}{\mathrm{I}}
+\newcommand{\given}{\mid}
+\newcommand{\smallnote}[1]{{\small\color{muted}#1\par}}
+\setlength{\emergencystretch}{1em}
+\renewcommand{\arraystretch}{1.13}
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+  {3.25ex \@plus1ex \@minus.2ex}{-1em}%
+  {\normalfont\normalsize\itshape}}
+\makeatother
+\pdfstringdefDisableCommands{\def\quad{ }}
+\begin{document}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\color{ink}\thispagestyle{first}
+\begin{center}
+{\fontsize{26}{30}\selectfont\bfseries Once Is Enough\par}
+{\fontsize{16}{19}\selectfont\itshape\color{accent}An Axiom for Recalibration\par}
+\vspace{3pt}
+{\large Peter Cotton\par}
+\end{center}
+
+Suppose I buy a forecasting model and calibrate it. The vendor then
+tells me the model came with the same adjustment. Should I have asked?
+
+A second statistician may wish to replace a calibration fit while
+keeping the underlying model. We ask what the first must disclose.
+One answer uses an entire curve. A second uses one rounded number per
+query and works for arbitrarily many fits on a fixed grid. Both give
+uniform randomized ranks under exchangeability. On 37,392 forecasts
+of electricity demand and other hourly series the simpler expedient
+of keeping the original model gave slightly lower average loss than
+either of our two choices of rounding precision.
+
+\sect{1}{An axiom for a replacement fit}
+
+Let $W_B F$ be the model obtained by fitting an adjustment to a forecast
+$F$ on a nonempty sample $B$. Suppose we wish to replace any previous
+adjustment of this kind. Require equality of the entire forecasts
+\begin{equation}
+                       W_B W_A F = W_B F
+                    \qquad\text{for every } A,B,F .       \label{replace}
+\end{equation}
+Both samples can be on the desk at the outset. They may coincide,
+overlap or be disjoint. For a randomized forecast the object being
+passed on is the function of the randomizer. The fitting map itself is
+deterministic.
+
+Setting $A=B$ gives idempotence. The usual split rank rule passes that
+test with a common interior randomizer. Take calibration percentiles
+$.2$ and $.8$. Candidates $.4$ and $.6$ have the same rank. Now
+replace the sample by $.3$ and $.5$. The direct fit separates them.
+
+No transformation of their previous ranks alone can do so. We ask
+whether this loss of information is necessary for exact calibration.
+
+\labeltext{Proposition 1.}
+A nonempty family of maps on a model space satisfies~\eqref{replace}
+if and only if there is a common map $P$ onto a space of summaries and,
+for each $B$, a reconstruction $L_B$ such that
+\[
+                 W_B=L_B P,\qquad P L_B=I.
+\]
+\labeltext{Proof.}
+Substitution proves sufficiency. Conversely, fix any sample $D$.
+Take $P=W_D$ with codomain its image, and let $L_B$ be $W_B$ restricted
+to that image. Then $W_BW_D=W_B$ and $W_DW_B=W_D$. On its image
+$W_D$ is the identity.\tend
+
+All fits therefore erase the same distinctions between input models.
+Indeed, $W_B F=W_B G$ if and only if $PF=PG$. The algebra is that of
+a \href{https://doi.org/10.5070/C63362799}{left zero semigroup}.
+The statistical question is what to preserve. An adjustment that
+returns a constant model would also pass the test.
+
+\smallnote{The related note
+\href{https://github.com/microprediction/conformalprediction/pull/259}{\emph{Conformal Prediction Squared}}
+studies ordinary split ranks. Sections 9 and 10 here explain why repeated
+fits lose precision. Sections 11 and 12 give a rule for rounded
+forecasts. Section 15 gives a smooth alternative that needs only log odds
+and a fixed covariate.}
+
+\nextsect{2}{Allow a rank to move one place}
+
+Start with a continuous, strictly increasing predictive distribution
+$F_x(y)$, and write $u=F_x(y)$. Add this candidate to the $n$ calibration
+percentiles. Write $N=n+1$, sort the $N$ values as $v_1,\ldots,v_N$,
+adjoin $v_0=0$, $v_{N+1}=1$, and put $g_j=v_{j+1}-v_j$.
+Choose $0<c<1/2$. Across the boundary between positions $j$ and $j+1$
+send the same probability in either direction,
+\begin{equation}
+             p_j=c(g_{j-1}+g_{j+1}),\quad 1\leq j<N,
+             \qquad p_0=p_N=0.                         \label{move}
+\end{equation}
+The two gaps used are just outside the pair. A candidate in position
+$i$ moves down with probability $p_{i-1}$, up with probability $p_i$
+and otherwise stays put. Average these rows for a tie. If its new
+position is $j$, spread its probability uniformly over the bin
+$[(j-1)/N,j/N]$.
+
+\begin{center}
+\begin{tikzpicture}[x=11cm,y=1cm]
+\foreach \x/\t in {0/0,.2/.2,.4/.4,.8/.8,1/1}{
+  \draw[muted] (\x,1.42)--(\x,1.57);
+  \node[above,font=\small] at (\x,1.56){$\t$};}
+\draw[muted] (0,1.49)--(1,1.49);
+\draw[accent,line width=2.3pt] (0,1.49)--(.2,1.49) (.4,1.49)--(.8,1.49);
+\fill[miss] (.4,1.49) circle(2.5pt);
+\foreach \a/\b/\val/\col in {0/.33333/.15/20,.33333/.66667/.75/45,.66667/1/.10/15}{
+ \fill[accent!\col] (\a,.38) rectangle (\b,.90);
+ \node[font=\small] at ({(\a+\b)/2},.64){$\val$};}
+\draw[white,thick] (.33333,.38)--(.33333,.90) (.66667,.38)--(.66667,.90);
+\foreach \x/\t in {0/0,.33333/{\tfrac13},.66667/{\tfrac23},1/1}{
+ \node[below,font=\small] at (\x,.36){$\t$};}
+\end{tikzpicture}
+\end{center}
+\smallnote{Candidate $.4$ against $.2$ and $.8$, with $c=1/4$. The highlighted
+gaps give the probability of moving down, $(.2+.4)/4=.15$. The three
+bin probabilities become $.10,.75,.15$ for candidate $.6$.}
+
+Let $Q_B(u,\tau)$ be the $\tau$ quantile of this mixture, using the same
+$\tau$ for all candidates. Set $Q_B(u,0)=0$ and $Q_B(u,1)=1$.
+
+\labeltext{Theorem 1.}
+This is a randomized predictive system. For exchangeable calibration
+and test scores and independent uniform $\tau$, $Q_B(U,\tau)$ is uniform.
+
+\labeltext{Proof.}
+Conditional on the unordered augmented sample, each position has
+probability $1/N$ of holding the test case, breaking ties uniformly.
+The transition matrix is symmetric and stochastic. It preserves the
+uniform law. Filling the selected bin gives the assertion.
+
+As $u$ increases inside a gap, the chance of moving down decreases
+and that of moving up increases whenever the move is available.
+At a crossing, consecutive rows are stochastically ordered since
+$p_j<1/2$. A tied row lies between the extreme rows of its block.
+The quantile is thus nondecreasing in both arguments. The endpoint
+choices give the required tail limits.\tend
+
+For $c=0$ this reduces to the usual randomized rank, including its
+handling of ties. For $c>0$ it defines a different randomized rank
+procedure. In each case one may implement the rule by inverting a
+piecewise linear distribution function with at most three occupied
+bins for an untied candidate.
+
+\smallnote{We use
+\href{https://proceedings.mlr.press/v128/vovk20a/vovk20a.pdf}{Vovk et al. (2020), Definition 2}.
+At fixed interior $\tau$ a curve need not have the tails of an ordinary CDF.
+The guarantee averages over the sample and the randomizer.}
+
+\nextsect{3}{Reading the original forecast off the curve}
+
+For each $x$ the statistician receives $N$, $c$ and the curve
+$y\mapsto Q_B(F_x(y),1/2)$. We show that even this one slice suffices.
+The numerical level of the original forecast at any $y$ is unknown.
+
+\labeltext{Theorem 2.}
+The midpoint curve determines $F_x$ and the multiset of calibration
+percentiles. Consequently the rule in Section 2 can satisfy
+\eqref{replace} with no copy of the original model.
+
+\labeltext{Proof.}
+Write $0=b_0\leq b_1\leq\cdots\leq b_{N-1}\leq b_N=1$ for the
+calibration cuts with endpoints, and $w_i=b_i-b_{i-1}$. In the open
+gap $b_{i-1}<u<b_i$ both move probabilities are below a half. The
+midpoint falls strictly inside bin $i$, so we can read $i$ from the
+curve. Skipped bins have zero width. Isolated tie values are ignored.
+
+In each occupied bin measure the fractional part of the midpoint rank
+in bin units. Denote its one-sided limits at the two ends by $L_i,R_i$.
+With $l=p_{i-1}$ and $r=p_i$, this fraction is
+\[
+              z=NQ_B(u,1/2)-(i-1)=\frac{1/2-l}{1-l-r}.
+\]
+
+
+For $1<i<N$, $l=c(w_{i-1}+b_i-u)$ and
+$r=c(u-b_{i-1}+w_{i+1})$. Their sum is constant across the gap.
+At the right limit $l=cw_{i-1}$. Division by $R_i$ now gives
+\begin{equation}
+ w_i=\left(1-\frac{L_i}{R_i}\right)\left(\frac{1}{2c}-w_{i-1}\right),
+ \qquad
+ u=b_{i-1}+\frac{z-L_i}{R_i}\left(\frac{1}{2c}-w_{i-1}\right). \label{undo}
+\end{equation}
+For the first gap $l=0$ and for the last $r=0$. Direct substitution gives
+\[
+ u=\frac{1/L_1-1/z}{2c}\quad(i=1),\qquad
+ 1-u=\frac{1/(1-R_N)-1/(1-z)}{2c}\quad(i=N).
+\]
+Taking the other limit gives the width in each case. Starting at zero,
+add successive widths to recover the cuts. Continuity supplies $u$ at
+every cut, including ties.\tend
+
+\labeltext{What the second fit does.}
+On an unadjusted input read the ordinary CDF. On an adjusted input
+decode the midpoint curve by~\eqref{undo} and its endpoint formulas.
+Use these recovered scores on sample $B$ and on every candidate.
+The result is exactly what we would have obtained on $B$ alone,
+including when the earlier sample overlaps $B$.
+
+Merely ranking the midpoint values again would be a different
+operation. The inverse uses the curve between jumps, including the
+one-sided limits. A few published quantiles need not suffice.
+
+\begin{center}
+\begin{tikzpicture}[x=14.8cm,y=19cm]
+\draw[muted!35] (.2,.466667) -- (.8,.466667) (.2,.533333)--(.8,.533333);
+\draw[muted,dashed] (.2,.5)--(.8,.5);
+\draw[accent,very thick] (.2,.466667)--(.8,.533333);
+\foreach \x/\t in {.2/.2,.4/.4,.6/.6,.8/.8}{
+ \node[below,font=\small] at (\x,.465){$\t$};}
+\foreach \x in {.4,.6}{
+ \draw[muted!55] (\x,.466667)--(\x,{(4+\x)/9});
+ \fill[accent] (\x,{(4+\x)/9}) circle(2.4pt);}
+\node[left,font=\small] at (.2,.466667) {$.4667$};
+\node[left,font=\small] at (.2,.533333) {$.5333$};
+\node[right,font=\small] at (.8,.5) {ordinary};
+\node[right,font=\small,text=accent] at (.8,.533333) {adjusted};
+\end{tikzpicture}
+\end{center}
+\smallnote{The middle gap in the opening example, enlarged. The
+ordinary midpoint rank is $1/2$ throughout. The new one is $(4+u)/9$.
+Thus $.4$ and $.6$ give $.4889$ and $.5111$. From $L_2=.4$, $R_2=.6$
+and $w_1=.2$, equation~\eqref{undo} recovers $w_2=.6$.}
+
+\nextsect{4}{What exact calibration costs}
+
+For a given initial forecast require a uniform randomized output rank
+under \emph{every} exchangeable law of the $N$ examples. This includes
+a random permutation of any fixed bag. Assume symmetry in the
+calibration sample. We measure accuracy when the initial forecast
+happens to be the truth and the examples are independent. Their
+original percentiles are then independent uniforms.
+
+Write $H(u)$ for the reported curve at $y=F_x^{-1}(u)$, given $x$, $B$ and $\tau$.
+An observation with percentile $U$ incurs integrated loss
+\[
+ S(H,U)=\int_0^1 \big(H(t)-\ind_{\{U\leq t\}}\big)^2\,dt,\qquad
+ \mathcal R=\E S(H,U)-\frac16=\E\{H(U)-U\}^2 .
+\]
+The last identity follows by conditioning on $H$, since the test
+percentile is independent of $H$. This is the CRPS calculation on the
+original percentile scale, without rescaling the reported endpoints.
+
+\labeltext{Theorem 3.}
+Every such rule has $\mathcal R\geq1/(6N)$. Equality requires the
+ordinary randomized rank law almost surely. For~\eqref{move},
+\begin{equation}
+             \mathcal R_c=\frac{1}{6N}
+            +\frac{4c(N-1)}{N^2(N+1)(N+2)} .             \label{risk}
+\end{equation}
+
+\labeltext{Proof.}
+Condition on an augmented bag with distinct original percentiles
+$v_1<\cdots<v_N$. Write $m_i$ for the mean reported rank if example $i$
+is held out, $r_i=(i-1/2)/N$ and $D_k=\sum_{i=1}^k(m_i-r_i)$.
+The mixture of the $N$ rank laws with equal weights is uniform. Its
+first $k$ components have mass $k/N$ and can have no smaller first
+moment than that much uniform mass at the left end. Thus $D_k\geq0$
+and $D_0=D_N=0$.
+
+The marginal second moments are fixed. Subtracting the loss of the
+ordinary rank and summing by parts gives the conditional difference
+\begin{equation}
+             \frac{2}{N}\sum_{i=1}^N v_i(r_i-m_i)
+             =\frac{2}{N}\sum_{j=1}^{N-1} g_j D_j .     \label{diff}
+\end{equation}
+Equality forces every initial group to fill the leftmost available
+interval. Subtraction leaves exactly one uniform bin per observation.
+For the ordinary rule $H(U)=(K+\tau)/N$ with
+$K\mid U\sim{\rm Binomial}(N-1,U)$. Integrating the squared error
+gives $1/(6N)$. Explicitly the binomial part contributes
+$(N-1)/(6N^2)$, the randomizer $1/(12N^2)$ and squared conditional
+bias a further $1/(12N^2)$.
+
+Under~\eqref{move}, $m_i-r_i=(p_i-p_{i-1})/N$, hence $D_j=p_j/N$.
+The $N+1$ uniform spacings have the Dirichlet law with all parameters
+one. The product of two different spacings has expectation
+$1/[(N+1)(N+2)]$. Substitution in~\eqref{diff} proves~\eqref{risk}.\tend
+
+For example, with $n=15$ and $c=1/4$, ordinary ranking costs
+$.010417$ above the irreducible $1/6$. Allowing adjacent moves
+costs another $.000191$. The extra cost is about $1.84\%$ of the
+first. Section 6 reduces it further.
+
+\smallnote{This is the ordered coupling of a discrete distribution and a
+uniform one. The optimum concerns an oracle input and this loss.
+A misspecified model or a change of units can change the comparison.}
+
+\nextsect{5}{Can one attain the bound and still replace the fit?}
+
+For the rule of Section 2 we can take $c$ arbitrarily close to zero.
+At zero the inverse disappears. There is a statistical reason why
+we encounter an infimum here.
+
+\labeltext{Proposition 2.}
+Suppose two forecasts giving the same rank laws almost everywhere
+in $y$ for each $x$ are interchangeable at the next fit. No universally
+valid replacement rule attains the bound in Theorem 3 at every continuous
+strictly increasing oracle, even for a binary covariate.
+
+\labeltext{Proof.}
+Take a fair binary covariate and two possible worlds. At $x=0$ both
+have standard normal CDF $\Phi$. At $x=1$ the first has $\Phi$ and
+the second $h\circ\Phi$, where $h$ is a smooth increasing bijection
+of $[0,1]$, equal to the identity outside $(.4,.6)$ and strictly above
+it inside. Choose $h$ with positive derivative. Give each world its
+own oracle.
+
+Take a first batch $A$ entirely at $x=0$ with all percentiles outside
+$(.4,.6)$. This event has positive probability and the same law in
+both worlds. Equality in Theorem 3 and conditioning on $A$ force the
+ordinary rank laws for almost every such batch and almost every
+candidate. The two fitted systems coincide because no cut lies where
+the worlds differ.
+
+Now take $B$ entirely at $x=0$ with one cut inside $(.4,.6)$ and the
+others outside. The two direct fits must disagree on an interval at
+$x=1$. Their inputs after fitting $A$ are indistinguishable. This
+contradicts~\eqref{replace}.\tend
+
+\labeltext{A quantitative version.}
+Suppose for every batch the mean reported rank rises by at least
+$\kappa$ times any increase in the original percentile within a gap.
+Then
+\begin{equation}
+                  \mathcal R-\frac1{6N}\ \geq\
+                   \frac{\kappa}{4(N+1)(N+2)} .           \label{lower}
+\end{equation}
+To see this, put $d_i=m_i-r_i=D_i-D_{i-1}$. Since the $D_i$ are
+nonnegative,~\eqref{diff} is at least the average over $i$ of
+$(d_i)_+g_i+(-d_i)_+g_{i-1}$. Indeed each interior $g_j$ receives
+at most $2D_j$ before division by $N$.
+
+Condition instead on the calibration sample and test covariates.
+On a gap $(a,b)$, $d(u)$ rises at rate at least $\kappa$. Let $z$ be
+its sign change, using an endpoint if necessary. For $u<z$ the
+negative part is at least $\kappa(z-u)$, and similarly on the right.
+The contribution of this gap is at least
+\[
+ \kappa\int_a^z(z-u)(u-a)\,du+\kappa\int_z^b(u-z)(b-u)\,du
+ = \frac{\kappa}6\{(z-a)^3+(b-z)^3\}\geq\frac{\kappa}{24}(b-a)^3 .
+\]
+The expected sum of cubed gap lengths is $6/[(N+1)(N+2)]$, proving
+\eqref{lower}.
+
+For~\eqref{move} the mean rank has slope $c/N$ in the two outside gaps
+and $2c/N$ inside. With $\kappa=c/N$ the extra cost in~\eqref{risk}
+is less than sixteen times the lower bound. The order $N^{-3}$ thus
+holds on both sides for this specified degree of sensitivity.
+
+The qualification about interchangeable forecasts rules out hiding the
+unadjusted model in the value reported at a single cut. Without it the
+squared error criterion would be blind to that storage device.
+
+\nextsect{6}{Which ranks should move?}
+
+There is no need for every pair of neighbors to exchange places.
+When $N$ is even, pair the ranks $(1,2),(3,4),\ldots,(N-1,N)$.
+Use~\eqref{move} inside each pair and set every other $p_j$ to zero.
+
+\begin{center}
+\begin{tikzpicture}[x=1.48cm,y=1cm]
+\foreach \i in {1,3,5,7}{
+  \fill[hit,rounded corners=4pt] (\i-.39,0) rectangle (\i+1.39,.79);
+  \draw[<->,accent,thick] (\i+.18,.39)--(\i+.82,.39);}
+\foreach \i in {1,...,8}{\node at (\i,.39) {\i};}
+\end{tikzpicture}
+\end{center}
+For odd $N$ pair the first $N-1$ positions in the same way and set
+$p_{N-1}=c\,g_N$ for the last edge. Every row is stochastically
+ordered as in Section 2. Inside every gap the mean rank now rises at
+exactly $c/N$. To recover the original percentile from the mean curve,
+add its continuous rises up to the candidate, omitting jumps, and
+multiply by $N/c$. The jump locations give the cuts on that scale.
+
+\labeltext{Theorem 4.}
+Among symmetric, nearest-neighbor rank transitions that are affine
+in the spacings, fill each bin uniformly and have mean slope at least
+$c/N$ within every gap, the paired rule minimizes excess loss at the
+oracle. The minimum additional loss over ordinary ranking is
+\[
+                         \frac{2c}{N(N+1)(N+2)} .
+\]
+
+\labeltext{Proof.}
+Write $p_j=\sum_{k=0}^N a_{jk}g_k$ for $1\leq j<N$, absorbing the
+constant since the gaps sum to one. Each coefficient is nonnegative
+by taking a limit at the corresponding vertex of the simplex. Take
+the missing rows $0,N$ to be zero.
+
+As $v_i$ increases, $g_{i-1}$ increases and $g_i$ decreases at unit
+rate. Differentiating $N(m_i-r_i)=p_i-p_{i-1}$ and summing the
+$N$ lower bounds yields
+\[
+              \sum_{j=1}^{N-1}(a_{j,j-1}+a_{j,j+1}-2a_{jj})\geq Nc .
+\]
+By~\eqref{diff} and the spacing moments, the extra loss is
+\[
+ \frac{2}{N^2(N+1)(N+2)}
+       \sum_{j=1}^{N-1}\left(\sum_{k=0}^N a_{jk}+a_{jj}\right).
+\]
+The sum is at least $Nc$. The paired rule has precisely $N$ nonzero
+coefficients, each equal to $c$, all off the diagonal.\tend
+
+For even $N$ one midpoint curve still suffices. Write $z$ as in
+Section 3. Recover the probability of moving by $1-1/(2z)$ at an
+odd position and $1-1/[2(1-z)]$ at an even one. Its absolute change
+across a gap is $c$ times the gap width. For odd $N$ the mean curve
+argument above covers the extra edge as well.
+
+\nextsect{7}{The evidence in an old forecast}
+
+There are two quite different instructions one might give a statistician
+who receives a fitted model and a new batch. Replace the old fit, or
+keep its evidence. A single family cannot do both in general. If
+$W_BW_A=W_{A\cup B}=W_AW_B$ and~\eqref{replace} also holds, then
+$W_A=W_B$.
+
+For a second family, decode the current forecast and its cuts by
+Section 3. Evaluate the new observations on the recovered scale and
+form the union of old and new cuts. Fit Section 2 on that union.
+With distinct scores identifying cases the resulting operations obey
+\[
+              V_B V_A=V_{A\cup B}=V_A V_B,\qquad V_A^2=V_A.
+\]
+
+An induction on the number of batches proves the claim. At each step
+the decoded model is the original and the recovered cuts are precisely
+those retained so far. The batch size is updated and travels with the
+forecast. If the union is a fixed collection of exchangeable cases with
+the test example, the usual uniformity assertion applies to the union.
+
+\labeltext{Where a record of identity matters.}
+Suppose two observations with different identifiers both score $.4$.
+An old fit using one of them cannot say which. If the first observation
+is offered again, one history requires a second copy and the other
+requires none. Exact union with arbitrary ties needs more information.
+For disjoint batches multiset addition suffices, ties included.
+
+In fact, consider histories containing $k$ of $M$ possible identifiers,
+all with the same score. Any two different histories can be distinguished
+by offering a single identifier in their symmetric difference. A device
+that always gets the new count right needs at least
+$\lceil\log_2 \binom{M}{k}\rceil$ bits of fixed-length state beyond
+the common rank forecast and count.
+
+\labeltext{A numerical qualification.}
+We drew 3,000 independent uniform batches of each size. We supplied
+the decoder with the correct jump locations and rounded the one-sided
+midpoint values to the nearest multiple of $2^{-b}$. The table reports
+the median across batches of the largest error in a recovered cut.
+
+\begin{center}
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Calibration cases & Unrounded doubles & $b=24$ & $b=16$\\
+\midrule
+15 & $7.3\times10^{-15}$ & .0000063 & .00163\\
+240 & $6.1\times10^{-13}$ & .000409 & .09008\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+
+\smallnote{We used $c=1/4$. At 240 cases, rounding to 24 fractional bits
+made the two limits of at least one gap identical in 81.5\% of batches.
+The experiment gives the decoder more information than a finite grid
+of published quantiles would supply.}
+
+In a working implementation we would keep the original scores.
+Anyone publishing the entire adjusted curve should be aware of how
+much of the calibration sample it reveals on the percentile scale.
+
+\nextsect{8}{Sixteen fits to the same history}
+
+We return to the
+\href{https://github.com/microprediction/conformalprediction/tree/9850913433764476e85f3d551eb8163833ce2293/papers/conformal-prediction-squared/replication}{forecasts in the companion note}.
+At each half hour in 2014 we take the previous 240 observations at
+the same local clock time in Victoria. For each M4 hourly series we
+take the preceding 240 observations at each of the last 48 forecast
+dates. The base forecast is one step ahead throughout.
+
+Divide each history into sixteen disjoint batches of fifteen. In the
+ordinary composition we fit to the oldest batch, take the midpoint
+curve, score the next batch with it and continue. Each incoming curve
+is held fixed during a fit. For replacement, Theorem 2 lets us score just the final batch. Pooling uses all
+240 original scores once.
+
+\begin{center}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Integrated loss, smaller is better & Victoria & M4 hourly\\
+\midrule
+Original forecast & .181323 & .165636\\
+Ordinary rank, last 15 & .181791 & .176907\\
+Adjacent ranks, last 15 or 16 replacements & .182005 & .177122\\
+Paired ranks, last 15 & .181914 & .177022\\
+Ordinary rank, 16 successive fits & .193576 & .185909\\
+\addlinespace
+Ordinary rank, all 240 & .18001577 & .16285504\\
+Adjacent ranks, all 240 & .18001585 & .16285519\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\smallnote{We integrate the squared error over the original percentile
+scale and average over the final randomizer exactly. Within each gap
+split at the observation, bin probabilities are affine in the candidate
+percentile. Midpoint integration is exact on each piece. There are
+17,520 Victorian and 19,872 M4 forecasts. We use $c=1/4$.}
+
+Replacing the fit with adjacent ranks beat ordinary composition on all 365 Victorian
+days and on 411 of 414 M4 series. An ordinary fit on just the last
+fifteen did slightly better still on average. Most of the benefit here
+comes from discarding the earlier adjustments. Retaining their
+observations proved more useful.
+
+\labeltext{Overlapping windows.}
+We next presented the same 240 cases in fifteen windows of thirty
+with a stride of fifteen. The windows contain 450 entries. Within
+each history all 240 original scores were distinct. Counting a repeated
+case once therefore gives the last row above.
+
+Counting every entry made the Victorian score worse at .180597,
+and the M4 score slightly better at .162675. The middle 210
+observations now have twice the weight of the outer thirty.
+A weighting scheme can be useful even if acquired by accident.
+
+We evaluated the union by its direct fit and checked the inverse at
+each window enlargement. Sixteen appearances of endpoint scores in
+the M4 histories were treated as zero-width outside gaps. For the
+empirical calculations the starting score is the percentile coordinate
+itself on $[0,1]$.
+
+These are descriptive comparisons on dependent forecasts. The exact
+finite-sample assertion concerns exchangeable scores. We make no
+such claim for these two time series experiments.
+
+\nextsect{9}{What if nobody bothers to undo the fit?}
+
+Consider a statistician who ignores Section 3. At each pass the
+statistician treats the previous midpoint as a new score and applies
+Section 2 directly. Denote the composite midpoint by $M_d(u)$, where
+$u$ is the original percentile and $M_0(u)=u$. We use the rule with
+all neighboring moves, $0<c<1/2$.
+
+\labeltext{Theorem 5 (one sample).}
+Reuse the same distinct interior calibration percentiles. For a
+candidate in any interior gap $i=2,\ldots,N-1$, put $r_i=(i-1/2)/N$.
+Then
+\begin{equation}
+ M_d(u)-r_i=\left(\frac{c}{N-3c}\right)^{d-1}
+                        \{M_1(u)-r_i\},\qquad d\geq1. \label{shrink}
+\end{equation}
+
+\labeltext{Proof.}
+A calibration point of index $j$ is tied with itself on insertion.
+Averaging rows $j$ and $j+1$ puts exactly half the mass on either
+side of $j/N$, because the two probabilities of crossing cancel.
+The midpoint at every calibration cut is thus $j/N$ after the first
+pass and at every later pass.
+
+All the new gaps have width $1/N$. Inside gap $i$ the sum of the two
+move probabilities is $3c/N$, so the formula for $z$ in Section 3
+gives an affine midpoint map with slope $c/(N-3c)$. At
+$r_i$ the two probabilities agree. This proves~\eqref{shrink}.\tend
+
+In the first gap the update after the first pass is
+$t\mapsto 1/[2N\{1-c(t+1/N)\}]$. It is a contraction and the last
+gap follows by reflection. Thus a strictly increasing score can acquire
+a step function as its limit without ever making a tie at finite depth.
+
+\labeltext{Theorem 6 (fresh samples).}
+Let the calibration batches be independent, each consisting of $n$
+independent uniforms. Fix two percentiles $0<u<v<1$. Almost surely,
+for $D_d=M_d(v)-M_d(u)$,
+\[
+ \liminf_d D_d=0,\qquad
+ \limsup_d D_d\ \geq\ \frac{1-2c}{N(1-c)}>0 .
+\]
+\labeltext{Proof.}
+All finite midpoint maps are strictly increasing. A batch separates
+the two candidates with probability $1-(1-v+u)^n$, independently
+across passes. When it does, they occupy different bins and their
+fractional positions lie in $[(1/2-c)/(1-c),1/(2(1-c))]$.
+
+Otherwise the two candidates are in the same gap. The midpoint slope
+there is at most $c/[N(1-c)]<1$ by the three formulas in Section 3.
+Separating batches occur infinitely often, as do arbitrarily long runs
+of nonseparating batches. For each fixed run length one can use
+independent disjoint blocks.\tend
+
+For $n=15$ and $c=1/4$, a batch with a point between the two original
+percentiles leaves them at least $1/24$ apart. A batch missing the
+interval leaves at most $1/48$ of their previous separation.
+
+\nextsect{10}{The arithmetic of a disappearing distinction}
+
+With $n=15$ and $c=1/4$, the factor in~\eqref{shrink} is $1/61$.
+We put two probes at the trisection points of the gap between the
+seventh and eighth observations in sorted order. We did this in
+3,000 independent uniform trials. The table gives the percentage of
+pairs whose two stored midpoints were identical.
+
+\begin{center}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Pass & 4 & 7 & 8 & 9 & 16\\
+\midrule
+Same batch, 32 bits & 100 & 100 & 100 & 100 & 100\\
+Same batch, 64 bits & 0 & 0.6 & 36.9 & 100 & 100\\
+Fresh batches, 32 bits & 46.3 & 50.6 & 52.9 & 54.2 & 59.5\\
+Fresh batches, 64 bits & 0 & 0.4 & 16.9 & 26.9 & 31.4\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\smallnote{The stated floating-point format was used to store the
+midpoints after each pass. These probes start in one gap. The table
+does not estimate the fraction of entire curves that become constant.
+In exact arithmetic all entries would be zero.}
+
+For a fixed sample the statistician may not mind the loss of a few
+decimal places. With fresh batches, an observation may subsequently
+arrive between the probes. Once their scores are equal, no later
+pointwise transformation can exploit that observation.
+
+\labeltext{An accuracy bound independent of depth.}
+In the fresh experiment of Theorem 6, evaluate the entire randomized
+forecast at each pass. In exact arithmetic, conditional on the preceding
+fits, the excess risk of Section 4 satisfies
+\[
+ 0\leq \mathcal R_d-\frac1{6N}\leq\frac{4c}{N^2(N+1)}.
+\]
+In particular, indefinite iteration need not entail an accumulating
+cost in this experiment.
+
+\labeltext{Proof.}
+Let $T$ be the previous strictly increasing midpoint map. For the
+ordered augmented original percentiles $v_i$, denote their spacings
+by $g_j$, and the spacings of $T(v_i)$ by $h_j$. In both cases
+adjoin zero and one. Formula~\eqref{diff} gives the extra cost
+\[
+        \frac{2c}{N^2}\E\sum_{j=1}^{N-1}g_j(h_{j-1}+h_{j+1}).
+\]
+Use the right-continuous version of $T$ on the open interval and
+place leftover mass at the endpoints. Then $h_k$ is the mass in gap
+$k$ almost surely, since the $v_i$ have continuous laws.
+
+For a unit mass at $t$, the gap index $K$ has law $\mathrm{Binomial}(N,t)$.
+The two neighboring spacings entering the sum have conditional means
+bounded by $t/(K+1)$ and $(1-t)/(N-K+1)$, treating missing terms
+as zero. Each averages to at most $1/(N+1)$ by the binomial formula.
+Integrating over the fixed measure proves the bound.\tend
+
+\nextsect{11}{One rounded number per query}
+
+Suppose the vendor will quote the mean of the randomized rank at any
+candidate, to a stated precision. We can arrange that this suffices
+for arbitrarily many replacement fits. We agree in advance on a grid
+of $M$ cells and an integer $q\geq1$. The vendor also supplies $N$.
+
+Replace each original percentile $u$ by $x=\min(\lfloor Mu\rfloor,M-1)$.
+Write $\bar x_B$ for the mean of the $n$ calibration labels,
+$d=(x-\bar x_B)/M$, and $a=1/(1+qN)$. Mix two laws for the rank $Z$.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item With probability $1-a$, use the ordinary randomized rank on the
+grid, spreading ties uniformly.
+\item With probability $a$, pick the upper half of the unit interval
+with probability $(1+d)/2$ and the lower half otherwise.
+Draw uniformly in the chosen half.
+\end{itemize}
+
+Report the quantile of the mixture at the common randomizer $\tau$.
+The mean $m(x)$ is a separate, deterministic summary of this same law.
+
+\labeltext{Theorem 7.}
+The rank is uniform under exchangeability. Suppose every reported mean
+has absolute error at most $\epsilon$. A replacement fit has the same
+rank law as a direct fit on the original grid whenever each incoming
+fit satisfies
+\[
+                4D_N\epsilon<1,\qquad D_N=4M(1+qN).
+\]
+
+\labeltext{Proof.}
+Both laws increase in stochastic order with $x$. On a fixed augmented
+bag the $N$ possible values of $d$ sum to zero. The second law therefore
+averages to uniform, as does the first. Taking the mixture preserves
+both properties. Use the same endpoint conventions as in Section 2.
+
+Write $h=1+\#\{x_i<x\}+\#\{x_i\leq x\}$. Then
+\[
+ m(x)=(1-a)\frac{h}{2N}+a\left(\frac12+\frac{d}{4}\right).
+\]
+Subtract the mean for any reference query $x_0$ to obtain
+\begin{equation}
+ D_N\{m(x)-m(x_0)\}=2Mq\{h(x)-h(x_0)\}+x-x_0 . \label{finite}
+\end{equation}
+The right side is an integer. The left side computed from the quotes
+has error at most $2D_N\epsilon<1/2$. Round to the nearest integer.
+Take its residue modulo $2Mq$ in $[-Mq,Mq)$. Since $|x-x_0|<M$,
+the answer is exactly $x-x_0$.
+
+Use a single reference for the new batch and every candidate. The
+ordinary ranks and $d$ are unchanged by subtracting the reference.
+This recovers the entire new law. Apply the same argument at each
+handoff, with the appropriate old $N$.\tend
+
+\labeltext{An example.}
+Take $M=10$, $q=1$ and the two cuts $.2,.8$ of Section 1. Candidates
+$.4,.6$ have the same ordinary rank. The two means are $.49375$ and
+$.50625$. Here $D_N=160$, so the difference multiplied by $160$ is
+two grid cells. The next fit can separate the candidates at $.5$.
+
+We lose distinctions within a grid cell once. The number of fits never
+enters the bound. The vendor must answer queries on the same model.
+A random draw, or a few quantiles of the outcome, will not do.
+
+\nextsect{12}{What we would implement}
+
+If we own the forecasting code, we keep the base model. For replacement
+we score the new sample with that model and discard the previous fit.
+For pooling we retain the old scores indexed by observation. Even
+240 double precision scores occupy only 1,920 bytes before identifiers.
+This gives the ordinary rank law with no decoding and no extra loss
+from a change in the law.
+
+For the rounded means in Section 11, the excess risk over $1/6$
+under the independent oracle experiment of Section 4 is
+\[
+ \mathcal R_{M,q}=(1-a)\left\{\frac1{6N}+\frac{N-1}{6NM^2}\right\}
+                    +a\left\{\frac18+\frac{1}{24M^2}\right\}.
+\]
+
+Indeed $\mathcal R=2/3-2\E[UZ]$. In the first component a pair falls
+in the same cell with probability $1/M$. The mean distance given a tie
+is $1/(3M)$ and a fair ordering inverts half the pairs. Summing the
+lost rank products as in Section 13 gives the first bracket. The
+second follows from $\operatorname{Cov}(U,x/M)=(1-M^{-2})/12$.
+
+\labeltext{Two settings.}
+We used $M=65{,}536$, $q=256$ with means rounded to twelve decimal
+places and $M=1{,}024$, $q=8$ with single precision storage. We read
+both in double precision. At $N=241$ the respective tolerances are
+$1.55\times10^{-11}$ and $3.16\times10^{-8}$, rounded. With $n=15$ the
+additional oracle costs over ordinary ranking are $.000028$ and $.000888$.
+
+We made 1,000 replacements on each of sixteen panels of 512 scores,
+cycling through sample sizes $15,15,240,30$ and reusing the first batch
+on the second pass. Both settings recovered all 8,192,000 differences from the
+reference, including the reference itself. In a separate test at $N=241$ we rounded the first setting
+to ten decimal places. Of 130,816 differences from a reference, $47.8\%$
+were wrong. The precision agreement matters.
+
+\begin{center}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Victoria} & \multicolumn{2}{c}{M4 hourly}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Integrated loss & Last 15 & All 240 & Last 15 & All 240\\
+\midrule
+Base model retained & .181791 & .180016 & .176907 & .162855\\
+Mean to 12 places & .181818 & .180018 & .176935 & .162857\\
+Mean in 32 bits & .182642 & .180075 & .177804 & .162922\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\smallnote{The first row uses ordinary ranks on the original scores.
+The other two use Section 11. The losses integrate over the full
+randomized law. The rounded means are used only in refitting.}
+
+On all 37,392 histories of Section 8, the final rank law at the
+observation after sixteen fits matched a direct fit on the last fifteen
+cases for both settings. We also checked recovery after one fit to all
+240 cases. Pooling in this table requires access to all 240 cases.
+Recovering differences between new queries does not tell us which
+observations the vendor used.
+
+\labeltext{Why a grid?}
+Suppose the next statistician receives only one of $K$ possible
+answers at each candidate and must act on equal answers identically.
+Among $K+1$ distinct percentiles two must coincide in the report. A
+fresh sample with a cut between them would separate them under direct
+ranking. We have to specify which distinctions we can afford to lose.
+
+\nextsect{13}{A race for first place}
+
+A different method preserves the original ordering. It requires
+no inspection of the curve at neighboring candidates. It does require
+access to a probability that can be very small.
+
+Assign a candidate of score $u$ the weight $e^{\beta u}$, $\beta>0$.
+Add independent standard Gumbel errors to the log weights of all $N$
+cases and rank the resulting values from smallest to largest. Fill the
+candidate's bin uniformly as in Section 2. Use the quantile of this
+law over the errors and bin randomization to issue the predictive
+curve. We integrate over the errors before passing the model on.
+
+With exchangeable scores the rank is uniform by symmetry. Using the
+same errors for two candidate values proves stochastic monotonicity.
+The probability of the highest bin is the
+\href{https://doi.org/10.1016/0022-2496(77)90026-8}{Luce choice probability}
+\[
+ p_B(u)=\frac{\exp(\beta u)}{\exp(\beta u)+\sum_{b\in B}\exp(\beta b)},
+ \qquad
+ \frac{\operatorname{logit}p_B(u)}{\beta}
+      =u-\frac1\beta\log\sum_{b\in B}\exp(\beta b).
+\]
+
+Indeed exponentiating the negatives of the noisy log weights gives
+independent exponential waiting times with the specified rates.
+The first arrival wins. The final term on the right is common to
+all queries. Scores recovered this way are therefore sufficient
+for the next race, since a common shift changes no ranking.
+
+\labeltext{The price.}
+For the independent uniform experiment of Section 4 the excess over
+the ordinary rank is
+\[
+           \frac{2(N-1)}{N}\int_0^1\frac{t(1-t)}{1+\exp(\beta t)}\,dt.
+\]
+To see this, interchange one ordered pair of distance $t$. An inversion
+reduces the sum of scores times ranks, in integer rank units, by $t$.
+Summing over inverted pairs counts the total reduction. Each pair
+inverts with probability $1/(1+e^{\beta t})$ by the same exponential
+race. Multiply by $2/N^2$ as in~\eqref{diff} and use the density
+$2(1-t)$ of the distance.
+
+\begin{center}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+$N=16$ & $\beta=8$ & $\beta=32$ & $\beta=96$\\
+\midrule
+Extra loss & .017505 & .001403 & .000164\\
+Infimum of $p_B$ & $2.2\times10^{-5}$ & $8.4\times10^{-16}$ & $1.4\times10^{-43}$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The last row is $1/(1+(N-1)e^\beta)$ on the original unit scale.
+It would take an extraordinary number of simulated races to learn
+the smallest of these probabilities by counting wins. One can compute
+the log odds directly. At infinite precision even the longest shot
+can tell us how good it was.
+
+\smallnote{The Plackett--Luce ranking itself is classical. The use here
+is to read a reusable conformity score from a randomized prediction.}
+\nextsect{14}{A corrector that can be fitted twice}
+
+We now leave the class of exactly uniform rank procedures. Can the
+averaging operation in homogenization supply the map $P$ in
+Proposition 1?
+
+Suppose a model quotes two distribution functions $F_+$ and $F_-$
+for the same circumstances apart from a state $s=\pm1$. We wish to
+keep their average $G=(F_++F_-)/2$. Start with two copies of a single
+forecast if necessary. Set
+\begin{equation}
+ (W_B F)_s(y)=G(y)+s\,\hat a_B\,G(y)\{1-G(y)\},\qquad
+ |\hat a_B|<1.                                          \label{lift}
+\end{equation}
+The derivative with respect to $G$ lies between $1-|\hat a_B|$ and
+$1+|\hat a_B|$. Both curves are distribution functions and their
+average is exactly $G$. Provided $\hat a_B$ uses only $G$ and the
+sample $B$, Proposition 1 applies. The two curves carry all the
+information needed to recover $G$. The next fit needs access to both
+curves even if only one of them was issued.
+
+\labeltext{Where homogenization enters.}
+Let the state flip at rate $\lambda$ in either direction. Suppose
+the terminal conditional laws are given by~\eqref{lift} with coefficient
+$b$ and terminal state in place of $s$. The expected terminal state
+given the current one solves $m'=-2\lambda m$, $m(0)=s$. At horizon
+$\Delta$ the forecast given the current state is therefore exactly
+\eqref{lift} with
+\[
+                          a=b\exp(-2\lambda\Delta).
+\]
+
+The invariant average is the fast switching limit. The correction
+integrates to zero over the states. Repeating the transition operator
+would advance the clock. Replacing the correction leaves the forecast
+horizon alone.
+
+\labeltext{How much evidence does the correction need?}
+For a continuous $G$ write $U=G(Y)$. In this example the conditional
+density of $U$ is $1+sa(1-2u)$. Given $n$ independent pairs, put
+\[
+ \tilde a=\frac{3}{n}\sum_{i=1}^n s_i(1-2U_i),\qquad
+ \E\tilde a=a,\qquad {\rm Var}(\tilde a)=\frac{3-a^2}{n}.
+\]
+
+The moments follow by integrating the first two powers of $1-2u$.
+For an independent test case use the integrated squared CDF error on
+the percentile scale.
+
+Since $\int_0^1 u^2(1-u)^2\,du=1/30$, the gain
+over the average $G$ at any fitted coefficient $c$ is
+\[
+               \frac{a^2-(c-a)^2}{30}
+               \quad\text{in conditional expectation given }c.
+\]
+
+Clip $\tilde a$ to $[-.99,.99]$. For $|a|\leq .99$ clipping cannot
+increase squared error. A sufficient condition for positive mean gain is
+\[
+                         (n+1)b^2 e^{-4\lambda\Delta}>3.
+\]
+Fast switching makes the correction harder to estimate profitably.
+This calculation assumes independent calibration cases. Consecutive
+observations of one chain generally violate that assumption.
+
+\smallnote{For the underlying averaging calculation see
+\href{https://github.com/microprediction/homogenization/blob/main/tools/pages/conformal-crossover.html}{\emph{When fast mixing justifies pooled residuals}}.
+The zero mean condition here is exact for the chosen two-state model.}
+
+\nextsect{15}{Fitting an offset to log odds}
+
+The
+\href{https://doi.org/10.1093/biomet/84.3.641}{proportional odds transformation}
+offers another solution. For a given state $s$ write
+\[
+ T_c(u,s)=\frac{e^{sc}u}{1+(e^{sc}-1)u},\qquad
+ T_d(T_c(u,s),s)=T_{c+d}(u,s).
+\]
+
+Fit $c$ to maximize the mean log density gain on $B$. For a percentile
+$u$ the gain is $sc-2\log\{1+(e^{sc}-1)u\}$. Its derivative is
+$s\{1-2T_c(u,s)\}$. Assume a unique finite maximum, as holds for
+interior percentiles. Keep the state labels fixed.
+
+If somebody has already added $sd$ to the log odds, the optimum
+additional adjustment on $B$ is $c_B-d$. Thus the final forecast is
+exactly $T_{c_B}$ applied to the original one. No record of $d$ or of
+the previous calibration sample is necessary. This argument works for
+any invertible group of adjustments with a unique optimum over the orbit.
+
+\labeltext{One observable state.}
+Take $s=+1$ if the preceding observation exceeded its original forecast
+median and $s=-1$ otherwise. We keep this covariate fixed throughout.
+The first forecast pair is two copies of the original. We fit one
+coefficient per series on its earlier observations, then hold it fixed.
+The sign can change at each forecast. The control uses $s=1$ throughout.
+
+\begin{center}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Mean log density gain, nats & Victoria & M4 hourly & M4 wins\\
+\midrule
+Quadratic, ignoring the state & $-.00013$ & $+.00069$ & 206\\
+Quadratic, with state, one fit & $+.00381$ & $+.02468$ & 291\\
+Quadratic, with state, 100 replacements & $+.00381$ & $+.02468$ & 291\\
+Direct composition, 100 fits & $+.00383$ & $+.02470$ & 293\\
+Proportional odds, with state & $+.00510$ & $+.02598$ & 293\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\smallnote{Gains are relative to the original continuous forecast density at
+the recorded observation. A win means positive mean gain on a series.
+For Victoria we use 17,519 pairs from 2013 and evaluate all 17,520
+half hours in 2014. Each of the 414 M4 hourly series supplies 447
+training pairs and 48 test observations.
+\href{https://github.com/microprediction/conformalprediction/tree/9850913433764476e85f3d551eb8163833ce2293/papers/conformal-prediction-squared/replication}{Forecast construction and data sources}.}
+
+For direct composition we refit the quadratic to the preceding adjusted
+percentiles on the same sample, omitting the averaging step. When the
+current coefficient is unclipped, the next raw estimate equals the current
+one times $1-6\,\overline{u(1-u)}$, using the current input percentiles.
+The adjustments died away here and the scores were slightly better.
+
+We passed adjusted log odds and fixed signs through 100 fits. Each
+cycle used the odd observations, the even observations, then the full
+training sample twice. The largest discrepancy from one full fit in
+a test CDF value was $8.9\times10^{-16}$ in Victoria and
+$1.6\times10^{-15}$ on M4. This example needs no special coding of
+the probabilities. It makes no promise of a uniform rank.
+
+With only the 15 most recent pairs for each quadratic fit, the mean
+log gains fell to $-.04805$ and $-.00366$ respectively. With 240 pairs
+they were $+.00215$ and $+.02659$. Expanding the original training
+sample by one pair after each observation gave $+.00361$ and $+.02548$.
+We can prevent earlier fits from doing any damage and still make a
+very poor fit today.
+
+
+\nextsect{16}{What does uniformity leave us free to choose?}
+
+On any fixed bag of $N$ cases let $K_i$ be the law of the randomized
+rank when case $i$ is held out. Exact validity for every exchangeable
+law requires
+\[
+                  \frac1N\sum_{i=1}^N K_i=\mathrm{Uniform}[0,1].
+\]
+For a symmetric rule this is also sufficient. Every exchangeable law is
+unchanged by a uniform permutation. Consequently the matrix of
+probabilities assigned by the $N$ rows to the $N$ bins is doubly
+stochastic.
+
+Conversely any such matrix with uniform filling of the bins gives
+the required mixture. To yield a predictive system the rows must also
+vary with the candidate in stochastic order. The usual rank assigns
+each distinct case a bin of its own. Having put every case in its
+proper bin, it has no freedom left to say where in the gap it came
+from. Neighboring ranks can share a little probability to restore
+that freedom.
+
+\labeltext{Relation to earlier work.}
+\href{https://jmlr.csail.mit.edu/papers/volume9/shafer08a/shafer08a.pdf}{Shafer and Vovk (2008, Section 4.4)}
+use exchangeability on a fixed bag to study optimality of prediction
+regions. \href{https://proceedings.mlr.press/v128/vovk20a.html}{Vovk et al. (2020)}
+give the split rank transformation for predictive systems. We change
+the distribution over ranks. Theorem 3 concerns the randomized
+forecast itself, with neither interpolation in the outcome nor a
+renormalization of the tails.
+
+\href{https://arxiv.org/abs/2609.23350}{Tudor et al. (2026)}
+study density recovery and smoothing of conformal predictive distributions.
+\href{https://arxiv.org/abs/2603.22000}{CRPS-Optimal Binning for Conformal Regression}
+chooses a partition of the covariates. The bins in this paper are of
+equal width on the rank scale. We change the probabilities assigned to
+them and recover the incoming forecast, which can itself be wrong.
+
+\href{https://arxiv.org/abs/2612.43267}{Manokhin (2026)}
+examines when improved calibration outweighs lost discrimination under
+proper scores. Our oracle comparison holds marginal uniformity fixed.
+Fresh batches in Section 10 meet this requirement. Direct reuse of a
+sample in Section 9 has no such guarantee. Sections 14 and 15 preserve
+an average or a family of log odds adjustments. Neither smooth example
+offers a distribution-free certificate.
+
+\labeltext{The vendor's answer.}
+An ordinary rank can give the best possible single fit to an oracle
+under our loss and still prevent a subsequent statistician from
+replacing it. Keeping the original model resolves the difficulty.
+The extra price in Section 12 buys the right to do without that model
+when the vendor supplies only the mean of the new rank law.
+
+\labeltext{Two questions left open.}
+For mean slope at least $c/N$ the upper and lower bounds for the extra
+cost differ by a factor of eight. Can a nonlinear rule improve on
+pairing? Section 11 gives one way of quoting a rounded mean. At fixed
+grid size and fixed precision, how little additional loss would suffice
+for replacement?
+
+\smallnote{The accompanying code checks the finite-bag identities
+with rational arithmetic, solves a linear relaxation in Section 6
+for nine values of $N$, and reproduces the numerical comparisons.
+The time series comparisons are exploratory. We make no claim of priority.}
+
+\end{document}
