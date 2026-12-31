@@ -1,0 +1,1510 @@
+\documentclass[11pt,letterpaper,twoside]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[sc]{mathpazo}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[textwidth=438pt,textheight=638pt,centering,headheight=14pt,headsep=18pt,footskip=27pt]{geometry}
+\usepackage{microtype,booktabs,fancyhdr,tikz}
+\usepackage[font=small,labelfont=sc,labelsep=period]{caption}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The Price of Keeping Everyone Happy},pdfauthor={Peter Cotton}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[LE,RO]{\small\thepage}
+\fancyhead[CE]{\small\scshape Peter Cotton}
+\fancyhead[CO]{\small\scshape The price of keeping everyone happy}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\parindent}{1.4em}
+\setlength{\parskip}{0pt}
+\setlength{\bibsep}{3pt plus 1pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\textfloatsep}{16pt plus 3pt minus 3pt}
+\setlength{\intextsep}{14pt plus 3pt minus 3pt}
+\renewcommand{\arraystretch}{1.09}
+\renewcommand{\topfraction}{.86}
+\renewcommand{\bottomfraction}{.7}
+\renewcommand{\textfraction}{.12}
+\linespread{1.015}
+\raggedbottom
+\widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
+\newtheorem{theorem}{Theorem}
+\newtheorem{prop}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\KL}{\mathrm D}
+\newcommand{\risk}{\mathcal R}
+\newcommand{\note}[1]{\par\smallskip\begin{minipage}{.96\linewidth}\footnotesize #1\end{minipage}\par}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}%
+ {-2.6ex plus -.5ex minus -.2ex}{1.1ex plus .2ex}{\normalfont\large\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}%
+ {-2ex plus -.4ex minus -.2ex}{.8ex plus .15ex}{\normalfont\normalsize\itshape}}
+\makeatother
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE The Price of Keeping Everyone Happy\par}
+\smallskip
+{\large Exact Calibration over a Class of Distributions\par}
+\vspace{10pt}
+{\large Peter Cotton\par}
+\vspace{4pt}
+{\small December 2026\par}
+\end{center}
+
+\begin{abstract}
+We illustrate the cost of distribution-free guarantees with a
+deliberately contrived example. An electricity supplier and a
+forecasting firm have slightly different models of tomorrow's
+demand. Their disagreement is so small that, for all practical
+purposes, they agree on how much electricity to reserve.
+Nevertheless, requiring the forecasting firm to guarantee exactly
+90 percent coverage under both models has surprisingly large
+consequences for forecast accuracy.
+
+The firm promises the supplier that the recommended reservation
+will meet demand 90 percent of the time on average. If the supplier
+accepts \emph{at least} 90 percent, a small fixed increase in the
+reservation suffices. Insisting on \emph{exactly} 90 percent forces
+the firm to vary its recommendation with the historical record,
+even when the record tells it almost nothing about which model is
+right.
+
+We measure the cost by how much the probability of a shortfall
+varies from one historical record to another when the firm's model
+is correct. We show that adding just the supplier's model
+can impose most of the cost of a distribution-free guarantee, one
+that must hold regardless of how the forecast errors are distributed
+within the stated sampling assumptions.
+
+\end{abstract}
+
+\section{What the electricity supplier wants to know}
+
+An electricity supplier must decide today how much generating
+capacity to reserve for tomorrow. The supplier pays for the capacity
+it reserves. If demand exceeds that amount, it must buy the shortfall
+at short notice. Suppose the supplier is willing to run short one
+day in ten.
+
+The supplier hires a forecasting firm to recommend a reservation each
+day. Call a recommendation a success if the capacity it specifies
+suffices to meet demand. The probability of success is the
+\emph{coverage} of the recommendation. The supplier therefore wants
+90 percent coverage.
+
+Suppose the firm recommends 1,000 megawatts for tomorrow. The firm's
+model gives that amount a 90 percent chance of sufficing. The
+supplier's own model gives it a very slightly smaller chance.
+The supplier asks the firm to guarantee a 90 percent success rate
+under either model. Before trying to satisfy the request, the parties
+must agree on how to measure success.
+
+\subsection{Two questions about tomorrow}
+
+The contract is agreed before either party sees the data the firm
+will use to revise its recommendation. To assess the contract, imagine
+repeating the assignment. Each time the firm receives a fresh record
+of 99 daily forecasts and the demands that followed them. It uses
+the record to recommend a capacity for day 100. The supplier asks
+how often the recommendation will succeed over repetitions of this
+experiment. We call that probability \emph{marginal coverage}.
+
+By the time the supplier places its order, the firm has seen one
+particular record and issued one recommendation. The supplier now
+cares about the chance that this recommendation will suffice
+tomorrow. We call that probability \emph{conditional coverage}.
+For instance, a rule that succeeds with probability 85 percent
+after half the records and 95 percent after the rest has marginal
+coverage of 90 percent. Yet the chance of a shortfall is 15 percent
+after some records and only 5 percent after others.
+
+\subsection{The cost of agreeing to both models}
+
+Under the firm's model, suppose the original recommendation has
+a 90 percent chance of success after every record. Increasing the
+reservation would improve the chance of success under the supplier's
+model but push it above 90 percent under the firm's. To hit the target
+exactly under both models, the firm must decide when to increase its
+recommendation and when to decrease it.
+
+How much of the original recommendation's stability must the firm
+sacrifice? In our example the chance of a shortfall must vary across
+records with a standard deviation exceeding 2.73 percentage points.
+A contract specifying \emph{at least} 90 percent coverage would
+allow the firm to avoid this variation entirely.
+
+The distinction between average coverage and coverage given a
+particular record is familiar from work on tolerance limits and
+conformal prediction \citep{vovk,hulsman}. We ask how much of the
+variation is unavoidable even if the firm has complete freedom to
+choose its rule. We hold the distribution generating the data fixed
+and vary the distributions under which the contract must hold.
+
+\section{One decision and two models}\label{sec:two}
+
+\subsection{Putting hot and cool days on a common scale}
+
+A reservation of 1,000 megawatts might be ample on a cool day and
+quite inadequate on a hot day. The firm's model allows for the weather
+and gives a probability for each possible reservation. For a given day
+write $G(y)$ for the firm's probability that demand will be at most
+$y$ megawatts. The function $G$ is the firm's forecast distribution
+function for that day. We assume it is continuous and strictly
+increasing over the range of possible demands.
+
+After observing demand $y$, the firm records $G(y)$. We call this
+number the \emph{forecast percentile}, expressed on a scale from zero
+to one. For example, a reading of $.92$ means the firm had assigned
+a 92 percent chance to demand at or below the value that occurred.
+The record used to adjust a new forecast is called the
+\emph{calibration sample}.
+
+Let $n$ be the number of past days. Write $D=(X_1,\ldots,X_n)$
+for their forecast percentiles and $X$ for tomorrow's percentile.
+The firm chooses a number $Q$ between zero and one and recommends
+the capacity $G^{-1}(Q)$, using tomorrow's forecast distribution.
+If $G(1000)=.90$, choosing $Q=.90$ recommends 1,000 megawatts.
+This capacity is called a 90 percent \emph{upper bound} on demand.
+A recommendation based on $Q$ succeeds precisely when $X\le Q$.
+
+\subsection{What the two parties assume}
+
+Both parties treat the $n+1$ forecast percentiles as independent
+draws from a common distribution. The assumption concerns the
+percentiles after accounting for the weather. Demand itself may
+have a different distribution each day.
+
+Under the firm's model, demand falls below its forecast 90th percentile
+with probability $.90$, below its 80th with probability $.80$, and
+similarly at every level. Thus $X$ is uniform on $[0,1]$. We denote
+its distribution function by $I(x)=x$. Under the supplier's model,
+write $F(x)$ for the probability that $X\le x$. The supplier believes
+that unusually high demand occurs a little more frequently than the
+firm thinks, so $F(.90)<.90$.
+
+The firm knows both models. It must choose a single rule before
+learning which model is correct. A rule maps the record $D$ into
+a cutoff $Q$. We even allow the firm to draw an independent random
+number $T$ and use $Q=Q(D,T)$. Once $D$ and $T$ are known, the
+probability of success is $Q$ under the firm's model and $F(Q)$
+under the supplier's model.
+
+Write $t$ for the target probability and $\E_I$ and $\E_F$ for
+averages under the two models, including the random draw. The firm
+promises the supplier \emph{exact marginal coverage} if
+\[
+ \underbrace{\E_I Q=t}_{\text{firm's model}}
+ \qquad\text{and}\qquad
+ \underbrace{\E_F F(Q)=t}_{\text{supplier's model}} .
+\]
+We evaluate the rule when the firm's model is correct. With the
+target attained on average, the root mean squared error
+$r=\{\E_I(Q-t)^2\}^{1/2}$ is the standard deviation of conditional
+coverage. The chance of a shortfall, $1-Q$, has the same standard
+deviation. The firm could achieve $r=0$ by using $Q=t$ if it had
+to satisfy its own model alone.
+
+\subsection{Why exact agreement is costly}
+
+A good rule would increase the reservation mainly after records
+that are more likely under the supplier's model. If the two models
+give almost identical probabilities to every record, the firm has
+little evidence on which to act. The following bound measures this
+difficulty. It applies even when the firm knows exactly how the two
+models differ.
+
+Assume $0<t<1$ and $F(t)<t$. Let $f$ be the density of the
+percentiles under the supplier's model, so $F(q)=\int_0^q f(x)\,dx$.
+We assume that $|f(x)-f(y)|\le K|x-y|$ for all $x,y$ in $[0,1]$.
+This is a Lipschitz condition. The constant $K$ limits how quickly
+the density may change. Write $\|f\|_\infty$ for its maximum.
+
+\begin{prop}\label{prop:two}
+If $\E_I Q=\E_F F(Q)=t$, the root mean squared coverage error
+$r=\{\E_I(Q-t)^2\}^{1/2}$ satisfies
+\begin{equation}\label{eq:onebound}
+ t-F(t)\le
+ f(t)\sqrt{\Big(\int_0^1 f^2\Big)^n-1}\ r
+ +\tfrac12 K\|f\|_\infty^n r^2 .
+\end{equation}
+\end{prop}
+
+The left side is the gap in coverage if the firm leaves its
+forecast alone. The square root on the right measures how differently
+the models weight a record of length $n$. It vanishes when $f=1$.
+The term in $r^2$ allows the supplier's density to vary as the cutoff
+moves. Appendix~\ref{app:two} derives the inequality.
+
+\subsection{Should the firm recommend more than 1,000 megawatts?}\label{sec:example}
+
+Let $n=99$, $t=.90$ and $G(1000)=.90$. We specify the supplier's
+model by a density that is $.99998$ up to $.85$, rises linearly
+to $1.00018$ at $.95$ and stays there. For calculation, let
+$\eta=10^{-4}$ and write
+\[
+ h(x)=\max\{-.2,\min\{1.8,20(x-.86)\}\},\qquad f(x)=1+\eta h(x).
+\]
+Integration gives $\int_0^1h=0$ and $\int_0^{.90}h=-.155$.
+Thus the supplier puts the probability that 1,000 megawatts will
+suffice at $.90-.155\eta=.8999845$.
+
+If the supplier asks for \emph{at least} 90 percent coverage, the
+firm can use $Q=.9000155$ every day. The capacity increase in
+megawatts depends on the forecast $G$. Under the firm's model
+the probability of success rises to $.9000155$. Under the supplier's
+model it rises to slightly more than $.90$ because $f$ exceeds one
+between $.90$ and $.9000155$.
+
+If the supplier asks for \emph{exactly} 90 percent on average, every
+rule meeting the contract incurs $r>.02734$. In other words, the
+firm must accept a standard deviation exceeding 2.734 percentage
+points in tomorrow's chance of a shortfall to eliminate a disagreement
+of $.00155$ percentage points in the average.
+Appendix~\ref{app:two} gives the substitution in Proposition~\ref{prop:two}.
+The inequality is a lower bound. A rule attaining equality need
+not exist.
+
+\subsection{Could the corners in the density explain the result?}\label{sec:round}
+
+The density just used changes slope abruptly at $.85$ and $.95$.
+If these corners mattered, a forecaster willing to assume that
+the density is smooth might escape the cost. We can round both
+corners, keep the supplier's probability at $.8999845$ and still
+obtain $r>.02734$. The modified density has continuous derivatives
+of every order. Appendix~\ref{app:two} gives the construction.
+
+\subsection{Comparison with ordinary split conformal prediction}
+
+How much would the firm pay for a guarantee that covered every
+continuous distribution of forecast percentiles? One familiar
+procedure sorts the 99 past percentiles and uses the 90th smallest
+as $Q$. This is the one-sided split conformal rule for this choice of
+score. Here the score is the forecast percentile. The word
+\emph{split} means that the 99 observations used to adjust the
+forecasts are separate from the data used to fit the original model.
+
+The new percentile is equally likely to occupy any of the 100
+positions among the past percentiles and its own value. Demand
+is covered in 90 of those positions. Under the firm's model the
+variance of the 90th smallest of 99 independent uniform draws is
+$.09/101$. The calculation for any rank appears in
+Appendix~\ref{app:rank}.
+
+Dividing the squared lower bound for the two models by $.09/101$
+gives $.8393\ldots$. Accommodating the supplier's model alone, in
+addition to the firm's, already forces at least $83.9$ percent of
+the squared error of the ordinary split conformal rule. This
+comparison concerns what is unavoidable. The sampling variability
+of the ordinary rule is itself well understood
+\citep{vovk,hulsman}.
+
+\section{From a reservation to a complete forecast}\label{sec:problem}
+
+The supplier may want to decide how much risk to take after seeing
+the forecast. It might accept a ten percent chance of a shortfall on
+an ordinary day and five percent during a heat wave. A complete
+forecast tells the supplier how much capacity corresponds to either
+choice. We now ask what the firm must give up to guarantee each
+fixed probability level. A guarantee at every fixed level alone
+does not establish coverage within heat waves or at a level chosen
+after examining the record.
+
+\subsection{What the firm reports}
+
+If the original forecast gives capacity $y$ a probability $x=G(y)$
+of sufficing, let $A_D(x)$ be the revised probability. For example,
+$A_D(.90)=.88$ means that the firm revises its stated chance of
+success at the original 90th percentile down to 88 percent.
+We call this adjustment \emph{recalibration}.
+
+A higher reservation cannot be assigned a lower probability of
+success. We therefore allow any nondecreasing function $A_D$ from
+$[0,1]$ into $[0,1]$, with an optional independent random draw shared
+by all levels. We allow jumps and do not require the function to
+attain zero and one. This permits the randomized rank rules studied
+below.
+
+The contract specifies a class $\mathcal C$ of possible distributions
+of forecast percentiles. From now on $F$ denotes any member of that
+class. Unless stated otherwise, the $n$ past percentiles and the new
+one are independent draws from $F$. Put $N=n+1$ and write $\Prb_F$
+for probability under $F$, including the firm's randomization.
+
+For a level $t$, the original percentiles receiving revised values
+at most $t$ form an initial interval. Write $Q_t$ for its length.
+With continuous $F$ the choice of including the endpoint is immaterial.
+The event $A_D(X)\le t$ then has the same probability as $X\le Q_t$.
+The firm guarantees \emph{exact calibration} on $\mathcal C$ when
+\begin{equation}\label{eq:promise}
+ \Prb_F\{A_D(X)\le t\}=t
+ \qquad(0<t<1,\ F\in\mathcal C).
+\end{equation}
+The requirement averages over the calibration record, tomorrow's
+observation and any randomization.
+
+\subsection{What the guarantee costs}
+
+Under $F$, the actual chance of success at the original percentile
+$x$ is $F(x)$. The error in the firm's revised probability is
+$A_D(x)-F(x)$. Squaring, averaging over the original percentile
+scale and then averaging over records gives the risk
+\begin{equation}\label{eq:risk}
+ \risk_F(A)=\E_F\int_0^1\{A_D(x)-F(x)\}^2\,dx.
+\end{equation}
+The risk is the extra mean squared error in forecasting the events
+$X\le x$ compared with knowing their true probabilities.
+
+When the firm's model is correct, $F=I$ and leaving the forecast
+alone costs zero. The price of a guarantee is the least risk at $I$
+among rules satisfying~\eqref{eq:promise}. It has the same
+interpretation as for a single reservation, averaged over all
+probability levels, since
+\begin{equation}\label{eq:inverse}
+ \risk_I(A)=\int_0^1\E_I(Q_t-t)^2\,dt.
+\end{equation}
+For a fixed curve, integrate $2|x-t|$ over the region between the
+curve and the diagonal. Integrating vertically gives the squared
+error in the probability. Integrating horizontally gives the squared
+error in the cutoff. Taking expectations proves the identity.
+
+\section{Does a smoothness assumption save anything?}\label{sec:neighborhood}
+
+The firm might object that its contract should exclude implausible
+models. For example, it might be willing to consider only densities
+that are smooth and close to uniform. We show that even a very tight
+restriction of this kind leaves the cost unchanged. Excluding an
+imbalance between the upper and lower tails has a different effect.
+
+Let $\mathcal U$ be the class of all distributions with densities
+on $[0,1]$. We call a guarantee on this class universal. Let
+$\mathcal S$ contain just the symmetric members, those for which
+$X$ and $1-X$ have the same distribution. We refer to coverage
+under all these symmetric distributions as the symmetric guarantee.
+
+A bound on the slope of a density limits how quickly it can change.
+We can also bound any fixed number of higher derivatives. Let
+$C^k[0,1]$ denote functions with continuous derivatives through order
+$k$, a nonnegative integer. For such a function $g$, let
+$\|g\|_{C^k}$ be the largest absolute value attained by $g$ or
+any of these derivatives. Identifying distributions with their
+densities, for any radius $\delta>0$ define
+\[
+ \mathcal U_\delta=\{f\in\mathcal U\cap C^k[0,1]:
+       \|f-1\|_{C^k}<\delta\},\quad
+ \mathcal S_\delta=\mathcal S\cap\mathcal U_\delta .
+\]
+These neighborhoods limit the height of the departure from uniformity
+as well as its derivatives.
+
+\begin{prop}\label{prop:local}
+At any fixed $t$, exactness on $\mathcal U_\delta$ implies exactness
+on $\mathcal U$. The analogous implication holds for
+$\mathcal S_\delta$ and $\mathcal S$.
+\end{prop}
+
+\begin{proof}
+Choose an infinitely differentiable density $g$. For $0\le s\le1$
+the density $1+s(g-1)$ interpolates between the uniform density and
+$g$. For any fixed rule, the probability of success is a polynomial
+in $s$ of degree at most $N$. Indeed the joint density of the $N$
+observations is a product of $N$ linear factors. Integrating the
+probability of success given the observations against the product
+preserves the polynomial form.
+
+For small positive $s$ this density belongs to $\mathcal U_\delta$,
+so the polynomial equals $t$ on an interval. It must equal $t$ at
+$s=1$. Every density can be approximated by smooth densities in
+integrated absolute difference. The corresponding difference for
+the joint densities is at most $N$ times as large, so the probabilities
+converge. For symmetric densities average each approximation with its
+reflection about a half.
+\end{proof}
+
+The neighborhood includes a short segment pointing toward every
+smooth density. Symmetry, by contrast, rules out even the smallest
+transfer of probability from one tail to the other. We next calculate
+what this exclusion is worth.
+
+\section{When low demand helps predict high demand}\label{sec:exact}
+
+Suppose the firm is estimating how often demand exceeds its 92nd
+percentile. If the distribution of forecast percentiles is symmetric,
+every observation below the 8th percentile supplies evidence about
+the same probability. Using that information reduces the least
+attainable integrated squared error by three quarters when the
+firm's model is correct.
+
+It is worth asking which symmetries the firm finds credible. The
+assumption that the joint distribution of forecast percentiles is
+unchanged by any permutation of the dates is called
+\emph{exchangeability}. Independent draws from a common distribution
+have this property. If a record runs from January to April, why
+should a statistician find it easier to exchange January and April
+than to exchange the two tails?
+
+The firm may have accounted for seasonality very well and still
+have particular difficulty forecasting unusually high demand.
+Or high and low errors may be equally plausible but persist for
+several days. To isolate the value of equal tails we hold the
+sampling assumption fixed. Both rules below use independent draws
+from a common continuous distribution.
+
+\subsection{Two rules for the same reservation}
+
+The \emph{ordinary rank} rule uses the 90th smallest of 99 past
+percentiles. When the firm's model is correct, the standard deviation
+of conditional coverage is $\sqrt{.9(.1)/101}$, or $2.99$ percentage
+points. The rule achieves 90 percent average coverage for any
+continuous distribution of forecast percentiles.
+
+The \emph{folded rank} treats $.08$ and $.92$ alike. Replace each
+reading $x$ by $|2x-1|$, its distance from the middle measured in
+units of half the range. Let $z$ be the 80th smallest of the 99
+distances. The firm recommends the capacity at percentile $(1+z)/2$
+of tomorrow's forecast.
+
+Why the 80th distance? Under symmetry the upper half contains half
+the probability, and the firm needs to cover 80 percent of that half
+in addition to the entire lower half. The result is $.50+.50(.80)=.90$.
+Under the uniform distribution the distances are uniform too, so the
+standard deviation of conditional coverage falls to
+$\tfrac12\sqrt{.8(.2)/101}$, or $1.99$ percentage points.
+
+\subsection{Applying the rules at every probability level}
+
+The new percentile can occupy any of $N$ positions among all the
+readings. To turn these discrete positions into continuous probabilities,
+draw $T$ uniformly on $[0,1]$, independently of the readings. Use this
+one draw for all levels. The symbol $\#$ counts how many observations
+satisfy the condition in braces. The ordinary randomized rank is
+\[
+ R_D(x)=\frac{\#\{i\le n:X_i<x\}+T}{N}.
+\]
+
+Each position corresponds to an interval of length $1/N$. All positions
+are equally likely and $T$ spreads probability uniformly inside the
+interval. Thus $R_D(X)$ is uniform.
+
+Let $H_D$ be the randomized rank computed from the distances
+$|2X_i-1|$. To return to the original scale, halve the distance
+probability and add it to a half for a high observation or subtract
+it for a low one. With $\operatorname{sgn}$ denoting the sign function,
+the rule is
+\begin{equation}\label{eq:fold}
+ S_D(x)=\tfrac12+\tfrac12\operatorname{sgn}(2x-1)H_D(|2x-1|).
+\end{equation}
+Under symmetry the sign of $2X-1$ is equally likely to be positive or
+negative and is independent of the distance. Hence $S_D(X)$ is
+uniform too. Could the firm improve either rule while honoring the
+corresponding contract?
+
+\begin{theorem}\label{thm:main}
+At a correct forecast the minimum risks under the two promises are
+\[
+ \inf_{A\ {\rm exact\ on}\ \mathcal U}\risk_I(A)=\frac{1}{6N},\qquad
+ \inf_{A\ {\rm exact\ on}\ \mathcal S}\risk_I(A)=\frac{1}{24N}.
+\]
+The minimizers $R_D$ and $S_D$ also minimize the squared error of
+coverage at each individual level $t$, even if only that level is
+required to be exact. The same optima hold for the respective local
+classes in Proposition~\ref{prop:local}.
+\end{theorem}
+
+Appendix~\ref{app:rank} proves optimality. Folding halves the
+probability error for the distance distribution. Squaring explains
+the factor of four. At a particular level the saving can differ.
+At the median, for example, symmetry determines the answer without
+a single observation.
+
+\subsection{How nearly equal must the tails be?}\label{sec:tails}
+
+The supplier might accept a small error in average coverage in return
+for fewer badly misplaced bounds. With 99 observations, how often
+does a nominal 90 percent upper bound actually cover less than 85
+or more than 95 percent of outcomes? The ordinary rank gives such
+a bound in $8.60$ percent of histories. For the folded rank the
+figure is $1.21$ percent under symmetry and at most $4.27$ percent,
+rounded to two decimals, if opposite tail probabilities differ by
+at most two points.
+
+To specify the concession, let $F$ be any continuous distribution of
+the independent percentiles and assume
+$|F(x)+F(1-x)-1|\le d$ for every $x$. This bounds the difference
+between the probabilities of falling below $x$ and above $1-x$.
+
+The symmetrized distribution
+$F_s(x)=[F(x)+1-F(1-x)]/2$ then differs from $F$ by at most $d/2$
+everywhere. 
+The distances $|2X-1|$ have exactly the same law under
+$F$ and $F_s$. Consequently the folded rank issues bounds with
+the same distribution under either law. Only the probability of
+falling below a given bound changes, by at most $d/2$, so the average
+coverage error is at most $d/2$ at every level.
+
+Write $Q$ for the percentile selected by the firm. Its actual coverage given the history is
+$F(Q)$. Let $B_k$ denote the $k$th smallest of 99 independent
+uniform draws. Its distribution, derived in Appendix~\ref{app:rank},
+is called the beta distribution with parameters $k,100-k$. For the ordinary
+rank $F(Q)$ has the law of $B_{90}$ for every continuous $F$.
+
+For the folded rank, $F_s(Q)$ has the law of $(1+B_{80})/2$, since the
+80th ordered distance cuts off a fraction $B_{80}$ of the distance
+distribution. Hence the folded rank satisfies
+\[
+ \Prb_F\{|F(Q)-.90|>.05\}
+ \leq \Prb\{B_{80}<.70+d\}+\Prb\{B_{80}>.90-d\}.
+\]
+
+For $d=.02$ the two terms are $2.952$ and $1.322$ percent. Table~\ref{tab:tails}
+compares the two rules. The price of using both tails is a possible
+error of one percentage point in average coverage when $d=.02$.
+
+\begin{table}[htbp]
+\centering
+\caption{How often the issued 90 percent bound misses its target.}
+\label{tab:tails}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Rule and assumption & Below 85\% & Above 95\% & Either\\
+\midrule
+Ordinary rank, any continuous law & 5.95 & 2.65 & 8.60\\
+Folded rank, equal tails & 1.04 & 0.17 & 1.21\\
+Folded rank, worst case at $d=.02$ & 2.95 & 1.32 & 4.27\\
+\bottomrule
+\end{tabular*}
+\note{Entries are percentages of calibration histories. Each column
+refers to the true coverage of the bound after the history is observed.
+A single law attains all three entries in the last row.}
+\end{table}
+
+To see that the bound is sharp at $d=.02$, draw the distribution
+function through the points
+\[
+ (0,0),\quad(.06,.07),\quad(.14,.13),\quad(.5,.5),\quad
+ (.86,.85),\quad(.94,.95),\quad(1,1)
+\]
+and join successive points by straight lines. The discrepancies
+between opposite tails are at most $.02$ at the knots and linear
+between them. Here $F_s(x)=x$. Thus coverage falls below $.85$
+precisely when $Q<.86$ and exceeds $.95$ precisely when $Q>.94$.
+Both terms in the bound are attained.
+
+This comparison concerns the frequency of large errors for two
+specified rules. The mean squared error optimality of
+Theorem~\ref{thm:main} does not imply optimality for this criterion.
+
+\section{Which departures from uniformity are expensive?}\label{sec:spectrum}
+
+A forecaster may suspect a general tendency to overpredict, or
+may suspect a small irregularity confined to a narrow range of
+percentiles. Which possibility costs more to accommodate? For an
+entire distribution, a broad shift is especially expensive because
+it changes the probabilities assigned to many thresholds at once.
+We can calculate the price of each specified shift.
+
+Section~\ref{sec:neighborhood} required exactness throughout a
+neighborhood. Now the forecaster knows a list of exactly $m+1$
+laws, including the uniform law. We require exact marginal coverage
+at every level for each law on the list. We impose no additional requirement
+for mixtures or intermediate values of a parameter.
+
+The next calculation separates the shape of a departure from its
+size. Keep the number $m$ of alternatives fixed as $n$ grows. For
+$j=1,\ldots,m$, choose a bounded function $h_j$ of integral zero.
+Require $\int_0^1 h_j^2=1$ and $\int_0^1 h_i h_j=0$ for $i\ne j$.
+These conditions make the shapes orthonormal. They allow us to
+isolate each contribution to the cost.
+
+Let $\eta_n$ be a positive number tending to zero. Define
+\[
+ f_{j,n}(x)=1+\eta_n h_j(x),\qquad H_j(t)=\int_0^t h_j(x)\,dx.
+\]
+At level $t$ the original reservation succeeds with probability
+$t+\eta_n H_j(t)$ under model $j$. The densities are positive for
+large enough $n$. Each model specifies independent draws.
+
+Write
+$P_n$ for the infimum of the risk at the uniform model over rules
+exactly calibrated for that model and all $m$ alternatives.
+Multiplying the risk by $n$ allows us to compare costs that shrink
+in proportion to $1/n$.
+
+\begin{theorem}\label{thm:finite}
+If $\sqrt n\,\eta_n\to\tau<\infty$, then
+\begin{equation}\label{eq:finite}
+ \lim_{n\to\infty} nP_n
+ =g(\tau)\sum_{j=1}^m\int_0^1 H_j(t)^2\,dt,\qquad
+ g(\tau)=\frac{\tau^2}{\exp(\tau^2)-1},\quad g(0)=1 .
+\end{equation}
+For a single level $t$ the corresponding minimum mean squared coverage
+error at $I$, multiplied by $n$, converges to $g(\tau)\sum_j H_j(t)^2$.
+One sequence of increasing curves achieves both limits while satisfying
+the coverage equations exactly at every sufficiently large sample size.
+\end{theorem}
+
+For a single specified direction, compare two possible sizes of
+the departure. At $\eta_n=1/n$ the multiplier $g(0)$ is one. At
+$\eta_n=2/\sqrt n$ the multiplier is $4/(e^4-1)$, about $.075$.
+The larger discrepancy is cheaper to accommodate because it is easier
+to detect. Each calculation requires coverage under the uniform
+law and one specified departure. A guarantee for the larger departure
+need not cover the smaller one.
+
+The proof in Appendix~\ref{app:attain} constructs a single increasing
+curve that attains the limiting minimum. The next calculation uses
+only the formula in~\eqref{eq:finite}.
+
+\subsection{The cost by frequency}
+
+To distinguish a broad shift of probability from a sequence of
+small alternating shifts, we use cosine functions. As the frequency
+index $j$ increases, the sign of the change in density reverses
+more often across the percentile range.
+
+For the frequency calculation assume $\sqrt n\,\eta_n\to0$ and
+choose the first $m$ cosine perturbations. For $1\le j\le m$ let
+\[
+ h_j(x)=\sqrt2\cos(j\pi x),\qquad
+ H_j(t)=\frac{\sqrt2\sin(j\pi t)}{j\pi}.
+\]
+These functions $h_j$ have mean zero and are orthonormal. For any
+fixed $k$, $\|f_{j,n}-1\|_{C^k}=\sqrt2\eta_n(j\pi)^k$.
+Thus every listed density eventually lies in $\mathcal U_\delta$
+for every fixed positive radius, although exactness is required
+only at the listed densities.
+
+Here $g(0)=1$ and $\int_0^1 H_j(t)^2\,dt=1/(j\pi)^2$. Dividing
+the cost in Theorem~\ref{thm:finite} by the universal cost in
+Theorem~\ref{thm:main} gives
+\[
+ \lim_{n\to\infty}\frac{P_n}{1/[6(n+1)]}
+ =\frac6{\pi^2}\sum_{j=1}^m\frac1{j^2}.
+\]
+
+The density $1+\eta_n\sqrt2\cos(\pi x)$ shifts probability from
+high percentiles to low ones. This single departure accounts for
+$6/\pi^2$, or $60.8$ percent, of the universal cost. Adding the
+density $1+\eta_n\sqrt2\cos(2\pi x)$, which shifts probability from the
+center toward both ends, raises the share to $76.0$ percent. Requiring
+coverage for the six densities indexed by $j=1,\ldots,6$ as well as
+the uniform law raises it to $90.7$ percent.
+
+Total variation distance is the largest difference between the
+probabilities two models assign to the same event. If $\eta_n=1/n$,
+the total variation distance between the
+two sample laws for any one alternative and the uniform law tends
+to zero. Indeed it is bounded by
+$\tfrac12\{(1+1/n^2)^n-1\}^{1/2}$ by Cauchy--Schwarz. The prices
+above therefore apply even as the sample loses its ability to
+distinguish the proposed alternatives from the original forecast.
+
+The cosine functions with indices $1$ through $m$ give the most
+expensive $m$ orthonormal directions. For a function $v$ on $[0,1]$,
+write $\|v\|_2^2=\int_0^1 v(x)^2\,dx$. Expand $h_j$ in the normalized cosines with coefficients $a_{jk}$.
+Integration sends the $k$th cosine to the normalized sine divided by
+$k\pi$. Parseval's identity gives
+\[
+ \sum_j\|H_j\|_2^2=\sum_{k\geq1}\frac{w_k}{(k\pi)^2},\qquad
+ w_k=\sum_{j=1}^m a_{jk}^2\leq1,\qquad \sum_k w_k=m.
+\]
+Placing unit weight on the first $m$ terms maximizes the sum.
+
+Reflection about a half preserves the even cosines and reverses the
+odd ones. The even terms sum to $1/24$ and the odd terms to $1/8$.
+Thus the two parts recover the cost under symmetry and the extra cost
+of admitting asymmetry in Theorem~\ref{thm:main}, to first order.
+The calculation takes the sample size to infinity before the number
+of directions. It explains why dispensing with very high frequencies
+alone buys relatively little under this integrated loss.
+
+For a single level the picture is different. Write
+$\one_{[0,t]}(x)$ for one if $x\le t$ and zero otherwise. The largest possible
+$H_1(t)^2$ is $t(1-t)$, by Cauchy--Schwarz applied to
+$\one_{[0,t]}-t$. The normalized centered indicator attains it.
+Thus a single extra law can force the entire leading cost of the
+ordinary rank at a chosen level. Smooth approximations to the indicator
+can force an arbitrarily large fraction of it.
+
+\section{What if the original forecast is wrong?}
+
+A correct forecast needs no adjustment. A forecaster who doubts the
+model may welcome the opportunity to recalibrate it. To separate
+the benefit of learning from the cost of guaranteeing coverage,
+suppose the forecaster is uncertain about the shape of the distribution
+but believes the tails to be symmetric. How much more must the
+forecaster pay to guarantee coverage for asymmetric distributions
+as well?
+
+The firm's \emph{prior} $\Pi$ gives the probabilities it assigns
+to possible distributions $F$ before seeing the record. The updated
+probabilities after seeing $D$ form the posterior. Under squared
+error the best unconstrained forecast is the posterior mean
+$B_D(x)=\E_\Pi[F(x)\mid D]$.
+
+Write $\Delta_\Pi(\mathcal C)$ for the extra risk of meeting a
+guarantee on $\mathcal C$ compared with using $B_D$. Averaging
+over models with the prior gives
+
+\[
+ \Delta_\Pi(\mathcal C)
+  =\inf_{A\ \mathrm{satisfying}\ \eqref{eq:promise}}
+    \E_\Pi\risk_F(A)-\E_\Pi\risk_F(B),\qquad
+ B_D(x)=\E_\Pi[F(x)\mid D].
+\]
+Conditioning on $D$ and expanding the square shows that this is the
+least possible $\E\int(A_D-B_D)^2$ among eligible procedures. We can
+therefore compare two promises with the same prior. The unconstrained
+Bayes term cancels.
+
+The ordinary and folded ranks minimize average loss for a useful
+class of priors. The following result identifies the conditions under
+which the comparison is valid.
+
+\begin{theorem}\label{thm:hazard}
+Suppose $F$ has a positive density $f$ such that $F/f$ is nondecreasing
+and $(1-F)/f$ is nonincreasing. Then $R_D$ minimizes
+$\risk_F$ under the universal promise. If $F$ is also symmetric,
+$S_D$ minimizes $\risk_F$ under the symmetric promise. Both statements
+continue to hold after averaging over any prior supported on the
+indicated laws.
+\end{theorem}
+
+The monotonicity conditions say that the logarithms of $F$ and
+$1-F$ are concave. This property is called bi-log-concavity
+\citep{dumbgen}. The conditions apply to the distributions used
+to evaluate accuracy. The contracts still cover the full classes.
+
+For a prior supported on symmetric distributions satisfying these
+conditions, Appendix~\ref{app:prior} derives the additional cost
+of including asymmetric distributions,
+
+\begin{equation}\label{eq:increment}
+ \boxed{\displaystyle
+ \Delta_\Pi(\mathcal U)-\Delta_\Pi(\mathcal S)
+ =\frac{1+(n-1)\E_\Pi\E_F|2X-1|}{4N^2}.}
+\end{equation}
+This is the price of extending the promise to laws the forecaster
+assigns zero probability. It excludes the price already paid to be
+exact for all symmetric laws.
+
+\subsection{Does the model put too much probability in the tails?}
+
+Consider a forecaster who suspects that the model understates the
+frequency of extreme outcomes but regards the reverse error as equally
+likely. In this example the added cost of covering asymmetric laws
+is exactly $1/[8(n+1)]$, just as it was when the forecast was known
+to be correct.
+
+For a distribution function $F$, define
+$J(F)=\int_0^1 F(x)(1-F(x))\,dx$. This averages the variances of
+the events $X\le x$ over the percentile scale.
+
+Give equal prior probabilities to the two densities
+$f_\pm(x)=1\pm d\cos(2\pi x)$ with $d=.12$. The plus sign favors the tails
+and the minus sign favors the middle. Both are symmetric and satisfy the
+monotonicity conditions of Theorem~\ref{thm:hazard} since $2\pi d<(1-d)^2$, so $|f'|<f^2$. Averaging the two densities
+gives the uniform density. Thus $\E_\Pi\E_F|2X-1|=1/2$ and the surcharge
+in~\eqref{eq:increment} is exactly $1/(8N)$.
+
+The likelihood of the record is its joint density under a given
+model. The ratio of the likelihood under $f_+$ to that under $f_-$
+summarizes the evidence for the plus sign. Write $W=\sum_i\operatorname{arctanh}(d\cos(2\pi X_i))$. The posterior
+mean of the sign is $\tanh W$, since the log likelihood ratio is $2W$.
+
+The minimum average risk under the prior is called the Bayes risk.
+Writing $\operatorname{sech} w=1/\cosh w$, we obtain
+\[
+ B_D(x)=x+\frac{d\sin(2\pi x)}{2\pi}\tanh W,\qquad
+ \E_\Pi\risk_F(B)=\frac{d^2}{8\pi^2}\E_\Pi\operatorname{sech}^2 W.
+\]
+The Bayes risk is the integrated posterior variance. The prior average of
+$J(F)$ is $1/6-d^2/(8\pi^2)$, so only the unconstrained column in
+Table~\ref{tab:prior} needs numerical integration.
+
+\begin{table}[htbp]
+\centering
+\caption{Minimum integrated squared errors for the two-density prior, multiplied by $10^6$.}
+\label{tab:prior}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+Sample & Unconstrained & Symmetric promise & Universal promise & Surcharge\\
+\midrule
+9   &171.18&4152.08&16652.08&12500.00\\
+39  &141.24&1037.34&4162.34&3125.00\\
+99  &100.58&414.88&1664.88&1250.00\\
+239 &50.15&172.86&693.69&520.83\\
+999 &2.01&41.48&166.48&125.00\\
+\bottomrule
+\end{tabular*}
+\note{The surcharge is the difference between the two constrained minima.
+All three rules are evaluated under the same prior. The table reports excess
+loss relative to knowledge of the true distribution.}
+\end{table}
+
+
+\section{How much does a little tolerance buy?}\label{sec:tol}
+
+If the supplier will accept 89 to 91 percent average coverage at the
+90 percent level, how much of the calibration cost can the forecaster
+avoid? Allowing the same one point tolerance at every level saves
+$32.1$ percent of the excess loss for 99 observations under an
+exchangeable guarantee. The optimal rule keeps the original percentile
+whenever it lies within the allowed distance of its randomized rank.
+
+Here we allow dependent observations so long as permuting their
+order leaves their joint distribution unchanged. We exclude ties.
+Let $\epsilon$ be the largest acceptable difference between target
+and average coverage. The revised contract requires
+
+\begin{equation}\label{eq:approx}
+ \sup_{0<t<1}\big|\Prb\{A_D(X)\leq t\}-t\big|\leq\epsilon .
+\end{equation}
+
+The condition must hold for every exchangeable distribution without
+ties, including any fixed set of distinct readings ordered at random.
+We still evaluate accuracy at independent uniform draws. Write
+$M_n^{\rm ex}(\epsilon)$ for the least risk under this contract,
+and $u_+=\max(u,0)$ for the positive part of a number $u$.
+
+\begin{theorem}\label{thm:band}
+Under the exchangeable requirement the minimum risk is
+\begin{equation}\label{eq:sharp}
+ M_n^{\rm ex}(\epsilon)=
+ \E_I\bigl(|R_D(X)-X|-\epsilon\bigr)_+^2 .
+\end{equation}
+It is attained by moving the rank toward the original percentile
+by $\epsilon$, stopping on reaching that percentile.
+\end{theorem}
+
+For example, if the original percentile is $.90$ and its randomized
+rank is $.93$, a tolerance of $.01$ lets the firm report $.92$.
+If the rank is $.905$, the firm can retain $.90$. We call this the
+clipped rank. Appendix~\ref{app:tol} proves optimality.
+Table~\ref{tab:epsilon} gives the savings.
+
+\begin{table}[htbp]
+\centering
+\caption{How much a tolerance saves with 99 past observations.}
+\label{tab:epsilon}
+\begin{tabular*}{.91\linewidth}{@{\extracolsep{\fill}}rrr@{}}
+\toprule
+Tolerance (percentage points) & Risk $\times 10^6$ & Fraction of exact cost\\
+\midrule
+0&1666.67&1.000\\
+0.5&1377.08&.826\\
+1&1131.57&.679\\
+2&751.16&.451\\
+2.5&606.66&.364\\
+5&190.01&.114\\
+\bottomrule
+\end{tabular*}
+\note{The tolerance applies to the marginal coverage of every probability
+level. Risk is measured on independent uniform data. Exact calibration is
+the first row.}
+\end{table}
+
+At a one percentage point tolerance, the minimum risk falls by
+$32.1$ percent. This is a reduction in the excess cost of recalibrating
+a correct forecast. It would be misleading to report this as a
+$32.1$ percent reduction in total forecast error.
+
+\section{Independent data and the scale of the transition}
+
+The preceding rule must work even for a random ordering of a fixed
+set of observations. If the data are independent draws from a common
+density, could the forecaster use the same tolerance more profitably?
+For tolerances much smaller than $1/\sqrt n$, the full leading cost
+persists. For tolerances much larger than $1/\sqrt n$, the remaining
+cost is negligible relative to $1/n$.
+
+Let $M_n^{\rm iid}(\epsilon)$ denote the least risk when the
+guarantee covers independent samples from every density in
+$\mathcal U$. The bounds also hold for a neighborhood
+$\mathcal U_\delta$ of fixed positive radius. To describe the
+intermediate case we let the tolerance $\epsilon_n$ depend on the
+sample size. The functions $L$ and $U$ bound the limiting scaled
+risk. The notation $o(1/n)$ means that multiplying by $n$ gives
+a quantity tending to zero.
+
+\begin{theorem}\label{thm:transition}
+Let $\sqrt n\,\epsilon_n\to c\in[0,\infty)$, let $s_t=\sqrt{t(1-t)}$
+and let $Z$ be standard normal. Then
+\begin{align}
+ L(c)&=\int_0^1\sup_{a>0}
+     \frac{(a s_t-c)_+^2}{\sinh(a^2)}\,dt,\qquad
+ U(c)=\int_0^1 \E(s_t|Z|-c)_+^2\,dt,\label{eq:limit}\\
+ L(c)&\leq\liminf_n nM_n^{\rm iid}(\epsilon_n)
+ \leq\limsup_n nM_n^{\rm iid}(\epsilon_n)
+ \leq\lim_n nM_n^{\rm ex}(\epsilon_n)=U(c).\nonumber
+\end{align}
+In particular $L(0)=U(0)=1/6$. If $\sqrt n\,\epsilon_n\to\infty$,
+both minimum risks are $o(1/n)$.
+\end{theorem}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=10.5cm,y=4.65cm,font=\small]
+\foreach \y in {.2,.4,.6,.8,1}{\draw[black!16] (0,\y)--(1,\y);}
+\draw (0,1.02)--(0,0)--(1.02,0);
+\foreach \t in {0,0.2,0.4,0.6,0.8,1}{
+\draw (\t,0)--++(0,-.015) node[below]{\t};
+\draw (0,\t)--++(-.007,0) node[left]{\t};}
+\draw[thick] plot coordinates {(0.00,1.0000000) (0.01,0.9629956) (0.02,0.9271614) (0.03,0.8924680) (0.04,0.8588866) (0.05,0.8263887) (0.06,0.7949465) (0.07,0.7645325) (0.08,0.7351197) (0.09,0.7066816) (0.10,0.6791922) (0.11,0.6526260) (0.12,0.6269579) (0.13,0.6021633) (0.14,0.5782180) (0.15,0.5550984) (0.16,0.5327812) (0.17,0.5112437) (0.18,0.4904636) (0.19,0.4704190) (0.20,0.4510885) (0.21,0.4324513) (0.22,0.4144867) (0.23,0.3971747) (0.24,0.3804957) (0.25,0.3644305) (0.26,0.3489603) (0.27,0.3340667) (0.28,0.3197319) (0.29,0.3059382) (0.30,0.2926686) (0.31,0.2799065) (0.32,0.2676354) (0.33,0.2558395) (0.34,0.2445033) (0.35,0.2336116) (0.36,0.2231497) (0.37,0.2131033) (0.38,0.2034583) (0.39,0.1942012) (0.40,0.1853185) (0.41,0.1767975) (0.42,0.1686255) (0.43,0.1607902) (0.44,0.1532800) (0.45,0.1460830) (0.46,0.1391882) (0.47,0.1325846) (0.48,0.1262616) (0.49,0.1202089) (0.50,0.1144165) (0.51,0.1088748) (0.52,0.1035743) (0.53,0.0985059) (0.54,0.0936608) (0.55,0.0890304) (0.56,0.0846064) (0.57,0.0803808) (0.58,0.0763459) (0.59,0.0724940) (0.60,0.0688180) (0.61,0.0653107) (0.62,0.0619654) (0.63,0.0587755) (0.64,0.0557346) (0.65,0.0528367) (0.66,0.0500756) (0.67,0.0474458) (0.68,0.0449418) (0.69,0.0425581) (0.70,0.0402897) (0.71,0.0381316) (0.72,0.0360790) (0.73,0.0341274) (0.74,0.0322723) (0.75,0.0305095) (0.76,0.0288349) (0.77,0.0272444) (0.78,0.0257344) (0.79,0.0243012) (0.80,0.0229413) (0.81,0.0216513) (0.82,0.0204280) (0.83,0.0192683) (0.84,0.0181692) (0.85,0.0171278) (0.86,0.0161415) (0.87,0.0152075) (0.88,0.0143235) (0.89,0.0134869) (0.90,0.0126954) (0.91,0.0119469) (0.92,0.0112393) (0.93,0.0105704) (0.94,0.0099385) (0.95,0.0093415) (0.96,0.0087778) (0.97,0.0082457) (0.98,0.0077435) (0.99,0.0072698) (1.00,0.0068230)};
+\draw[thick,dashed] plot coordinates {(0.00,1.0000000) (0.01,0.9039352) (0.02,0.8372233) (0.03,0.7803273) (0.04,0.7298005) (0.05,0.6840514) (0.06,0.6421492) (0.07,0.6034777) (0.08,0.5675954) (0.09,0.5341683) (0.10,0.5029336) (0.11,0.4736780) (0.12,0.4462243) (0.13,0.4204223) (0.14,0.3961429) (0.15,0.3732733) (0.16,0.3517142) (0.17,0.3313769) (0.18,0.3121821) (0.19,0.2940579) (0.20,0.2769389) (0.21,0.2607654) (0.22,0.2454824) (0.23,0.2310391) (0.24,0.2173885) (0.25,0.2044870) (0.26,0.1922939) (0.27,0.1807710) (0.28,0.1698826) (0.29,0.1595953) (0.30,0.1498775) (0.31,0.1406995) (0.32,0.1320333) (0.33,0.1238523) (0.34,0.1161314) (0.35,0.1088469) (0.36,0.1019763) (0.37,0.0954981) (0.38,0.0893921) (0.39,0.0836389) (0.40,0.0782203) (0.41,0.0731187) (0.42,0.0683176) (0.43,0.0638011) (0.44,0.0595543) (0.45,0.0555628) (0.46,0.0518129) (0.47,0.0482917) (0.48,0.0449868) (0.49,0.0418864) (0.50,0.0389793) (0.51,0.0362548) (0.52,0.0337028) (0.53,0.0313136) (0.54,0.0290780) (0.55,0.0269872) (0.56,0.0250329) (0.57,0.0232073) (0.58,0.0215027) (0.59,0.0199122) (0.60,0.0184288) (0.61,0.0170461) (0.62,0.0157582) (0.63,0.0145591) (0.64,0.0134434) (0.65,0.0124060) (0.66,0.0114419) (0.67,0.0105464) (0.68,0.0097153) (0.69,0.0089443) (0.70,0.0082296) (0.71,0.0075674) (0.72,0.0069543) (0.73,0.0063870) (0.74,0.0058623) (0.75,0.0053775) (0.76,0.0049297) (0.77,0.0045165) (0.78,0.0041353) (0.79,0.0037839) (0.80,0.0034602) (0.81,0.0031622) (0.82,0.0028881) (0.83,0.0026361) (0.84,0.0024045) (0.85,0.0021919) (0.86,0.0019968) (0.87,0.0018180) (0.88,0.0016541) (0.89,0.0015040) (0.90,0.0013666) (0.91,0.0012410) (0.92,0.0011262) (0.93,0.0010213) (0.94,0.0009257) (0.95,0.0008384) (0.96,0.0007589) (0.97,0.0006864) (0.98,0.0006205) (0.99,0.0005605) (1.00,0.0005060)};
+\draw[thick] (.42,.83)--(.51,.83) node[right] {Exchangeable optimum};
+\draw[thick,dashed] (.42,.72)--(.51,.72) node[right] {Independent lower bound};
+\node at (.5,-.24) {Scaled tolerance $c=\sqrt n\,\epsilon$};
+\node[rotate=90] at (-.14,.5) {Fraction of exact cost};
+\end{tikzpicture}
+\caption{The cost of two-sided approximate calibration relative to the
+exact minimum at a correct forecast. The solid curve is attainable for both
+sampling requirements. The independent optimum lies between the curves
+in the sense of~\eqref{eq:limit}.}
+\label{fig:limits}
+\end{figure}
+
+Figure~\ref{fig:limits} shows the range left by the two bounds.
+For example, at $c=.25$ the asymptotic cost for independent sampling
+is between $20.4$ and $36.4$ percent of the exact cost. The upper
+bound is achieved by the clipped procedure. The exact location of the
+independent optimum within that range remains open here.
+
+\section{What if the supplier asks for at least the stated coverage?}
+
+For the two distributions in Section~\ref{sec:example}, a fixed
+increase in the 90 percent cutoff was enough to prevent undercoverage.
+How much does the same freedom save when the promise applies to every
+level and every exchangeable law without ties? It halves the cost.
+
+Many conformal procedures promise coverage \emph{at least} at the
+nominal level. When the upper bounds increase with the target level, this means
+$\Prb\{A_D(X)\le t\}\geq t$ for every $t$. One can honor this
+promise by issuing the larger of the original and the randomized rank
+upper bounds at each level. On the distribution function scale the
+corresponding curve is $\min\{x,R_D(x)\}$.
+
+This requirement is called conservative coverage. Denote by $W_n$
+the least risk at the uniform model if the firm must give conservative
+coverage for independent draws from any common density.
+
+\begin{prop}\label{prop:weak}
+For conservative coverage at every level the minimum risk at $I$
+is $1/(12N)$ under exchangeability without ties. For independent
+sampling, even on $\mathcal U_\delta$, the corresponding infimum $W_n$
+satisfies
+\[
+ \frac1e\ \leq\ \liminf_n 6nW_n\ \leq\
+ \limsup_n 6nW_n\ \leq\ \frac12 .
+\]
+\end{prop}
+
+The direction matters. The construction allows the upper bound to
+be too high. It would not establish a conservative guarantee for the
+opposite tail of the same curve. Nor does the proposition cover
+prediction sets that need not grow with the target level.
+
+Appendix~\ref{app:tol} proves the results on tolerance and
+conservative coverage.
+
+\section{What should the supplier ask for?}
+
+If the supplier's sole concern is how frequently it runs short, a
+small fixed increase in the original reservation suffices for the
+two models in our example. If it also wants to avoid paying for
+unused capacity, the cost of reserving an extra megawatt matters.
+Exact average coverage alone does not answer that economic question.
+
+For a complete forecast, equality at every level can be expensive
+even when the supplier rules out rough densities. Knowing that the
+tails are equally probable allows the firm to use observations in
+one tail to estimate the other. Knowing only that the density is
+smooth leaves open a small shift of probability between the tails.
+That is precisely the kind of departure that can affect many
+probability levels at once.
+
+The frequency calculation is specific to squared probability error.
+It does not determine the logarithmic score of a density fitted to
+the reported probabilities. For independent data the optimal saving
+at tolerances proportional to $1/\sqrt n$ also remains open between
+the bounds in Figure~\ref{fig:limits}.
+
+For tomorrow's reservation, the supplier can ask two questions of
+the firm. How often will it run short over many assignments? How
+much can the chance of running short vary from one assignment to
+another? An exact answer about the average can leave considerable
+uncertainty about tomorrow.
+
+\appendix
+\section{The bound for two models}\label{app:two}
+
+The argument follows the finite difference variance bounds of
+\citet{barankin} and \citet{chapman}. The likelihood ratio compares
+the probability densities that the supplier and the firm assign to
+the observed record.
+\subsection{Proof of Proposition~\ref{prop:two}}
+
+\begin{proof}
+Let $L=\prod_{i=1}^n f(X_i)$ be the likelihood ratio of the past
+sample. Since $\E_I(Q-t)=0$, the two coverage equations give
+\[
+ \E_I[(L-1)(Q-t)]=\E_F(Q-t)=\E_F[Q-F(Q)] .
+\]
+Moreover $\E_I(L-1)^2=(\int_0^1 f^2)^n-1$ by independence.
+
+Integrating the Lipschitz bound gives
+$F(q)\le F(t)+f(t)(q-t)+K(q-t)^2/2$. Take expectations under $F$
+and use $\E_F F(Q)=t$ to obtain
+\[
+ t-F(t)\le f(t)\E_I[(L-1)(Q-t)]+\tfrac12 K\E_I[L(Q-t)^2].
+\]
+Apply Cauchy--Schwarz to the covariance with $L$ and use
+$L\le\|f\|_\infty^n$ inside the quadratic term.
+\end{proof}
+
+\subsection{Calculation for the electricity example}
+
+For $h$ in Section~\ref{sec:example}, integrating the three pieces
+gives $\int_0^1 h^2=22/75$.
+
+Here $K=20\eta$, $f(t)=1+.8\eta$ and $\|f\|_\infty=1+1.8\eta$.
+Substitute in~\eqref{eq:onebound} and divide by $\eta$ to obtain
+\[
+ .155\le (1+.8\eta)
+ \sqrt{\frac{(1+22\eta^2/75)^{99}-1}{\eta^2}}\ r
+       +10(1+1.8\eta)^{99}r^2 .
+\]
+The positive root is $.0273479306\ldots$. Eliminating a discrepancy
+of $.00155$ percentage points in the average therefore costs at
+least $2.734$ percentage points of root mean squared coverage error
+under the correct model.
+
+Extend $h$ by its constant end values.
+Let $Z$ have a centered, infinitely differentiable density supported
+on $[-10^{-4},10^{-4}]$, and put $h_*(x)=\E h(x+Z)$. This averages
+the corners over a short interval. The resulting function is
+infinitely differentiable and still has Lipschitz constant at most 20.
+
+The integral of $h_*$ is zero, since a shift by $z$ changes the integral
+of $h$ by $2z$. The same endpoint argument applied to $h^2$, followed
+by Jensen's inequality, gives $\int h_*^2\le22/75$. Near $.90$ the
+function $h$ is linear, so $h_*(.90)=.8$ and
+$\int_0^{.90}h_*=-.155+10\E Z^2$.
+
+To keep the original coverage fixed, choose
+$\eta_*=.0000155/(.155-10\E Z^2)$ and use $f_*=1+\eta_*h_*$.
+The shortfall on the left of~\eqref{eq:onebound} remains $.0000155$.
+Using $\E Z^2\le10^{-8}$ to bound $\eta_*$ from above in both
+coefficients on the right still gives $r>.02734$.
+
+\section{Why the rank rules are optimal}\label{app:rank}
+
+Imagine erasing the dates on the $N$ readings, choosing the new
+observation uniformly from the readings and ordering the others
+at random to form the calibration record. The reported value is
+$A_D(X)$. We need to know which probabilities are fixed by the
+contract even after the unordered readings have been revealed.
+
+\begin{prop}\label{prop:bag}
+Under the universal promise, condition on the unordered $N$ values,
+and choose the held-out value uniformly among them. The reported
+value at the held-out observation is uniform conditional on this
+unordered sample, almost surely. Under the symmetric promise the same
+statement holds conditional on the unordered $N$ distances
+$|2X_i-1|$, averaging over independent fair signs.
+\end{prop}
+
+\begin{proof}
+Subtract $t$ from the conditional probability of reporting at most
+$t$ and call the resulting symmetric function $b$. Its integral
+against $g^{\otimes N}$ vanishes for every density $g$. Substitute a
+mixture of $N$ arbitrary densities with positive weights, clearing
+the normalizing denominator. The coefficient of the product of all
+weights is $N!$ times the integral of $b$ against the product of those
+densities. It vanishes.
+
+Taking uniform densities on intervals proves
+that $b=0$ almost everywhere. Use rational $t$ and right continuity
+to obtain the entire distribution. In the symmetric case the distances
+can have any density, so the same argument applies after averaging
+over signs.
+\end{proof}
+
+For a single level the same argument uses just one event $X\le Q$.
+The conditional probability of this event is $t$. This argument uses
+completeness of the unordered sample \citep{hoff,tib}. For prediction
+using group symmetries see \citet{symmpi}.
+
+\subsection{Proof of Theorem~\ref{thm:main}}
+The indicator $\one\{E\}$ equals one when event $E$ occurs and zero
+otherwise. Write $z_i$ for the unordered distances.
+
+\begin{proof}
+For a single upper bound $Q$, write
+\[
+ (Q-t)^2=t^2+\int_0^1 2(x-t)\one\{x\le Q\}\,dx .
+\]
+At the uniform law the integral is an expectation over a fresh
+observation. Conditional on the unordered sample, exactly a fraction
+$t$ of the acceptance probability must be allocated among the $N$
+possible test values by Proposition~\ref{prop:bag}. The cost $2(x-t)$
+increases with $x$. Allocate acceptance to the smallest values first,
+randomizing at the boundary. This gives precisely the upper bound
+from $R_D$.
+
+Conditional on the unordered distances there are $2N$ equally likely
+candidate values, $(1\pm z_i)/2$. The same allocation in their natural
+order gives the bound from~\eqref{eq:fold}. Integrating over $t$ gives
+optimality for the full curves by~\eqref{eq:inverse}.
+
+At $x$ the ordinary rank is a binomial count with parameters $n,x$
+plus $T$, divided by $N$. Integrating its variance and squared bias gives
+\[
+ \risk_I(R)=\frac{n/6+1/12+1/12}{N^2}=\frac1{6N}.
+\]
+The distances are also uniform and each error in the distance
+distribution is halved by~\eqref{eq:fold}. Squaring gives the factor of one quarter.
+\end{proof}
+
+\subsection{Error at a single level}
+
+The $k$th smallest of $n$ independent uniform observations falls
+below $u$ when at least $k$ observations fall below $u$. Differentiating
+the binomial probability gives a beta density proportional to
+$u^{k-1}(1-u)^{N-k-1}$. Its mean is $k/N$ and its second moment
+is $k(k+1)/[N(N+1)]$. These formulas extend to ranks zero and $N$
+by using the endpoints zero and one. Interpolating between the
+two ranks on either side of $Nt$ with mean rank $Nt$ gives the
+following result.
+
+For the ordinary upper bound the optimal squared error at level $t$ is
+\begin{equation}\label{eq:single}
+ V_N(t)=\frac{t(1-t)}{N+1}+\frac{r(1-r)}{N(N+1)},\qquad
+ r=Nt-\lfloor Nt\rfloor .
+\end{equation}
+Indeed the cutoff is the order statistic at a randomized rounding
+of $Nt$, with orders zero and $N$ denoting the endpoints. Its first
+two moments follow from the beta law. Under symmetry the answer is
+$V_N(|2t-1|)/4$. At the median the folded rank has zero error
+because symmetry fixes the median at a half.
+
+The corresponding integrated benchmark for exchangeable samples
+appears in \citet[Theorem~3]{once}.
+
+\section{Proof of Theorem~\ref{thm:finite}}\label{app:attain}
+
+We seek the least integrated error at the uniform law when calibration
+is required at the uniform law and $m$ specified local alternatives.
+The likelihood ratios identify the directions in which a cutoff
+must vary with the data. We first bound the necessary variation and
+then show how to realize it with a single increasing curve.
+
+Write $\eta=\eta_n$ and use subscript $j$ for the law with density
+$f_{j,n}$. Define the likelihood ratios on the calibration sample and
+their normalized differences by
+\[
+ L_j=\prod_{i=1}^n f_{j,n}(X_i),\quad
+ s^2=\frac{(1+\eta^2)^n-1}{\eta^2},\qquad
+ Z_j=\frac{L_j-1}{\eta s}.
+\]
+Here $\one\{j=k\}$ is one if the indices coincide and zero otherwise.
+Under $I$ the $Z_j$ are centered and orthonormal, since
+$\E_I L_j L_k=(1+\eta^2\one\{j=k\})^n$. Also $n/s^2\to g(\tau)$.
+
+Subtracting the uniform coverage equation from each alternative
+coverage equation and applying Bessel's inequality gives
+\[
+ s\E_I[Z_j(Q_t-t)]=-\E_j H_j(Q_t),\qquad
+ s^2\E_I(Q_t-t)^2\geq\sum_j(\E_j H_j(Q_t))^2 .
+\]
+
+For cutoffs of risk $O(1/n)$ at this level,
+the expectations on the right converge to $H_j(t)$ by the Lipschitz
+bound and the bounded second moments of $L_j$. For the integrated
+problem the same convergence holds in $L^2(dt)$, since
+\[
+ |\E_j H_j(Q_t)-H_j(t)|\leq
+ \|h_j\|_\infty\|L_j\|_2\{\E_I(Q_t-t)^2\}^{1/2}.
+\]
+It suffices to consider risks of this order because the ordinary rank
+is feasible. This proves both lower bounds.
+
+\emph{Attainment.} A linear combination of the $Z_j$ would give the
+right variance. Two details require care. The cutoff must increase
+with its nominal level for every history, and the equations involve
+$H_j(Q_t)$ rather than $H_j(t)$.
+
+Let $Z$ be the column of the $Z_j$. Truncate it to zero when its
+Euclidean norm exceeds $n^{1/4}$ and subtract the uniform mean of the
+truncated vector. Call the result $W$. Then $\E_I\|W-Z\|^2\to0$.
+Indeed $\E_I(L_j-1)^4=O(n^2\eta^4)$ by expanding
+$\E_I L_j^k=(\int(1+\eta h_j)^k)^n$ for $k=0,\ldots,4$.
+The constant, quadratic and cubic terms cancel in the fourth
+difference, and the remainder is uniform since $n\eta^2$ is bounded.
+As $s^2\geq n$, the $Z_j$ have bounded fourth moments.
+
+Let $I_m$ be the identity matrix of size $m$, and write
+$\top$ for transpose. Let $I_m$ be the identity matrix of size $m$ and let $\top$ denote
+transpose. Put $Y=W/s$ and $M=\E_I[ZW^\top]$. Then $M\to I_m$,
+$s^2\E_I YY^\top\to I_m$ and $\sup_D\|Y\|\to0$.
+Also $\E_jY^\top=\eta M_{j,\cdot}$. Seek a cutoff
+$Q_t=t-Y^\top b(t)$, choosing the deterministic vector $b(t)$ to solve
+\begin{equation}\label{eq:fixed}
+ b(t)=M^{-1}\big(\E_j H_j(t-Y^\top b(t))\big)_{j=1}^m .
+\end{equation}
+Here the expectations are under the specified laws on the list.
+Extend the $H_j$ by zero beyond the endpoints. The map on the right
+has Lipschitz constant in $b$ at most
+$\|M^{-1}\|(\sum_j\|h_j\|_\infty^2)^{1/2}\sup_D\|Y\|$, which tends
+to zero. Its Lipschitz constant in $t$ is bounded independently of $n$.
+
+For all sufficiently large $n$ the contraction has a unique fixed
+point, uniformly bounded and uniformly Lipschitz in $t$. At zero and
+one that point is zero. Thus $Q_t$ joins zero to one and is strictly
+increasing for every history, since $\sup_D\|Y\|\operatorname{Lip}(b)<1$.
+Its inverse defines the required correction. Centering gives
+$\E_I Q_t=t$, and~\eqref{eq:fixed} gives
+$\E_j[Q_t+\eta H_j(Q_t)]=t$ exactly.
+
+Finally $b(t)\to(H_j(t))_j$ uniformly by~\eqref{eq:fixed}. The risk
+at level $t$ is $b(t)^\top\E_I[YY^\top]b(t)$. The stated covariance
+limit proves both assertions.\hfill$\square$
+
+\section{Evaluating the rules under a prior}\label{app:prior}
+\subsection{Proof of Theorem~\ref{thm:hazard}}
+
+\begin{proof}
+For each fixed $x$ expand the loss as
+\[
+ (A_D(x)-F(x))^2=F(x)^2+
+    \int_0^1 2(F(x)-t)\one\{A_D(x)\leq t\}\,dt .
+\]
+To evaluate the integral over $x$ using a fresh observation from
+$F$, divide the integrand by $f(x)$. The allocation cost, apart from
+a factor two, is now
+\[
+ \frac{F(x)-t}{f(x)}
+ =(1-t)\frac{F(x)}{f(x)}-t\frac{1-F(x)}{f(x)}.
+\]
+It is nondecreasing in $x$ at every $t$. The two conditional allocations
+in Theorem~\ref{thm:main} therefore still minimize the risk. They
+do not depend on which member of the class generated the data.
+\end{proof}
+
+\subsection{The cost of admitting asymmetry}
+
+The binomial calculation for the ordinary rank gives
+\[
+ L_N(F)=\risk_F(R)=\frac{(n-1)J(F)+1/3}{N^2}.
+\]
+For symmetric $F$ write $G_Z$ for the distribution function of $Z=|2X-1|$.
+Then $\risk_F(S)=L_N(G_Z)/4$. Substituting $F((1+z)/2)=(1+G_Z(z))/2$
+and its reflection gives $J(F)-J(G_Z)/4=\E_F Z/4$. Hence, for priors
+on symmetric laws satisfying Theorem~\ref{thm:hazard},
+averaging the risk difference gives~\eqref{eq:increment}.
+
+\section{Relaxing the guarantee}\label{app:tol}
+\subsection{Proof of Theorem~\ref{thm:band}}
+
+For a distribution function $B$ the quantile function is
+$q(v)=\inf\{x:B(x)\ge v\}$. We use it to compare assignments
+of reported probabilities to observations.
+
+\begin{proof}
+Given a fixed unordered sample $x_1<\cdots<x_N$, the distribution
+of the reported value must lie within $\epsilon$ of uniform in
+distribution function distance. Its quantile function $q$ then
+satisfies $|q(v)-v|\le\epsilon$ almost everywhere. For fixed output
+law the least squared error pairs the smallest outputs with the
+smallest inputs. Indeed interchanging two crossed assignments of
+outputs $a>b$ at $x_i<x_j$ saves $2(a-b)(x_j-x_i)$. Approximation
+by finite grids gives the same conclusion for arbitrary output laws.
+
+With $v$ uniform, the sorted assignment pairs $q(v)$ with
+$x_{\lceil Nv\rceil}$. Its pointwise optimum is the projection of
+that observation onto $[v-\epsilon,v+\epsilon]$. The projection is
+nondecreasing in $v$.
+
+When $X=x_i$ the randomized rank supplies a
+uniform $v$ on the $i$th bin. Thus the single implementable curve
+\[
+ A_D^\epsilon(x)=
+   \min\{R_D(x)+\epsilon,\ \max\{x,R_D(x)-\epsilon\}\}
+\]
+attains the optimum on every sample. It is nondecreasing in $x$.
+Its distance to the randomized rank never exceeds $\epsilon$,
+which proves feasibility. Averaging over independent uniform data
+gives~\eqref{eq:sharp}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:transition}}
+
+For a random variable $L$ write $\|L\|_2=(\E_I L^2)^{1/2}$.
+For a function on the unit interval use the square root of the
+integral of its square.
+
+\begin{proof}
+Conditional on $X=t$, the centered rank error times $\sqrt n$
+converges to $s_t Z$ by the binomial central limit theorem. Bounded
+fourth moments, uniform in $t$ and $n$, follow by expanding the
+fourth power of a sum of centered Bernoulli variables. This gives
+uniform integrability in~\eqref{eq:sharp}, proving the upper assertions.
+
+Fix $t$ and a smooth function $h$ with integral zero and unit $L^2$
+norm. Write $H(x)=\int_0^x h$, choosing its sign so $H(t)>0$.
+Put $b=a/\sqrt n$ and use the densities $1\pm b h$, which eventually
+belong to the specified neighborhood. Let $L_\pm$ be the likelihood
+ratios of the calibration sample relative to uniformity, and write
+$r_t^2=\E_I(Q_t-t)^2$.
+
+The two coverage probabilities are
+$\E_I L_\pm[Q_t\pm bH(Q_t)]$. Subtracting, using
+$|H(Q_t)-H(t)|\leq\|h\|_\infty|Q_t-t|$, and applying Cauchy--Schwarz
+gives
+\[
+ 2bH(t)-2\epsilon_n\leq
+ r_t\left(\|L_+-L_-\|_2+2b\|h\|_\infty\|L_+\|_2\right).
+\]
+
+Independence gives $\|L_\pm\|_2^2=(1+b^2)^n$ and
+$\E_I L_+L_-=(1-b^2)^n$. The squared norm of the difference
+therefore tends to $4\sinh(a^2)$.
+
+Smooth mean-zero unit vectors
+can approximate $(\one_{[0,t]}-t)/s_t$ in $L^2$, so the supremum
+of $H(t)$ is $s_t$. Take the limit for fixed $h$ first, then the
+supremum over $h$ and $a$. Fatou's lemma in~\eqref{eq:inverse},
+applied to a sequence within $o(1/n)$ of the infimum, proves the
+lower bound. For $c=0$ let $a$ decrease to zero.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:weak}}
+
+\begin{proof}
+Under the exchangeable promise the output quantile in the proof of
+Theorem~\ref{thm:band} must satisfy $q(v)\leq v$. The best assignment
+is therefore $\min\{x_{\lceil Nv\rceil},v\}$. Reflection about one
+half under the uniform law exchanges the positive and negative rank
+errors. Each contributes half the squared risk.
+
+For the independent lower bound use just $1-bh$ in the proof of
+Theorem~\ref{thm:transition}. Conservative coverage implies
+$bH(t)\leq\|L_-\|_2(1+b\|h\|_\infty)r_t$. Letting $a=1$ and
+approximating the centered indicator gives
+$\liminf_n nr_t^2\geq t(1-t)/e$. Integrate as before.
+\end{proof}
+
+\section{Numerical details}
+
+For Section~\ref{sec:example} we integrate the density in three
+pieces and check the quadratic root independently using the
+unscaled inequality~\eqref{eq:onebound}. We also evaluate the
+upper bounds for the coefficients in Section~\ref{sec:round}.
+
+We check the fixed point
+construction of Theorem~\ref{thm:finite} in a case where we can sum
+over every possible count. Take $h_1$ equal to one on the first half
+and minus one on the second, so $H_1(t)=\min(t,1-t)$. The number of
+observations in the first half is binomial with success probability
+$1/2$ or $(1+\eta_n)/2$. The replication code checks both coverage
+equations and monotonicity on 501 levels for $n=99,399,1599$ and $\eta_n=1/n,1/\sqrt n$.
+All absolute coverage discrepancies were below $10^{-12}$.
+
+Convergence of the risk can be slow. With $n=1599$ and $\eta_n=1/n$, the constructed rule
+gave $n\risk_I= .0832$ against a limit of $.0833$. With
+$\eta_n=1/\sqrt n$ the corresponding numbers were $.0702$ and
+$.0485$. These are checks of a feasible construction. We make no
+claim that it attains the finite sample minimum. Separately we checked
+the cosine calculation by numerical integration through frequency 61.
+
+For Table~\ref{tab:prior}, averaging the two likelihoods and multiplying
+by $\operatorname{sech}^2 W$ gives the product of the geometric means of
+the densities times $\operatorname{sech} W$. Use the Fourier identity
+$\operatorname{sech} w=\int_0^\infty\cos(tw)/\cosh(\pi t/2)\,dt$.
+By symmetry the sine transform of the single-observation factor
+vanishes. With $z(x)=d\cos(2\pi x)$ the required expectation becomes
+\[
+ \int_0^\infty\frac{
+ \left[\int_0^1\sqrt{1-z(x)^2}\,
+   \cos\{t\operatorname{arctanh}z(x)\}\,dx\right]^n}
+ {\cosh(\pi t/2)}\,dt .
+\]
+We truncate at 32, giving an absolute tail bound of
+$4e^{-16\pi}/\pi$. The calculation uses 200 Gauss--Legendre nodes in
+each coordinate and a check with 350.
+
+For Table~\ref{tab:tails} we check the beta probabilities by counting
+observations. For example, at the law attaining the bound, an entry
+lies between $.14$ and $.86$ with probability $.72$. Coverage falls
+below $.85$ if at least 80 of the 99 entries lie in that interval.
+The binomial upper tail gives the first entry of the last row.
+
+For Table~\ref{tab:epsilon}, conditional on rank $i$ the original
+test percentile is $\mathrm{Beta}(i,N+1-i)$. The randomized rank is
+independent of it given $i$ and uniform in the $i$th rank interval.
+Integrating the randomizer gives differences of truncated cubics.
+The replication code evaluates their incomplete beta moments and
+checks selected entries by conditioning on the percentile instead.
+
+For Figure~\ref{fig:limits}, the positive maximizer of the lower
+integrand for $c>0$ solves $a(a-c/s_t)=\tanh(a^2)$ with $a>c/s_t$.
+The left side minus the right is negative at $c/s_t$ and eventually
+positive. Dividing by $a^2$ gives an increasing left side and a
+decreasing right side. The upper integrand follows from the first
+two truncated normal moments.
+
+The numerical checks include 420 discrete optimal assignments
+and 320,000 simulated samples of size 39. For the two rank rules and the clipped rule we used one independent
+uniform threshold per sample. For the Bayes rule we integrated out
+the threshold analytically. The simulated risks for the prior, the two promises and a
+clipped rank at the uniform law were all within 1.3 Monte Carlo
+standard errors of their computed values.
+
+\begin{thebibliography}{99}\small
+\bibitem[Barankin(1949)]{barankin}
+Barankin, E. W. (1949).
+\href{https://doi.org/10.1214/aoms/1177729943}{Locally best unbiased estimates}.
+\emph{Annals of Mathematical Statistics} \textbf{20}, 477--501.
+
+\bibitem[Chapman and Robbins(1951)]{chapman}
+Chapman, D. G. and Robbins, H. (1951).
+\href{https://doi.org/10.1214/aoms/1177729548}{Minimum variance estimation without regularity assumptions}.
+\emph{Annals of Mathematical Statistics} \textbf{22}, 581--586.
+
+\bibitem[Cotton(2026)]{once}
+Cotton, P. (2026). \emph{Once Is Enough. An Axiom for Recalibration}.
+Working paper, Theorem 3.
+
+\bibitem[Dobriban and Yu(2024)]{symmpi}
+Dobriban, E. and Yu, M. (2024).
+\href{https://arxiv.org/abs/2312.16160}{SymmPI. Predictive inference for data with group symmetries}.
+arXiv:2312.16160, version 3.
+
+\bibitem[D\"umbgen et al.(2017)]{dumbgen}
+D\"umbgen, L., Kolesnyk, P. and Wilke, R. (2017).
+\href{https://doi.org/10.1016/j.jspi.2016.10.005}{Bi-log-concave distribution functions}.
+\emph{Journal of Statistical Planning and Inference} \textbf{184}, 1--17.
+
+\bibitem[Hoff(2023)]{hoff}
+Hoff, P. (2023).
+\href{https://doi.org/10.3150/22-BEJ1484}{Bayes-optimal prediction with frequentist coverage control}.
+\emph{Bernoulli} \textbf{29}, 901--928.
+
+\bibitem[Hulsman(2022)]{hulsman}
+Hulsman, R. (2022).
+\href{https://arxiv.org/abs/2210.14735}{Distribution-free finite-sample guarantees and split conformal prediction}.
+M.Sc. dissertation, University of Oxford.
+
+\bibitem[Tibshirani et al.(2026)]{tib}
+Tibshirani, R. J., Barber, R. F. and Ramdas, A. (2026).
+\href{https://arxiv.org/abs/2608.27310}{Conformal prediction through the lens of hypothesis testing.
+Universality, impossibility, and optimality}. arXiv:2608.27310.
+\bibitem[Vovk(2012)]{vovk}
+Vovk, V. (2012).
+\href{https://arxiv.org/abs/1209.2673}{Conditional validity of inductive conformal predictors}.
+arXiv:1209.2673.
+
+\end{thebibliography}
+\end{document}
+
