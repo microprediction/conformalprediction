@@ -105,9 +105,10 @@ must agree on how to measure success.
 
 The contract is agreed before either party sees the data the firm
 will use to revise its recommendation. To assess the contract, imagine
-repeating the assignment. Each time the firm receives a fresh record
-of 99 daily forecasts and the demands that followed them. It uses
-the record to recommend a capacity for day 100. The supplier asks
+repeating the assignment with the same sequence of 100 daily demand
+forecasts. The forecasts can differ from day to day. Each time the
+firm observes fresh demand outcomes for the first 99 days and uses
+them to recommend a capacity for day 100. The supplier asks
 how often the recommendation will succeed over repetitions of this
 experiment. We call that probability \emph{marginal coverage}.
 
@@ -138,8 +139,8 @@ allow the firm to avoid this variation entirely.
 The distinction between average coverage and coverage given a
 particular record is familiar from work on tolerance limits and
 conformal prediction \citep{vovk,hulsman}. We ask how much of the
-variation is unavoidable even if the firm has complete freedom to
-choose its rule. We hold the distribution generating the data fixed
+variation is unavoidable when the firm can use any rule based on
+this record. We hold the distribution generating the data fixed
 and vary the distributions under which the contract must hold.
 
 \section{One decision and two models}\label{sec:two}
@@ -171,10 +172,12 @@ A recommendation based on $Q$ succeeds precisely when $X\le Q$.
 
 \subsection{What the two parties assume}
 
-Both parties treat the $n+1$ forecast percentiles as independent
-draws from a common distribution. The assumption concerns the
-percentiles after accounting for the weather. Demand itself may
-have a different distribution each day.
+With the weather inputs and daily forecasts held fixed, both parties
+treat the $n+1$ forecast percentiles as independent draws from a
+common distribution. Each past demand can be recovered from its
+percentile and the corresponding forecast. Thus the record $D$
+retains all the information in the past demands. A further weather
+report that helps distinguish the models would change the experiment.
 
 Under the firm's model, demand falls below its forecast 90th percentile
 with probability $.90$, below its 80th with probability $.80$, and
@@ -187,9 +190,13 @@ firm thinks, so $F(.90)<.90$.
 The firm knows both models. It must choose a single rule before
 learning which model is correct. A rule maps the record $D$ into
 a cutoff $Q$. We even allow the firm to draw an independent random
-number $T$ and use $Q=Q(D,T)$. Once $D$ and $T$ are known, the
-probability of success is $Q$ under the firm's model and $F(Q)$
-under the supplier's model.
+number $T$ and use $Q=Q(D,T)$.
+
+Once $D$ and $T$ are known, the probability of success is $Q$
+under the firm's model and $F(Q)$
+under the supplier's model. The supplier can recover $Q$ by applying
+$G$ to the recommended capacity. Since tomorrow's percentile is
+independent of $(D,T)$, the same probabilities apply given $Q$ alone.
 
 Write $t$ for the target probability and $\E_I$ and $\E_F$ for
 averages under the two models, including the random draw. The firm
