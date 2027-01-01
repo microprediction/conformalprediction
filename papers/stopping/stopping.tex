@@ -85,6 +85,8 @@ identity (Proposition~\ref{prop:floor}), which fixes, exactly and at a fixed
 calibration sample, the part of the expected log regret that no calibration choice can
 reach. We then measure what stopping costs on economic series, and how much of that
 cost composing a model past the pooled law recovers (Section~\ref{sec:price}).
+The part that calibration can reach has a price too. Section~\ref{sec:recal} gives it in closed
+form and shows that recalibration repairs weak forecasters and costs strong ones.
 
 \section{Conformal prediction as a univariate transform}\label{sec:transform}
 
@@ -588,6 +590,166 @@ outcome in the predictive, and the floor tracks conditional information the froz
 score discarded. The two move independently, so monitoring coverage alone does not
 reveal the loss.
 
+\section{Recalibration helps weak forecasters and costs strong ones}\label{sec:recal}
+
+The floor is what calibration cannot reach. This section prices what it can. Take a
+forecaster that already issues a full predictive density and recalibrate it with a
+conformal map, as has been proposed for pretrained time-series models
+\citep{achour2025}. The gain is the miscalibration the map repairs, less the noise of
+estimating the map from a finite calibration sample. The noise is the same for every
+forecaster. A strong forecaster leaves little to repair, so it pays the noise and gets
+little back.
+
+\subsection{Miscalibration recovered, less calibration noise}\label{sec:noise}
+
+Let the base forecaster issue a density $f_x$ with continuous, strictly increasing
+distribution function $F_x$, and let $U=F_X(Y)$ be its probability integral transform, with
+density $p$ on $[0,1]$. Recalibration replaces $f_x(y)$ by
+$\widehat f_x(y)=f_x(y)\,h(F_x(y))$, where the density $h$ on $[0,1]$ is estimated from past values
+of $U$.
+
+\begin{corollary}[Gain from recalibrating]\label{cor:recal}
+At a fixed calibration sample, and with every term finite,
+\[
+\E\log\frac{\widehat f_X(Y)}{f_X(Y)}
+\;=\;\KLop(p\,\|\,1)\;-\;\KLop(p\,\|\,h),
+\]
+where $1$ denotes the uniform density. The information gap $\I(U;X)$ is the same before and after.
+\end{corollary}
+
+\begin{proof}
+Apply Proposition~\ref{prop:floor} with one stratum and the score $A(x,y)=F_x(y)$. The base is the
+case $\widehat g=1$ and the recalibrated forecast is the case $\widehat g=h$. Their expected log
+regrets are $\I(U;X)+\KLop(p\,\|\,1)$ and $\I(U;X)+\KLop(p\,\|\,h)$. Subtract.
+\end{proof}
+
+The first term is the gain from recalibrating with the true law of $U$, which
+\citet{rumack2022} identified as the negative entropy of the probability integral transforms. It is
+zero for a calibrated forecaster. The second term is what a finite sample costs.
+
+Split and rolling conformal calibration estimate the map from order statistics. Fix levels
+$0=\tau_0<\tau_1<\dots<\tau_K=1$ with $\delta_j=\tau_j-\tau_{j-1}$, let $N=n+1$, and suppose each
+$N\tau_j$ is an integer. Set $b_0=0$, $b_K=1$, and let $b_j$ be the $N\tau_j$-th smallest of the
+calibration values $U_1,\dots,U_n$ otherwise. The map sends $b_j$ to $\tau_j$ and is linear in between, so
+$h=\delta_j/(b_j-b_{j-1})$ on the $j$-th bin. Let $P_j$ be the probability that a new $U$ falls in
+that bin, given the calibration sample.
+
+\begin{proposition}[Calibration noise]\label{prop:noise}
+Let $U_1,\dots,U_n$ and the test value $U$ be i.i.d.\ with density $p$, and let the expectations below
+be finite. Averaged over calibration samples, the gain of Corollary~\ref{cor:recal} is $R_n-C_n$, where
+\[
+R_n=\E\sum_{j=1}^K P_j\log\frac{P_j}{b_j-b_{j-1}}\in\big[0,\,\KLop(p\,\|\,1)\big]
+\]
+is the miscalibration recovered, and
+\[
+C_n=\E\sum_{j=1}^K P_j\log\frac{P_j}{\delta_j}
+=\sum_{j=1}^K\delta_j\big[\psi(N\delta_j+1)-\psi(N+1)-\log\delta_j\big]
+=\frac{K-1}{2N}+O(N^{-2})
+\]
+is the calibration noise, with $\psi$ the digamma function. $C_n$ does not depend on $p$.
+\end{proposition}
+
+The proof is in Appendix~\ref{app:noise}. The noise is distribution-free for the reason coverage is:
+$P_j$ is a spacing of uniform order statistics whatever the forecaster, and has a
+$\mathrm{Beta}(N\delta_j,N-N\delta_j)$ law. That law is familiar from the coverage of a split
+conformal set given its calibration sample \citep{vovk2012conditional}. Recalibration helps on average if and only if $R_n>C_n$. So it cannot
+help unless
+\begin{equation}\label{eq:breakeven}
+\KLop(p\,\|\,1)\;>\;C_n\;\approx\;\frac{K-1}{2(n+1)} .
+\end{equation}
+With 21 levels ($K=22$) and 128 calibration values the right side is about 0.08 nats.
+
+The floor and the noise are different prices. The floor $\I(W;X\given\kappa)$ is set by the score and no
+calibration sample reduces it. The noise is set by the sample and the number of levels, and vanishes as
+$n$ grows.
+
+\subsection{Seven forecasters on five panels}\label{sec:strength}
+
+We take seven forecasters from \ifanon a public benchmark of one-step forecasts\else the public benchmark
+at \url{https://foundationalprediction.com}\fi: \texttt{laplace}, AutoARIMA, and the pretrained models
+Chronos-2 \citep{ansari2025}, Chronos-3, TimeH2O, Timestral and Toto~2. The benchmark runs each
+bare and behind four wrappers on five panels: FRED daily, weekly and monthly
+economic series, daily prices, and the M4 hourly set, 414 to 8{,}685 series each. The wrappers are
+rolling split conformal, NexCP \citep{barber2023beyond}, adaptive conformal
+inference \citep{gibbs2021adaptive} and a simplified conformal PID controller \citep{angelopoulos2023pid}.
+Each recalibrates 21 levels from the last 128 steps and is scored on the next 64.\footnote{The published runs
+of rolling split used ranks that were asymmetric by one. Correcting them moves its log score by a few thousandths of a nat.} The pretrained models issue
+quantiles, which the benchmark turns into densities by one fixed rule, the same with and
+without a wrapper.
+
+These wrappers differ from the stop arm of Section~\ref{sec:price}, which
+discards the forecaster's shape and pools its raw errors. Here the score is the forecaster's own probability
+integral transform, so its conditional shape survives the map. The two also use different series and
+windows, so the 0.4 nats \texttt{laplace} loses there and the much smaller loss here measure different things.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig_strength.pdf}
+\caption{Gain in log score from rolling recalibration against the strength of the forecaster, for seven
+forecasters on five panels. Strength is the median log score relative to the panel's best forecaster, and gain is the
+mean over series. The weakest entry, AutoARIMA on weekly series, is off the scale. The gains go to forecasters well
+behind the best.}
+\label{fig:strength}
+\end{figure}
+
+Figure~\ref{fig:strength} shows the result. The further a forecaster is behind the best on its panel, the
+more recalibration gives it: over the 35 pairs the rank correlation between strength and gain is $-0.62$ for
+rolling split, and between $-0.60$ and $-0.63$ for the other three wrappers. AutoARIMA on weekly series is
+the weakest entry and gains 0.89 nats. The five pretrained models lose 0.03 to 0.08 nats on four panels and are within
+0.02 of zero on the fifth.
+
+The cleanest comparison holds the forecaster fixed. \texttt{laplace} was built for daily economic series, and
+it has the best log score there. Table~\ref{tab:laplace} follows it across the panels. Recalibration costs
+it on the two panels where it is strong and helps it on the three where it is weak.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lrccc}
+\toprule
+panel & series & rank of 7 & mean gain & series made worse \\
+\midrule
+daily economic   & 2{,}042 & 1 & $-0.021\pm0.014$ & 84\% \\
+daily prices     & 8{,}685 & 2 & $-0.078\pm0.002$ & 96\% \\
+monthly economic & 5{,}582 & 6 & $+0.018\pm0.007$ & 67\% \\
+weekly economic  & 2{,}545 & 6 & $+0.197\pm0.044$ & 64\% \\
+M4 hourly        & 414     & 7 & $+0.148\pm0.043$ & 62\% \\
+\bottomrule
+\end{tabular}
+\caption{Rolling recalibration of one forecaster, \texttt{laplace}, in nats per observation. Rank is by median
+log score among the seven (tied for second on daily prices). Intervals are two standard errors over series. Most series lose on every
+panel. Where the mean is positive, a minority gains a great deal.}
+\label{tab:laplace}
+\end{table}
+
+\subsection{The loss fades at the rate of the noise}\label{sec:window}
+
+If a strong forecaster's loss is calibration noise, a longer calibration window should
+remove it on the schedule of Proposition~\ref{prop:noise}. We reran Chronos-2 on the 414 M4 hourly series and
+recalibrated it from the last 64, 128, 256 and 500 steps, scoring the same outcomes each time.
+
+\begin{center}
+\begin{tabular}{rcccc}
+\toprule
+window & calibration noise & measured loss & recovered (noise $-$ loss) & series made worse \\
+\midrule
+64  & 0.140 & $0.114\pm0.007$  & 0.025 & 93\% \\
+128 & 0.073 & $0.047\pm0.006$  & 0.026 & 81\% \\
+256 & 0.039 & $0.014\pm0.005$  & 0.024 & 64\% \\
+500 & 0.020 & $-0.004\pm0.004$ & 0.025 & 52\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The noise column uses no data. It is computed for uniform transforms at the interpolated ranks the
+wrapper uses, since $N\tau_j$ is not an integer here. The loss falls from 0.114 nats to zero, and the
+miscalibration recovered stays near 0.025 nats throughout. Recalibrating this model needs about 500 past errors
+to break even.
+
+A pretrained model is trained on a proper score, and a wrapper's correction is a function of past
+data the model can also be given. Whatever such a correction is worth, the model can learn. As it does,
+$\KLop(p\,\|\,1)$ falls, the noise stays, and recalibration is left with only its cost. What remains is the
+information gap, which no wrapper reaches.
+
 \section{Discussion}\label{sec:discussion}
 
 Well known results place limitations on the conformal program. Exact distribution-free
@@ -635,8 +797,9 @@ not by itself guarantee. A certificate can therefore go anywhere in a chain, lik
 transform in Table~\ref{tab:transforms}, and the model around it can be anything, a
 Bayesian posterior predictive included.
 
-\paragraph{Limitations.} The prices are measured on one base
-forecaster and one economic corpus. The floor proposition covers invertible signed
+\paragraph{Limitations.} The prices of Section~\ref{sec:price} are measured on one base
+forecaster and one economic corpus. Proposition~\ref{prop:noise} assumes i.i.d.\ transforms, which a
+drifting series violates, and the window comparison of Section~\ref{sec:window} covers one model on one panel. The floor proposition covers invertible signed
 scores, and the absolute residual only in the symmetric reading of
 Remark~\ref{rem:conditional}. Quantile scores need their own treatment.
 
@@ -773,6 +936,24 @@ Every calibration
 operation is a function of the pooled scores alone, hence acts only on
 $\widehat G_\kappa$ and the second term. \hfill$\square$
 
+\section{Proof of Proposition~\ref{prop:noise}}\label{app:noise}
+
+Given the calibration sample, a new $U$ falls in bin $j$ with probability $P_j$, and there
+$h=\delta_j/(b_j-b_{j-1})$. By Corollary~\ref{cor:recal} the gain is
+\[
+\E\big[\log h(U)\,|\,U_1,\dots,U_n\big]=\sum_j P_j\log\frac{\delta_j}{b_j-b_{j-1}}
+=\sum_j P_j\log\frac{P_j}{b_j-b_{j-1}}-\sum_j P_j\log\frac{P_j}{\delta_j}.
+\]
+The first sum is the relative entropy between the laws that $p$ and the uniform give to the bins. It is
+nonnegative, and by the data-processing inequality at most $\KLop(p\,\|\,1)$.
+
+For the second sum, let $G$ be the distribution function of $U$. The values $G(U_i)$ are i.i.d.\ uniform, and $P_j$ is
+the gap between their order statistics of ranks $N\tau_{j-1}$ and $N\tau_j$, with ranks $0$ and $N$ read as the
+endpoints $0$ and $1$. So $P_j\sim\mathrm{Beta}(r_j,N-r_j)$ with $r_j=N\delta_j$, whatever $p$ is. For
+$P\sim\mathrm{Beta}(r,N-r)$, $\E P=r/N$ and $\E[P\log P]=\tfrac rN\big[\psi(r+1)-\psi(N+1)\big]$.
+Summing over $j$ gives the stated $C_n$. The expansion $\psi(z+1)=\log z+\tfrac1{2z}+O(z^{-2})$ gives
+$\sum_j\delta_j\big[\tfrac{1}{2N\delta_j}-\tfrac1{2N}\big]+O(N^{-2})=\tfrac{K-1}{2N}+O(N^{-2})$. \hfill$\square$
+
 \section{Reproduction}\label{sec:repro}
 
 Every constant regenerates from a tidy store keyed
@@ -784,11 +965,24 @@ the hash covers the harness sources, the tracked diff, and the compiled core.
 
 The census rubric and the per-paper labels, with their quoted evidence, are in \texttt{census/} in the source directory, and the papers themselves are on arXiv. The
 hand-coded sample is \texttt{survey100.csv}. The exact checks of
-Section~\ref{sec:floor} are \texttt{check\_gap.py} and, for Remark~\ref{rem:setloss}, \texttt{check\_setloss.py}, in the source directory. Figure~\ref{fig:gap} and its value of $\I(R;X)$ come from \texttt{fig\_gap.py}. Study declarations and the fill protocol are in the \texttt{skaters}
+Section~\ref{sec:floor} are \texttt{check\_gap.py} and, for Remark~\ref{rem:setloss}, \texttt{check\_setloss.py}, in the source directory. Figure~\ref{fig:gap} and its value of $\I(R;X)$ come from \texttt{fig\_gap.py}. 
+
+Section~\ref{sec:recal} is reproduced by the scripts in
+\texttt{recalibration/}, where \texttt{check\_recalibration.py} recomputes its numbers, tests Proposition~\ref{prop:noise} by simulation, and fails if the manuscript disagrees.
+
+Study declarations and the fill protocol are in the \texttt{skaters}
 repository (\texttt{surrogate/bench/studies.py}, \texttt{skills/run-a-study.md}).
 
 \bibliographystyle{plainnat}
-\begin{thebibliography}{37}
+\begin{thebibliography}{42}
+\bibitem[Achour et al.(2025)]{achour2025} Achour, S., Bouher, Y., Nguyen, D., and
+  Chesneau, N. (2025). Foundation models for time series forecasting: application in
+  conformal prediction. arXiv:2507.08858.
+\bibitem[Angelopoulos et al.(2023)]{angelopoulos2023pid} Angelopoulos, A.~N., Cand\`es, E.~J.,
+  and Tibshirani, R.~J. (2023). Conformal PID control for time series prediction.
+  \emph{NeurIPS} 36.
+\bibitem[Ansari et al.(2025)]{ansari2025} Ansari, A.~F., et al. (2025). Chronos-2: from
+  univariate to universal forecasting. arXiv:2510.15821.
 \bibitem[Barber et al.(2021)]{barber2021limits} Barber, R.~F., Cand\`es, E.~J.,
   Ramdas, A., and Tibshirani, R.~J. (2021). The limits of distribution-free
   conditional predictive inference. \emph{Information and Inference} 10(2).
@@ -875,6 +1069,9 @@ repository (\texttt{surrogate/bench/studies.py}, \texttt{skills/run-a-study.md})
 \bibitem[R\"ugamer et al.(2023)]{rugamer2023} R\"ugamer, D., et al. (2023).
   Probabilistic autoregressive transformation models. \emph{Statistics and
   Computing}.
+\bibitem[Rumack et al.(2022)]{rumack2022} Rumack, A., Tibshirani, R.~J., and Rosenfeld, R.
+  (2022). Recalibrating probabilistic forecasts of epidemics. \emph{PLOS Computational
+  Biology} 18(12), e1010771.
 \bibitem[Sandroni(2003)]{sandroni2003} Sandroni, A. (2003). The reproducible properties
   of correct forecasts. \emph{International Journal of Game Theory} 32(1), 151--159.
 \bibitem[Schervish(1989)]{schervish1989} Schervish, M.~J. (1989). A general method for
@@ -884,6 +1081,8 @@ repository (\texttt{surrogate/bench/studies.py}, \texttt{skills/run-a-study.md})
 \bibitem[Tibshirani et al.(2019)]{tibshirani2019conformal} Tibshirani, R.~J.,
   Foygel Barber, R., Cand\`es, E.~J., and Ramdas, A. (2019). Conformal
   prediction under covariate shift. \emph{NeurIPS} 32.
+\bibitem[Vovk(2012)]{vovk2012conditional} Vovk, V. (2012). Conditional validity of inductive
+  conformal predictors. \emph{ACML}, PMLR 25, 475--490.
 \bibitem[Vovk et al.(2005)]{vovk2005algorithmic} Vovk, V., Gammerman, A., and
   Shafer, G. (2005). \emph{Algorithmic Learning in a Random World}. Springer.
 \bibitem[Vovk et al.(2019)]{vovk2019nonparametric} Vovk, V., Shen, J., Manokhin, V.,
