@@ -618,8 +618,10 @@ close to calibrated pays and gets little back, and the foundation models we test
 Neither outcome touches the conformal information gap. Nothing comes without a price, and the price of an unconditional guarantee is what the inputs
 say about the errors.
 
-One can reasonably expect modeling quality to rise extremely quickly, as language models that wield statistical ideas and foundation models that embed
-them become the norm. It is unlikely that relatively crude post-hoc adjustments will continue to carry the same practical benefit as they have in the past.
+The simple idea inherent in conformal prediction comes with costs, and we have made them explicit. How best to trade them against its benefits is a
+finer question. One can reasonably expect modeling quality to rise extremely quickly. Large language models can either design more nuanced adjustments
+directly or train them from millions of real or simulated time series, and they are possibly much better placed than we are to finesse those
+tradeoffs. It is unlikely that relatively crude post-hoc adjustments will continue to carry the same practical benefit as they have in the past.
 
 \paragraph{Data availability.} The per-series results behind every number, the scripts that produced them, and a check that fails if the manuscript disagrees with them are
 \ifanon in the supplementary material\else at \url{https://github.com/microprediction/conformalprediction} under \texttt{papers/tas-revision}\fi. The series are public, from FRED.
