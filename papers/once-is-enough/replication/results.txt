@@ -1,0 +1,150 @@
+
+adjacent.py
+Exact rational checks on augmented bags, including ties: 3424
+100 replacements with overlapping batches recovered every vertex exactly.
+
+recover.py
+Bags decoded from midpoint traces, including repeated and endpoint cuts: 251
+100 exact replacements and unions, each with 7 shared cases, passed.
+n=15 bits=None median max 7.327472e-15, p95 1.5987212e-14, any flat 0.0000
+n=15 bits=24 median max 6.291469e-06, p95 1.2502612e-05, any flat 0.0003
+n=15 bits=16 median max 0.0016328042, p95 0.0033254771, any flat 0.1247
+n=15 bits=12 median max 0.025925412, p95 0.051994861, any flat 0.8817
+n=240 bits=None median max 6.058487e-13, p95 1.1829426e-12, any flat 0.0000
+n=240 bits=24 median max 0.00040857837, p95 0.00081107749, any flat 0.8153
+n=240 bits=16 median max 0.090076723, p95 0.17899022, any flat 1.0000
+n=240 bits=12 median max 0.71364897, p95 0.98885342, any flat 1.0000
+
+paired.py
+Paired rule. Exact checks on 2996 augmented bags including ties and odd N.
+N / LP optimum / predicted optimum 2 0.5 0.5
+N / LP optimum / predicted optimum 3 0.75 0.75
+N / LP optimum / predicted optimum 4 1.0 1.0
+N / LP optimum / predicted optimum 7 1.75 1.75
+N / LP optimum / predicted optimum 8 2.0 2.0
+N / LP optimum / predicted optimum 15 3.75 3.75
+N / LP optimum / predicted optimum 16 4.0 4.0
+N / LP optimum / predicted optimum 32 8.0 8.0
+N / LP optimum / predicted optimum 64 16.0 16.0
+Victoria paired 15 0.1819138285438025
+M4 paired 15 0.17702197685790327
+
+fresh.py
+Conditional integration bound and identity-map equality checked.
+N=16 identity mean cost 0.00019127667152819125 MC SE 2.1035348832191366e-07
+N=16 u^5 mean cost 0.00016542744763068808 MC SE 2.794759065960056e-07
+N=16 nearly flat mean cost 0.00011492272865301004 MC SE 3.321835245962807e-07
+N=16 steep mean cost 0.00022560513968869017 MC SE 6.023985381983946e-07
+
+precision.py
+Exact contraction and fixed calibration knots checked through layer 26.
+Floating-point midpoint step agrees with explicit tie-block kernel.
+float32 reuse fraction of equal pairs by depth
+0.0003 0.0047 0.2500 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000
+float32 fresh fraction of equal pairs by depth
+0.0003 0.0033 0.1680 0.4630 0.4700 0.4917 0.5060 0.5293 0.5423 0.5537 0.5613 0.5683 0.5760 0.5833 0.5883 0.5947 0.6023 0.6047 0.6103 0.6157 0.6187 0.6223 0.6237 0.6257
+float64 reuse fraction of equal pairs by depth
+0.0000 0.0000 0.0000 0.0000 0.0000 0.0003 0.0060 0.3687 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000
+float64 fresh fraction of equal pairs by depth
+0.0000 0.0000 0.0000 0.0000 0.0000 0.0000 0.0040 0.1687 0.2690 0.2703 0.2793 0.2907 0.2990 0.3073 0.3110 0.3143 0.3170 0.3220 0.3277 0.3313 0.3350 0.3403 0.3450 0.3510
+
+experiment.py
+Independent check of 80 integrated scores passed.
+Victoria 17520 forecasts
+  original           0.1813226272
+  hard 15            0.1817911450
+  adjacent 15        0.1820051005
+  hard 16 x 15       0.1935763370
+  hard 240           0.1800157711
+  adjacent 240       0.1800158498
+  Adjacent 15 vs ordinary composition, number of blocks with lower score:
+  365 of 365
+M4 19872 forecasts
+  original           0.1656361731
+  hard 15            0.1769071061
+  adjacent 15        0.1771216035
+  hard 16 x 15       0.1859090787
+  hard 240           0.1628550353
+  adjacent 240       0.1628551855
+  Adjacent 15 vs ordinary composition, number of blocks with lower score:
+  411 of 414
+N, hard excess, lower bound on surcharge, actual surcharge, surcharge/hard
+2 0.08333333333333333 0.0026041666666666665 0.020833333333333332 0.25
+4 0.041666666666666664 0.0005208333333333333 0.00625 0.15000000000000002
+8 0.020833333333333332 8.680555555555556e-05 0.0012152777777777778 0.058333333333333334
+16 0.010416666666666666 1.2765522875816994e-05 0.0001914828431372549 0.01838235294117647
+32 0.005208333333333333 1.74075311942959e-06 2.6981673351158646e-05 0.005180481283422461
+64 0.0026041666666666665 2.2763694638694639e-07 3.5852819055944055e-06 0.0013767482517482517
+128 0.0013020833333333333 2.9116353607632678e-08 4.6222211352116874e-07 0.0003549865831842576
+241 0.0006915629322268327 4.410027881254672e-09 7.026766416604955e-08 0.00010160704238410765
+Gumbel race at N=16. beta, additional loss, worst top probability
+8 0.01750490216954888 2.2363675048354027e-05
+32 0.0014028087454473553 8.44277703272944e-16
+64 0.0003635988578084992 1.069207260365758e-29
+96 0.0001635101103329338 1.3540617751565401e-43
+128 9.251179838295812e-05 1.7148062484283e-57
+256 2.3329460087093698e-05 4.410840704473051e-113
+Victoria expanding log gain 0.00360591341368335 series with positive mean 1
+M4 expanding log gain 0.02547569620189381 series with positive mean 283
+
+overlap.py
+Victoria count overlaps again 0.18059737305600237
+  Final distinct-case union 0.1800158498266102
+  Days/series where union improves vs repeated counts 275 of 365
+M4 count overlaps again 0.1626749886769295
+  Final distinct-case union 0.162855185482213
+  Days/series where union improves vs repeated counts 99 of 414
+
+portable.py
+Uniformity at every breakpoint, monotonicity and decoding, bags: 3986
+Oracle risk verified by enumeration.
+M q N 65536 256 16 tolerance 2.3277381410940932e-10 risk 0.010444634321622645 extra 2.796765495597861e-05
+M q N 65536 256 241 tolerance 1.5457385552073033e-11 risk 0.0006935777922891253 extra 2.014860062292596e-06
+M, q, storage 65536 256 12 : 8192000 decoded, no errors. Max rounding error 5.000444502911705e-13
+M q N 1024 8 16 tolerance 4.73140746124031e-07 risk 0.011305057725241017 extra 0.0008883910585743508
+M q N 1024 8 241 tolerance 3.164082750129601e-08 risk 0.0007561630631679697 extra 6.4600130941137e-05
+M, q, storage 1024 8 single : 8192000 decoded, no errors. Max rounding error 2.980129254481767e-08
+N=241, decimal places 12 fraction wrong away from anchor 0.0
+N=241, decimal places 11 fraction wrong away from anchor 0.0
+N=241, decimal places 10 fraction wrong away from anchor 0.4777473703522505
+N=241, decimal places 9 fraction wrong away from anchor 0.9387383806262231
+N=241, decimal places 8 fraction wrong away from anchor 0.9935634784735812
+N=241, decimal places 6 fraction wrong away from anchor 0.9999312010763209
+
+working.py
+Stored scores, tied cases, overlap, conflicting IDs and replacement passed.
+Grid integration checked on 300 cases including ties and endpoint outcomes.
+Victoria 17520 histories. No differences from direct fit.
+  retained     last 15 0.1817911450, all 240 0.1800157711
+  12 decimals  last 15 0.1818179308, all 240 0.1800176202
+  single       last 15 0.1826421140, all 240 0.1800753675
+M4 19872 histories. No differences from direct fit.
+  retained     last 15 0.1769071061, all 240 0.1628550353
+  12 decimals  last 15 0.1769353131, all 240 0.1628571177
+  single       last 15 0.1778044298, all 240 0.1629221276
+
+race.py
+Gumbel enumeration, bin sums, replacement and conditional loss passed for N=2 to 7.
+N=16, beta, excess over hard rank, lower limit on top-bin probability 8 0.01750490216954888 2.2363675048354027e-05
+N=16, beta, excess over hard rank, lower limit on top-bin probability 32 0.0014028087454473553 8.44277703272944e-16
+N=16, beta, excess over hard rank, lower limit on top-bin probability 96 0.0001635101103329338 1.3540617751565401e-43
+
+replay.py
+Victoria Ignoring the state                 -0.00012822     0/1
+Victoria Quadratic, one fit                 +0.00381315     1/1
+  Mean CRPS reduction on PIT scale 0.0008747129780248159
+Victoria Quadratic, 100 replacements        +0.00381315     1/1
+Victoria Quadratic, 100 direct fits         +0.00382801     1/1
+Victoria Proportional odds                  +0.00509568     1/1
+Victoria 100 log-odds replacements, maximum test CDF discrepancy 8.881784197001252e-16
+Victoria Quadratic, previous 15 pairs       -0.04804758     0/1
+Victoria Quadratic, previous 240 pairs      +0.00214819     1/1
+M4       Ignoring the state                 +0.00068558   206/414
+M4       Quadratic, one fit                 +0.02467825   291/414
+  Mean CRPS reduction on PIT scale 0.00491408001019328
+M4       Quadratic, 100 replacements        +0.02467825   291/414
+M4       Quadratic, 100 direct fits         +0.02469890   293/414
+M4       Proportional odds                  +0.02598103   293/414
+M4 100 log-odds replacements, maximum test CDF discrepancy 1.5543122344752192e-15
+M4       Quadratic, previous 15 pairs       -0.00366100   148/414
+M4       Quadratic, previous 240 pairs      +0.02659104   281/414
