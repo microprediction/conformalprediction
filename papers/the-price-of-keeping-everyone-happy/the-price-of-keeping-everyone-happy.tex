@@ -352,10 +352,11 @@ class. Unless stated otherwise, the $n$ past percentiles and the new
 one are independent draws from $F$. Put $N=n+1$ and write $\Prb_F$
 for probability under $F$, including the firm's randomization.
 
-For a level $t$, the original percentiles receiving revised values
-at most $t$ form an initial interval. Write $Q_t$ for its length.
-With continuous $F$ the choice of including the endpoint is immaterial.
-The event $A_D(X)\le t$ then has the same probability as $X\le Q_t$.
+At level $t$ the covered percentiles form the initial interval
+$E_t=\{x:A_D(x)\le t\}$, possibly empty. Write $Q_t$ for its length.
+The events $X\in E_t$ and $X\le Q_t$ can differ only at $X=Q_t$.
+An independent draw from a continuous $F$ hits this cutoff with
+probability zero, even given the record and the firm's random draw.
 The firm guarantees \emph{exact calibration} on $\mathcal C$ when
 \begin{equation}\label{eq:promise}
  \Prb_F\{A_D(X)\le t\}=t
@@ -363,6 +364,14 @@ The firm guarantees \emph{exact calibration} on $\mathcal C$ when
 \end{equation}
 The requirement averages over the calibration record, tomorrow's
 observation and any randomization.
+
+The curve $A_D$ need not itself be a distribution function. For
+example, the randomized rank in Section~\ref{sec:exact} can give
+$A_D(1)<1$. To obtain a distribution function on the percentile
+scale, take right limits for $x<1$ and set $A_D(1)=1$.
+This changes at most countably many values of each curve, preserving
+both~\eqref{eq:promise} for independent continuous draws and the
+integrated loss below.
 
 \subsection{What the guarantee costs}
 
@@ -884,6 +893,23 @@ and average coverage. The revised contract requires
 
 The condition must hold for every exchangeable distribution without
 ties, including any fixed set of distinct readings ordered at random.
+
+The contract concerns $X\in E_t$. Even with continuous marginal
+distributions, dependence can put $X$ at the cutoff. For example,
+let $X_1$ be uniform and $X=1-X_1$. This pair is exchangeable
+and almost surely distinct. If $A_D(x)=\mathbf{1}\{x\ge 1-X_1\}$,
+then for $0<t<1$ we have $E_t=[0,X)$ and $Q_t=X$. Closing the
+interval raises coverage from zero to one.
+
+Insisting on closed intervals can even make the contract impossible.
+Randomly order $0,.01,\ldots,.99$. Every closed bound
+$[0,Q_t]$ covers at least one percent of trials since it contains
+zero. At $t=.002$ and $\epsilon=.005$, however, the contract allows
+at most $0.7$ percent. The rule below attains $0.7$ percent. When
+zero is held out its revised value is $\max\{0,T/100-.005\}$,
+which qualifies for coverage when $T\le .7$. No other reading
+qualifies. When zero fails to qualify, $E_t$ is empty.
+
 We still evaluate accuracy at independent uniform draws. Write
 $M_n^{\rm ex}(\epsilon)$ for the least risk under this contract,
 and $u_+=\max(u,0)$ for the positive part of a number $u$.
@@ -999,11 +1025,13 @@ How much does the same freedom save when the promise applies to every
 level and every exchangeable law without ties? It halves the cost.
 
 Many conformal procedures promise coverage \emph{at least} at the
-nominal level. When the upper bounds increase with the target level, this means
-$\Prb\{A_D(X)\le t\}\geq t$ for every $t$. One can honor this
-promise by issuing the larger of the original and the randomized rank
-upper bounds at each level. On the distribution function scale the
-corresponding curve is $\min\{x,R_D(x)\}$.
+nominal level. For $E_t$ this means $\Prb\{A_D(X)\le t\}\geq t$
+for every $t$. Here we can require closed bounds without changing
+the optimum. Set $A_D(0)=0$ and take left limits at $x>0$.
+Monotonicity then gives $E_t=[0,Q_t]$ at every level. This change
+can only enlarge the covered sets and leaves the integrated loss
+unchanged. The curve $\min\{x,R_D(x)\}$ already has this form.
+It issues the larger of the original and randomized rank upper bounds.
 
 This requirement is called conservative coverage. Denote by $W_n$
 the least risk at the uniform model if the firm must give conservative
