@@ -50,7 +50,7 @@ A forecaster who issues a predictive distribution is often advised to add a conf
 score for each of $n$ held-out outcomes, for instance the absolute error, and quote the prediction plus or minus the
 $\lceil(n+1)\,0.9\rceil$-th smallest. If the held-out and future points are exchangeable, the interval covers the
 next outcome with probability at least 90\%, at any sample size and for any model \citep{vovk2005algorithmic,lei2018distribution}.
-The step is now proposed for time-series foundation models too \citep{achour2025}.
+\citet{achour2025} build such intervals around the forecasts of time-series foundation models.
 
 The guarantee concerns a set, and averages over inputs. A forecast is usually judged by something else, a proper
 score of the whole distribution \citep{gneiting2007strictly}. This paper works out what the conformal step does to the
