@@ -621,11 +621,6 @@ say about the errors.
 One can reasonably expect modeling quality to rise extremely quickly, as language models that wield statistical ideas and foundation models that embed
 them become the norm. It is unlikely that relatively crude post-hoc adjustments will continue to carry the same practical benefit as they have in the past.
 
-\paragraph{Limitations.} Proposition~\ref{prop:noise} assumes i.i.d.\ transforms, and real errors drift. A long window then repairs the wrong miscalibration,
-which the noise does not count. The daily evidence covers one-step forecasts of series with many distinct values. Series in one database are related, so intervals over series
-may be too narrow. The densities of the foundation models depend on the rule that fills in between their quantiles. The conformal information gap itself is not measured here, because it requires the true conditional
-law.
-
 \paragraph{Data availability.} The per-series results behind every number, the scripts that produced them, and a check that fails if the manuscript disagrees with them are
 \ifanon in the supplementary material\else at \url{https://github.com/microprediction/conformalprediction} under \texttt{papers/tas-revision}\fi. The series are public, from FRED.
 
