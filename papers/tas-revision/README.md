@@ -17,3 +17,5 @@ The early-stopping material stays in `papers/stopping` for a separate paper.
 Timestral 209M, Moirai 2 small, t0-gamma and Toto 2 313m (`tx.py` runs TiRex-2). Chronos-Bolt and Chronos-3 use the loaders in
 `chronos_generations.py`. They need the skaters repository at commit 28365ac (branch `study/nn-orbit`), whose `benchmarks/arm_adapters.py` pins
 the checkpoint revisions. The stored forecasts (about 100 MB) are not in the repository; `build_daily.py` turns them into the csv files.
+
+`arxiv/` is the packet for the arXiv replacement of 2608.07479: the tex (inline bibliography, so no bbl) and the four figures.

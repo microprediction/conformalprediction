@@ -1,0 +1,706 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[round]{natbib}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\usepackage{microtype}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{corollary}[proposition]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\I}{\mathrm{I}}
+\newcommand{\given}{\,|\,}
+\newcommand{\KLop}{\mathrm{KL}}
+
+% blinded build: compile marginally-useful-anon.tex, which sets \anonflag to 1
+\providecommand{\anonflag}{0}
+\newif\ifanon
+\ifnum\anonflag=1 \anontrue \fi
+
+\title{Marginally Useful:\\ The Information Gap in Conformal Prediction,\\ with Evidence from Foundation Models}
+\ifanon
+\author{}
+\else
+\author{Peter Cotton\\\texttt{peter.cotton@microprediction.com}}
+\fi
+\date{Original: 11 June 2026. Revised: 1 January 2027.}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We provide theory and evidence to better understand why split conformal prediction, and some of its variants, can make badly calibrated models more
+accurate but good ones worse. In theory, the change in log score is the miscalibration repaired less an estimation cost that is the same for every
+model. On daily economic series, measured losses rise one for one with the predicted cost, and eight foundation models all get worse when recalibrated
+from 128 past errors. What calibration never recovers is what the inputs say about the errors. We call that loss the conformal information gap, thereby formalizing the permanent structural regret incurred when conditional prediction is eschewed for
+unconditional guarantees.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Split conformal prediction is a useful remedy for a badly calibrated model. Many widely used models issue probabilities that are far from the
+frequencies later observed \citep{guo2017}, and refitting them is often impractical. A split conformal wrapper needs only held-out errors, works with
+any model, and carries a finite-sample guarantee \citep{vovk2005algorithmic,angelopoulos2023gentle}. Its popularity is deserved.
+
+The models being wrapped have changed. Two developments have raised the standard of probabilistic modeling quickly. Large language models can now
+wield mathematical and statistical ideas, so a careful specification of the predictive distribution is within reach of anyone who asks for one.
+Foundation models embed those ideas directly in their weights. The time-series foundation models issue quantiles that were trained against a proper score on
+a very large collection of series \citep{ansari2025}. It is a timely question whether a remedy built for badly
+calibrated models remains appropriate.
+
+Does split conformal prediction improve a forecast or degrade it? We derive the change in log score and measure it on real
+forecasts, and the two agree. Recalibrating repairs a forecaster's miscalibration and charges a fixed price for estimating the repair. On daily
+economic series, forecasters that are already close to calibrated pay the price and get little back. Foundation models are among them.
+
+The split conformal recipe is simple. Fit a model, compute a score for each of $n$ held-out outcomes, for instance the absolute error, and quote
+the prediction plus or minus the $\lceil(n+1)\,0.9\rceil$-th smallest. If the held-out and future points are exchangeable, the interval covers the
+next outcome with probability at least 90\%, at any sample size and for any model \citep{vovk2005algorithmic,lei2018distribution}.
+\citet{achour2025} build such intervals around the forecasts of time-series foundation models.
+
+It should go without saying that the split conformal guarantee is not in question. The danger lies solely in the interpretation of the guarantee when
+a user wants a conditional distributional prediction of the next outcome. The averaging takes place over both the input and the outcome, and that is
+not at all the usual notion of prediction. \citet{lei2014distribution} is one of many warnings about this in the literature, where it is stated that ``a good
+estimator must satisfy something more than marginal coverage''.
+
+Our point is not to persuade anyone against pragmatism. It is that there can be no free lunch, and that there is nothing sacred about the empirical
+distribution however practical it may prove as a first remediation.
+
+A forecast is usually judged by a proper score of the whole distribution
+\citep{gneiting2007strictly}. We take the most common one, the logarithmic score. The effect of the split conformal step then depends on what
+the forecaster reports afterwards, and there are three cases.
+
+In the first case the forecaster reports a set beside the forecast. The density is untouched, so its score does not change.
+
+In the second case the forecaster reports the pooled law of past errors, centred on the prediction. This is the conformal predictive
+distribution of \citet{vovk2019nonparametric}. Its shortfall against the best possible forecast is the mutual information between the error and
+the input, plus an estimation term. We call the first term the conformal information gap. Calibration acts only on the second
+(Proposition~\ref{prop:gap}).
+
+In the third case the forecaster reports its own forecast, recalibrated. The gain is the miscalibration repaired less a calibration noise
+(Proposition~\ref{prop:noise}). The noise is about $(K-1)/2n$ nats for $K$ bins and $n$ past errors, whatever the forecaster and whatever the
+data. At a single level, recalibrating pays only if the coverage error exceeds one standard error (Corollary~\ref{cor:onese}).
+
+To our knowledge the conformal information gap identity, the calibration noise and the one-standard-error rule have not been stated before.
+
+\section{Coverage does not depend on the issued density}\label{sec:coverage}
+
+Marginal validity is not, on its own, evidence of a good method. We would argue that coverage and log-likelihood belong on separate axes, as the two
+separate things a forecaster reports.
+
+Let $\widehat\mu(x)$ be a point prediction and $f(\cdot\given x)$ the density a forecaster issues around it. Split conformal
+prediction with the absolute residual uses $\widehat\mu$ and the held-out outcomes. It never uses $f$. Two
+forecasters with the same $\widehat\mu$ therefore get the same interval and the same coverage at every level, however
+different their densities.
+
+For example, let $Y\sim N(0,1)$ and let both forecasters predict zero. One issues $N(0,1)$ and the other
+$N(0,\sigma^2)$. Their intervals agree for every $\sigma$, and their expected log scores differ by
+\[
+\E\log\frac{\phi(Y)}{\sigma^{-1}\phi(Y/\sigma)}\;=\;\log\sigma+\tfrac12\big(\sigma^{-2}-1\big),
+\]
+where $\phi$ is the standard normal density. The difference grows without bound as $\sigma\to0$ or $\sigma\to\infty$. Coverage is therefore not evidence about the density.
+
+This is nothing more than a formal version of a point numerous authors have been making informally. Perhaps the most blunt of these commentators is
+\citet{recht2024cover}, who writes that conformal validity ``almost invites you to use garbage prediction functions''. How could it be otherwise, when
+the density never entered the recipe in the first place? It is also the sense in which a calibrated forecaster need not be a skilful one
+\citep{dawid1982,fostervohra1998}.
+
+Coverage error and proper-score performance are two coordinates, both potentially useful. Residual split conformal prediction moves a report horizontally,
+changing the set so that coverage error goes to zero and leaving the density, and hence the score, exactly where it was. A system reported by its
+coverage alone is a system reported by one coordinate of a two-coordinate quality.
+
+From here on the forecaster reports the split conformal output as the forecast, and the log score grades that. The move is then no longer exactly
+horizontal, and Section~\ref{sec:fm} shows it for real forecasters.
+
+\section{The conformal information gap}\label{sec:gap}
+
+A \emph{nonconformity score} $A(x,y)$ assigns a number to each candidate outcome. A \emph{stratification} $\kappa(x)$ assigns each input to one of
+finitely many groups. Both are fitted on separate data and then frozen. We take
+$A(x,\cdot)$ to be a strictly increasing, absolutely continuous bijection. The signed residual $y-\widehat\mu(x)$, the normalized
+residual and the forecaster's own distribution function are of this kind. Absolute residuals are treated in
+Remark~\ref{rem:dcp}.
+
+Write $W=A(X,Y)$. Within a stratum let $G_\kappa$ be the population law of $W$, with density $g_\kappa$, and let $\widehat G_\kappa$ be the law estimated from
+the calibration scores. The scheme issues $\widehat G_\kappa$ pulled back through the score,
+\[
+\widehat f_x(y)=\widehat g_{\kappa(x)}\big(A(x,y)\big)\,\partial_yA(x,y).
+\]
+An empirical law has no density and would score $-\infty$, so $\widehat G_\kappa$ is a smoothed or interpolated
+version. This is a requirement of the log score. Finite-sample coverage needs no density.
+
+\begin{lemma}[Chain rule]\label{lem:chain}
+Let $(U,V)$ have a joint density with $\I(U;V)<\infty$, let $P_V$ be the law of $V$ with density $p_V$, and let $Q$ have density $q$
+with $\KLop(P_V\,\|\,Q)<\infty$. Then
+\[
+\E\log\frac{p(V\given U)}{q(V)}=\I(U;V)+\KLop(P_V\,\|\,Q).
+\]
+\end{lemma}
+
+\begin{proof}
+Insert $p_V(V)$ inside the logarithm:
+\[
+\E\log\frac{p(V\given U)}{q(V)}
+=\E\log\frac{p(V\given U)}{p_V(V)}+\E\log\frac{p_V(V)}{q(V)} .
+\]
+The first expectation is $\I(U;V)$ by definition. The integrand of the second depends on $V$ alone, and $V$ has law $P_V$, so
+\[
+\E\log\frac{p_V(V)}{q(V)}=\int p_V(v)\log\frac{p_V(v)}{q(v)}\,dv=\KLop(P_V\,\|\,Q). \qedhere
+\]
+\end{proof}
+
+The lemma is in \citet{cover2006elements}. Applied to a split conformal scheme it gives the following identity.
+
+\begin{proposition}[Conformal information gap]\label{prop:gap}
+Fix the training data and the calibration sample, and let $(X,Y)$ be an independent test pair. Suppose
+$\log p_W(W\given X)$, $\log g_{\kappa(X)}(W)$ and $\log\widehat g_{\kappa(X)}(W)$ are integrable. Then
+\begin{equation}\label{eq:gap}
+\E\log\frac{p(Y\given X)}{\widehat f_X(Y)}
+\;=\;\I(W;X\given\kappa)\;+\;\E_\kappa\,\KLop\!\big(G_\kappa\,\|\,\widehat G_\kappa\big).
+\end{equation}
+The first term is fixed by the score and the strata. Every calibration choice, including the level, the quantile
+convention, the smoothing and the sample size, acts on the second term alone.
+\end{proposition}
+
+\begin{proof}
+Given $X=x$, the change of variables $w=A(x,y)$ gives
+\[
+p(y\given x)=p_W\big(A(x,y)\given x\big)\,\partial_yA(x,y),
+\qquad
+\widehat f_x(y)=\widehat g_{\kappa(x)}\big(A(x,y)\big)\,\partial_yA(x,y).
+\]
+The Jacobian cancels in the ratio, so
+\[
+\E\log\frac{p(Y\given X)}{\widehat f_X(Y)}=\E\log\frac{p_W(W\given X)}{\widehat g_{\kappa(X)}(W)} .
+\]
+Condition on the stratum $\kappa(X)=k$. Within it $W$ has marginal law $G_k$, and Lemma~\ref{lem:chain} with $U=X$, $V=W$ and $Q=\widehat G_k$ gives
+\[
+\E\Big[\log\frac{p_W(W\given X)}{\widehat g_k(W)}\,\Big|\,\kappa(X)=k\Big]
+=\I\big(W;X\given\kappa=k\big)+\KLop\!\big(G_k\,\|\,\widehat G_k\big).
+\]
+Averaging over $k$ gives \eqref{eq:gap}, since $\I(W;X\given\kappa)=\sum_k\Pr\{\kappa(X)=k\}\,\I(W;X\given\kappa=k)$. A calibration choice changes $\widehat G_k$
+and nothing else in the display.
+\end{proof}
+
+With one stratum and the signed residual $R=Y-\widehat\mu(X)$ the first term is $\I(R;X)$. It is what the input still says about
+the error once the prediction is made. We call it the \emph{conformal information gap}. It is zero if and only if the score is independent of the input
+within strata. The identity is exact at a fixed calibration sample and involves no limit.
+
+A single-stratum scheme asserts that, once $\widehat\mu$ is fixed, one residual law fits everyone, which is to say that $R\perp X$. The gap is the
+relative entropy from the true residual experiment to the nearest such independence model, and one pays it whether or not one notices making it.
+
+A natural worry is that $\I(R;X)$ merely measures how badly $\widehat\mu$ fits. It does not. Take the Bayes-optimal location
+$\widehat\mu(x)=\E[Y\given X=x]$, which zeroes the conditional mean of $R$. Under heteroscedasticity the conditional law of the residual still
+varies, so $\I(R;X)>0$ in general.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_gap.pdf}
+\caption{The conformal information gap when the error spread grows with the input. The pooled law (dashed) is used
+for every input. It is too wide where the noise is low and too narrow where it is high. Here $X$ is uniform on $[0,4]$, the error
+is Gaussian with standard deviation $0.15+0.7x$, and $\I(R;X)=0.243$ nats per observation.}
+\label{fig:gap}
+\end{figure}
+
+Figure~\ref{fig:gap} shows a case with a large gap. The gap in the example comes from how the noise varies with the input. Whether an input is typical or
+rare is a separate matter, and a rare input with ordinary noise adds nothing. Marginal coverage also does not say
+which inputs are over-covered.
+
+A limit is needed only to identify the law the scheme converges to.
+
+\begin{lemma}[Convergence]\label{lem:ident}
+Let the calibration pairs be i.i.d.\ copies of $(X,Y)$, or a stationary ergodic sequence with that marginal law, with every stratum of positive probability.
+Then the empirical law of the scores in each stratum converges uniformly to $G_\kappa$, almost surely. If the smoothed estimates satisfy
+$\KLop(G_\kappa\,\|\,\widehat G_\kappa)\to0$, the regret \eqref{eq:gap} tends to $\I(W;X\given\kappa)$.
+\end{lemma}
+
+\begin{proof}
+In the i.i.d.\ case the first claim is the Glivenko--Cantelli theorem. In the ergodic case the scores $W_i=A(X_i,Y_i)$ are stationary and ergodic, so the
+ergodic theorem gives
+\[
+\frac1n\sum_{i=1}^n\mathbf 1\{W_i\le w\}\;\to\;G_\kappa(w)\quad\text{almost surely}
+\]
+for each $w$ in a countable dense set. Distribution functions are monotone and $G_\kappa$ is continuous, so convergence on a dense set is uniform.
+The second claim follows from \eqref{eq:gap}, whose second term tends to zero.
+\end{proof}
+
+Exchangeability is not enough for this lemma. An infinite exchangeable sequence is a mixture of i.i.d.\ sequences, and its empirical law converges
+to a random one. Exchangeability is enough for coverage. The coverage guarantee and the score
+result therefore rest on different assumptions.
+
+\begin{remark}[Closing the gap]\label{rem:dcp}
+The gap closes only by letting the input back in, through the score or the strata. Distributional conformal prediction
+\citep{chernozhukov2021distributional} scores by an estimated conditional rank. Its gap is $\I(W;X)$ for that rank, which is zero when the
+conditional estimate is right. The estimate removes the information loss, and the calibration step does not.
+
+The cheapest way to condition on the input is inside the conformal step itself, by replacing the plain residual with a normalized score
+$(y-\widehat\mu(x))/\widehat\sigma(x)$ \citep{lei2018distribution}. Whether one then calls the result conformal prediction or heteroscedastic modeling
+is a matter of labelling. The sharpness came from $\widehat\sigma$.
+
+Conformalized quantile regression, density-based, histogram and localized methods
+\citep{romano2019conformalized,izbicki2020,izbicki2022,sesia2021,guan2023localized,cauchois2021} also bring the input back before or
+during calibration. Some of their scores are not bijections, and localized weights act like a stratification that varies with the input,
+so \eqref{eq:gap} does not cover them as it stands. The absolute residual, read as a symmetric density, adds
+at most $\log2$ to \eqref{eq:gap} for the lost sign.
+\end{remark}
+
+\section{The gain from recalibrating and the calibration noise}\label{sec:noise}
+
+Now let the forecaster keep its density. Let $F_x$ be its distribution function, continuous and strictly increasing,
+and let $U=F_X(Y)$ be the probability integral transform, with density $p$ on $[0,1]$. A calibrated forecaster has
+$p=1$. Recalibration multiplies the forecast by a correction $h$, a density on $[0,1]$ estimated from past values of $U$:
+\[
+\widehat f_x(y)=f_x(y)\,h\big(F_x(y)\big).
+\]
+
+\begin{corollary}[Gain from recalibrating]\label{cor:recal}
+At a fixed calibration sample, and with every term finite,
+\[
+\E\log\frac{\widehat f_X(Y)}{f_X(Y)}=\KLop(p\,\|\,1)-\KLop(p\,\|\,h).
+\]
+The conformal information gap $\I(U;X)$ is the same before and after.
+\end{corollary}
+
+\begin{proof}
+Take the score $A(x,y)=F_x(y)$ and one stratum, so that $W=U$, $\partial_yA=f_x$ and $G$ has density $p$. The base forecast is the scheme with
+$\widehat g=1$, and the recalibrated forecast is the scheme with $\widehat g=h$. Proposition~\ref{prop:gap} gives
+\[
+\E\log\frac{p(Y\given X)}{f_X(Y)}=\I(U;X)+\KLop(p\,\|\,1),
+\qquad
+\E\log\frac{p(Y\given X)}{\widehat f_X(Y)}=\I(U;X)+\KLop(p\,\|\,h).
+\]
+Subtract the second from the first:
+\[
+\E\log\frac{\widehat f_X(Y)}{f_X(Y)}
+=\big[\I(U;X)+\KLop(p\,\|\,1)\big]-\big[\I(U;X)+\KLop(p\,\|\,h)\big]
+=\KLop(p\,\|\,1)-\KLop(p\,\|\,h). \qedhere
+\]
+\end{proof}
+
+Recalibrating can therefore improve the log score of a miscalibrated forecaster. The most it can gain is $\KLop(p\,\|\,1)$, which
+\citet{rumack2022} identified as the negative entropy of the transforms. The other term is the price of not knowing $p$.
+
+Split conformal prediction estimates the correction from order statistics, and the price can then be computed. Take levels
+$0=\tau_0<\tau_1<\dots<\tau_K=1$, let $\delta_j=\tau_j-\tau_{j-1}$ and $N=n+1$, and suppose each $N\tau_j$ is an integer. Let $b_j$ be
+the $N\tau_j$-th smallest of $U_1,\dots,U_n$, with $b_0=0$ and $b_K=1$. The correction sends $b_j$ to $\tau_j$ and is linear in between,
+so
+\[
+h(u)=\frac{\delta_j}{b_j-b_{j-1}}\qquad\text{for } b_{j-1}<u\le b_j .
+\]
+Let $P_j$ be the probability, given the calibration sample, that a new $U$ falls in the $j$-th bin.
+
+\begin{proposition}[Calibration noise]\label{prop:noise}
+Let $U_1,\dots,U_n$ and the test value be i.i.d.\ with density $p$, and let the expectations below be finite. Averaged over
+calibration samples, the gain is $M_n-C_n$, where
+\[
+M_n=\E\sum_{j=1}^KP_j\log\frac{P_j}{b_j-b_{j-1}}\;\in\;\big[0,\,\KLop(p\,\|\,1)\big]
+\]
+is the miscalibration repaired, and
+\begin{equation}\label{eq:noise}
+C_n=\E\sum_{j=1}^KP_j\log\frac{P_j}{\delta_j}
+=\sum_{j=1}^K\delta_j\big[\psi(N\delta_j+1)-\psi(N+1)-\log\delta_j\big]
+=\frac{K-1}{2N}+O(N^{-2})
+\end{equation}
+is the calibration noise, with $\psi$ the digamma function. $C_n$ does not depend on $p$.
+\end{proposition}
+
+\begin{proof}
+By Corollary~\ref{cor:recal} the gain given the calibration sample is
+\[
+\KLop(p\,\|\,1)-\KLop(p\,\|\,h)=\int_0^1p\log p-\int_0^1p\log\frac ph=\int_0^1p(u)\log h(u)\,du .
+\]
+The correction is constant on each bin, and bin $j$ has probability $P_j$, so
+\[
+\int_0^1p(u)\log h(u)\,du=\sum_{j=1}^KP_j\log\frac{\delta_j}{b_j-b_{j-1}}
+=\sum_{j=1}^KP_j\log\frac{P_j}{b_j-b_{j-1}}\;-\;\sum_{j=1}^KP_j\log\frac{P_j}{\delta_j}.
+\]
+The first sum is the relative entropy between the probabilities that $p$ and the uniform law give the bins. It is nonnegative and, by the
+data-processing inequality, at most $\KLop(p\,\|\,1)$. Its expectation is $M_n$.
+
+For the second sum, let $G$ be the distribution function of $U$ and put $V_i=G(U_i)$. The $V_i$ are i.i.d.\ uniform, and
+\[
+P_j=G(b_j)-G(b_{j-1})=V_{(N\tau_j)}-V_{(N\tau_{j-1})},
+\]
+with $V_{(0)}=0$ and $V_{(N)}=1$. A gap of $r$ ranks between uniform order statistics has the $\mathrm{Beta}(r,N-r)$ law, so
+$P_j\sim\mathrm{Beta}(N\delta_j,N-N\delta_j)$ whatever $p$ is. For $P\sim\mathrm{Beta}(r,N-r)$,
+\[
+\E P=\frac rN,\qquad \E[P\log P]=\frac rN\big[\psi(r+1)-\psi(N+1)\big].
+\]
+With $r=N\delta_j$ this gives
+\[
+C_n=\sum_{j=1}^K\Big(\E[P_j\log P_j]-\E[P_j]\log\delta_j\Big)
+=\sum_{j=1}^K\delta_j\big[\psi(N\delta_j+1)-\psi(N+1)-\log\delta_j\big].
+\]
+The expansion $\psi(z+1)=\log z+\frac1{2z}+O(z^{-2})$ gives
+\[
+\psi(N\delta_j+1)-\psi(N+1)-\log\delta_j=\frac1{2N\delta_j}-\frac1{2N}+O(N^{-2}),
+\]
+and therefore
+\[
+C_n=\sum_{j=1}^K\delta_j\Big[\frac1{2N\delta_j}-\frac1{2N}\Big]+O(N^{-2})=\frac K{2N}-\frac1{2N}+O(N^{-2}). \qedhere
+\]
+\end{proof}
+
+The noise is distribution-free for the same reason that coverage is: the ranks of the transforms have the same law for every forecaster. The Beta law of $P_j$ is the one that
+governs the coverage of a split conformal set given its calibration sample \citep{vovk2012conditional}. The leading term $(K-1)/2N$ matches the log-score cost of estimating
+$K-1$ parameters in a regular model \citep{akaike1974,clarke1990}. Here \eqref{eq:noise} holds at every sample size and for every $p$.
+
+Recalibration pays on average exactly when $M_n>C_n$, and it cannot pay unless $\KLop(p\,\|\,1)>C_n$. At 21 levels and 128 past errors, a common
+setting, $C_n$ is close to $0.08$ nats. At a single level the condition is simple.
+
+\begin{corollary}[One standard error]\label{cor:onese}
+Recalibrate at a single level $\tau$, and suppose the forecaster's true coverage at $\tau$ is $c$, with $p$ constant on each side of $\tau$.
+To leading order for large $N$ and $c-\tau$ of order $N^{-1/2}$,
+\[
+\text{gain}\;=\;\frac1{2N}\left[\frac{(c-\tau)^2}{\tau(1-\tau)/N}-1\right].
+\]
+It is positive if and only if the coverage error exceeds $\sqrt{\tau(1-\tau)/N}$.
+\end{corollary}
+
+\begin{proof}
+Here $K=2$ and $\delta=(\tau,1-\tau)$, so \eqref{eq:noise} gives $C_n=1/(2N)+O(N^{-2})$. Write $P=P_1$ and $b=b_1$, so that
+\[
+M_n=\E\Big[P\log\frac Pb+(1-P)\log\frac{1-P}{1-b}\Big].
+\]
+The distribution function of $U$ is $G(u)=cu/\tau$ for $u\le\tau$, and $P=G(b)$. On the event $P\le c$ this gives $b=P\tau/c$ and
+\[
+P-b=P\,\frac{c-\tau}{c}.
+\]
+Since $P\sim\mathrm{Beta}(N\tau,N-N\tau)$, we have $P=\tau+O_p(N^{-1/2})$, and so $P-b=(c-\tau)+O_p(N^{-1})$. The event $P>c$ is treated the same way. The bracket is the relative entropy between
+the two-point laws $(P,1-P)$ and $(b,1-b)$, and a second-order expansion gives
+\[
+P\log\frac Pb+(1-P)\log\frac{1-P}{1-b}=\frac{(P-b)^2}{2b(1-b)}+O\big(|P-b|^3\big)=\frac{(c-\tau)^2}{2\tau(1-\tau)}+O_p(N^{-3/2}).
+\]
+Therefore
+\[
+M_n-C_n=\frac{(c-\tau)^2}{2\tau(1-\tau)}-\frac1{2N}=\frac1{2N}\left[\frac{(c-\tau)^2}{\tau(1-\tau)/N}-1\right]
+\]
+to leading order.
+\end{proof}
+
+The threshold is the standard error of the coverage seen in the calibration sample itself. An error too small to detect there is too small to be worth
+fixing. For a 90\% level it is 2.6 points of coverage with 128 past errors and 1.3 with 500. With more levels the bracket becomes Pearson's chi-squared
+distance, scaled by $N$, less its $K-1$ degrees of freedom.
+
+This explains why coverage can improve while the log score does not. A forecaster whose 90\% intervals cover 88\% can be brought to 90\%. The improvement is real, and
+it is worth only 0.002 nats. Coverage of 85\% is worth 0.012 nats, and 80\% is worth 0.044.
+
+The two costs are different in kind. The conformal information gap is set by the score, and no calibration sample reduces it. The noise is set by the sample size and
+the number of levels, and fades as the sample grows.
+
+\section{Evidence from daily economic series}\label{sec:evidence}
+
+We drew 200 daily series at random from the FRED database, keeping those with at least 1{,}193 changes
+and at least 20 distinct values among the last 64. Let $v_0,v_1,\dots$ be one series. Its changes are
+\[
+y_t=\log v_t-\log v_{t-1}
+\]
+when the series is positive, and $y_t=v_t-v_{t-1}$ otherwise. Before $y_t$ is seen, a forecaster issues a distribution function $F_t$ with density $f_t$. Its transform is
+\[
+u_t=F_t(y_t).
+\]
+Rolling recalibration with window $w$ and levels $\tau_1<\dots<\tau_{K-1}$ sets $b^t_j$ to the empirical quantile of $u_{t-w},\dots,u_{t-1}$ at rank
+$(w+1)\tau_j$, interpolated between order statistics, with $b^t_0=0$ and $b^t_K=1$. The recalibrated density is
+\[
+\widehat f_t(y)=f_t(y)\,h_t\big(F_t(y)\big),\qquad h_t(u)=\frac{\delta_j}{b^t_j-b^t_{j-1}}\quad\text{for } b^t_{j-1}<u\le b^t_j .
+\]
+The loss of a series is the mean of
+\[
+\log f_t(y_t)-\log\widehat f_t(y_t)
+\]
+over its last 64 changes, in nats. We use windows of 64, 128, 256 and 500, and every window is scored on the same 64 changes. Log densities are floored at $-20$.
+
+The first forecaster is \texttt{laplace}, an online forecaster that weights chains of invertible transforms by likelihood \citep{cotton2026transforms}. It sees up to
+2{,}600 earlier changes. The others are foundation models, run without tuning on the preceding 128 changes. Three of them issue the 21 quantiles needed for a log score:
+Chronos-2 \citep{ansari2025}, on all 200 series, and Timestral and t0-gamma, on the first 100. We turn their quantiles into a density by placing a Gaussian kernel on
+each quantile, by the same rule before and after recalibration. Intervals are two standard errors, or 95\% bootstrap intervals, over series.
+
+\subsection{Measured loss against predicted noise}\label{sec:slope}
+
+Proposition~\ref{prop:noise} predicts more than a sign. If a forecaster's miscalibration is stable, its loss is the noise less a constant.
+As the window changes, the loss should therefore rise one for one with the noise. The prediction has no free parameter and uses no data.
+We compute the noise by simulating uniform transforms, because at these windows $N\tau_j$ is not an integer and the quantiles are interpolated.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig_noise.pdf}
+\caption{Measured loss in log score from recalibrating, against the noise predicted by Proposition~\ref{prop:noise}. Left: 21 levels, four
+windows. Right: 3, 5, 9 and 21 levels at each window. Nothing is fitted. The line is loss equal to noise, and the distance below it is the miscalibration
+repaired.}
+\label{fig:noise}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\begin{tabular}{rccccc}
+\toprule
+window & predicted noise & \texttt{laplace} & Chronos-2 & Timestral & t0-gamma \\
+\midrule
+64  & 0.140 & $0.118\pm0.013$ & $0.122\pm0.012$ & $0.130\pm0.012$ & $0.126\pm0.013$ \\
+128 & 0.073 & $0.070\pm0.014$ & $0.056\pm0.010$ & $0.066\pm0.011$ & $0.060\pm0.010$ \\
+256 & 0.039 & $0.031\pm0.017$ & $0.018\pm0.011$ & $0.023\pm0.010$ & $0.023\pm0.011$ \\
+500 & 0.020 & $0.008\pm0.010$ & $0.001\pm0.009$ & $0.006\pm0.008$ & $-0.001\pm0.009$ \\
+\midrule
+\multicolumn{2}{l}{slope}     & 0.91 & 1.02 & 1.05 & 1.05 \\
+\multicolumn{2}{l}{95\% interval} & (0.80, 1.01) & (0.95, 1.09) & (0.94, 1.16) & (0.95, 1.15) \\
+\bottomrule
+\end{tabular}
+\caption{Loss in log score from rolling recalibration at 21 levels, in nats per observation. The slope is that of measured loss on predicted noise
+over the four windows. The theory says one.}
+\label{tab:loss}
+\end{table}
+
+Figure~\ref{fig:noise} plots measured loss against predicted noise. In Table~\ref{tab:loss} the slopes are 0.91 to 1.05, and each interval contains one. At 128 past errors 88\% to 90\%
+of series are made worse. At 500 the average change is indistinguishable from zero.
+
+The number of levels gives a second test. For \texttt{laplace} at 128 past errors, going from 21 levels to 3 should cut the loss from 0.073 to
+0.011, and it falls from 0.070 to 0.009. Over all sixteen combinations of window and level the squared correlation is at least 0.97 for every forecaster,
+and the slopes are 0.89 to 0.98. They fall a little below one. We expect this, because finer levels also repair a little more
+miscalibration. For \texttt{laplace} and t0-gamma the interval excludes one. In practice, fewer levels are cheaper.
+
+\subsection{NexCP, adaptive conformal inference and conformal PID control}\label{sec:wrappers}
+
+Rolling split is one of several wrappers in use. NexCP weights the past transforms geometrically \citep{barber2023beyond}. Adaptive conformal inference (ACI) moves each
+level by a fixed step after every outcome \citep{gibbs2021adaptive}, and conformal PID control adds an integral term \citep{angelopoulos2023pid}. We run all three
+with the constants of \ifanon a public benchmark\else the public benchmark at \url{https://foundationalprediction.com}\fi: decay 0.99 for NexCP, step 0.02 for ACI, and
+integral gain 0.02 for PID. For ACI and PID the window is the number of steps the wrapper has run before the scored changes.
+
+Proposition~\ref{prop:noise} covers rolling split. For the other wrappers we compute the noise in the same way, by running the wrapper on uniform transforms. It again uses no data.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lrccccc}
+\toprule
+wrapper & window & predicted noise & \texttt{laplace} & Chronos-2 & Timestral & t0-gamma \\
+\midrule
+rolling split & 128 & 0.072 & 0.070 & 0.056 & 0.066 & 0.060 \\
+ & 500 & 0.020 & 0.008 & 0.001 & 0.006 & -0.001 \\
+\addlinespace
+NexCP & 128 & 0.086 & 0.078 & 0.067 & 0.074 & 0.071 \\
+ & 500 & 0.052 & 0.037 & 0.031 & 0.038 & 0.036 \\
+\addlinespace
+ACI & 128 & 0.110 & 0.090 & 0.094 & 0.103 & 0.091 \\
+ & 500 & 0.111 & 0.089 & 0.098 & 0.107 & 0.100 \\
+\addlinespace
+PID & 128 & 0.213 & 0.194 & 0.196 & 0.201 & 0.198 \\
+ & 500 & 0.168 & 0.153 & 0.155 & 0.160 & 0.156 \\
+\bottomrule
+\end{tabular}
+\caption{Loss in log score under four wrappers, in nats per observation, with the noise each wrapper pays on uniform transforms.}
+\label{tab:wrappers}
+\end{table}
+
+Table~\ref{tab:wrappers} shows that the losses again follow the noise. Over the sixteen combinations of wrapper and window, the slopes of measured loss on predicted noise are
+0.96, 1.05, 1.02 and 1.03 for the four forecasters, and the squared correlation is at least 0.98. The interval contains one for three of them. For Chronos-2 it is (1.01, 1.08).
+
+It is worth separating three distinct guarantees that the word conformal now spans. Split conformal prediction under exchangeability gives
+finite-sample marginal coverage. Adaptive conformal inference gives long-run, time-average coverage control under distribution shift. Online conformal
+methods under arbitrary shifts give regret-style or local-interval performance. None is the sharp predictive distribution now, for this step, that a
+proper score grades.
+
+The adaptive wrappers also differ from rolling split in their cost: their noise does not fade as the window grows. NexCP with decay 0.99 weights about 100 past errors however long the window, and its noise levels
+off near 0.05 nats. ACI pays about 0.11 nats at every window, and PID pays 0.17 to 0.23. Each of the three makes at least 78\% of series worse at every window, for every forecaster.
+
+\subsection{Foundation models}\label{sec:fm}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{2}{c}{outcomes} & \multicolumn{2}{c}{change in quantile loss} & series helped \\
+model & below 10\% & above 90\% & 128 & 500 & at 500 \\
+\midrule
+Chronos-Bolt & 11.2\% & 10.9\% & $+0.77\pm0.26$\% & $+0.10\pm0.14$\% & 42\% \\
+Chronos-2    & 11.0\% & 11.2\% & $+0.92\pm0.17$\% & $+0.22\pm0.10$\% & 32\% \\
+Chronos-3    & 7.4\% & 7.8\% & $+0.54\pm0.16$\% & $-0.10\pm0.17$\% & 52\% \\
+Timestral    & 10.0\% & 10.0\% & $+0.83\pm0.16$\% & $+0.08\pm0.11$\% & 30\% \\
+Moirai 2     & 9.9\% & 9.6\% & $+0.75\pm0.15$\% & $+0.13\pm0.07$\% & 31\% \\
+t0-gamma     & 9.6\% & 10.1\% & $+0.83\pm0.15$\% & $+0.23\pm0.14$\% & 26\% \\
+TiRex-2      & 11.8\% & 11.7\% & $+0.85\pm0.19$\% & $+0.16\pm0.13$\% & 35\% \\
+Toto 2       & 9.4\% & 10.1\% & $+0.84\pm0.18$\% & $+0.19\pm0.11$\% & 26\% \\
+\bottomrule
+\end{tabular}
+\caption{Eight foundation models on the same 100 daily series. The loss is the mean quantile loss over the nine deciles, which all eight issue.
+Positive changes are worse.}
+\label{tab:fm}
+\end{table}
+
+Several foundation models issue only deciles, so Table~\ref{tab:fm} compares them by quantile loss. The theory above is for the log score, and the
+same pattern appears. With 128 past errors every model gets worse, by 0.5\% to 0.9\%. With 500, none is clearly helped. Chronos-3, whose forecasts are
+too wide, comes closest.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig_plane.pdf}
+\caption{Eight foundation models on the coverage--score plane, before and after rolling split recalibration. The horizontal axis is the coverage of the interval
+between the 10\% and 90\% quantiles. The vertical axis is the quantile loss, as a geometric mean over series relative to Chronos-2 as issued.}
+\label{fig:plane}
+\end{figure}
+
+Figure~\ref{fig:plane} puts the eight on the coverage--score plane of Section~\ref{sec:coverage}. With 500 past errors the moves are mostly sideways.
+Coverage changes by up to 5.1 points, and loss by at most 0.22\%, against a spread of 8.0\% between the models. All eight end between 77.8\% and 79.2\% coverage, a little
+short of the nominal 80\%. With 128 past errors every model also moves toward higher loss, and 4 of the eight end further from nominal coverage than they started.
+
+A good model should behave this way. The correction a wrapper learns is a function of past data that the model can also be given. A
+model trained on a proper score can learn it. Once it has, $\KLop(p\,\|\,1)=0$ and recalibration is pure cost.
+
+\subsection{Coverage improves and the log score does not}\label{sec:covscore}
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{3}{c}{coverage of the 90\% interval} & \multicolumn{2}{c}{change in log score} \\
+ & raw & 128 & 500 & 128 & 500 \\
+\midrule
+\texttt{laplace} & 89.4\% & 88.6\% & 89.3\% & $-0.070$ & $-0.008$ \\
+Chronos-2 & 87.2\% & 88.7\% & 89.3\% & $-0.056$ & $-0.001$ \\
+Timestral & 87.8\% & 88.0\% & 88.6\% & $-0.066$ & $-0.006$ \\
+t0-gamma  & 88.0\% & 88.6\% & 88.8\% & $-0.060$ & $+0.001$ \\
+\bottomrule
+\end{tabular}
+\caption{Coverage and log score before and after recalibrating from 128 and 500 past errors.}
+\label{tab:cov}
+\end{table}
+
+Table~\ref{tab:cov} gives coverage and log score before and after recalibrating. Recalibration moves the coverage of the three foundation models toward 90\%, and at 128 past
+errors it lowers the log score of all four forecasters. The same holds within series. At 128 past errors, among the
+series whose coverage came closer to 90\%, the log score still fell in 86\% to 89\%. A user who monitored coverage would
+conclude that split conformal prediction had worked.
+
+\subsection{Recalibration helps badly calibrated forecasters}\label{sec:pays}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/fig_strength.pdf}
+\caption{Gain in log score from rolling recalibration against forecaster strength, for seven forecasters on five panels of a public benchmark. Strength is the
+median log score relative to the panel's best. Forecasters above the zero line are helped by split conformal prediction and those below are harmed. AutoARIMA on weekly series is off the scale.}
+\label{fig:strength}
+\end{figure}
+
+Recalibration pays where the forecaster is badly calibrated, and weak forecasters more often are. Figure~\ref{fig:strength} uses \ifanon a public benchmark\else the public
+benchmark at \url{https://foundationalprediction.com}\fi, which recalibrates seven forecasters at 21 levels from 128 past errors on five panels: daily, weekly and monthly economic series, daily prices, and the M4
+hourly set. Over the 35 pairs the rank correlation between strength and gain is $-0.62$, and $-0.60$ without the hourly set. The largest gain, 0.89 nats, goes to AutoARIMA
+on weekly series, its weakest showing.
+
+\texttt{laplace} was built for daily economic series. It ranks first of seven there by log score, and it is made worse on 84\% of
+2{,}042 series. On weekly economic series it ranks sixth and gains $0.197\pm0.044$ nats on average.
+
+This is not special to forecasting. There are many well-used algorithms in classification, to pick one area, where the off-the-shelf outputs tend to be very
+poorly calibrated, and in those settings adding a conformal wrapper has real utility.
+
+Strength is only a tendency. The test is whether the miscalibration exceeds the noise \eqref{eq:noise}, and a strong forecaster that fails it by a wide margin will gain.
+
+\section{Conclusion}\label{sec:discussion}
+
+In theory, and here in practice, split conformal prediction helps a badly calibrated model and hurts a good one. The repair is worth the miscalibration it removes, and it costs the
+calibration noise, which is known before any data are seen. A model with a large coverage error gains more than it pays. A model that is already
+close to calibrated pays and gets little back, and the foundation models we tested are of that kind. That in itself does not detract from split conformal prediction where coverage is the objective. Coverage answers the question \emph{is the truth in this
+region?} Screening with a guaranteed error rate, returning a shortlist that contains the answer 95\% of the time, and testing for anomalies ask
+exactly that, and there the finite-sample guarantee is what is wanted. In forecasting, to name one use, that is frequently not the question anyone
+was asking. Even there a split conformal set can be reported beside any density as a certificate, and by Section~\ref{sec:coverage} this costs the
+density nothing. The cost arises when the certificate replaces or reshapes the forecast.
+
+The simple idea inherent in conformal prediction comes with costs, and we have made them explicit. The calibration noise is the cost of estimating a
+repair from past errors, and it fades as more of them are used. The conformal information gap is the cost of an unconditional guarantee. It is what the
+inputs say about the errors, and no amount of recalibration reduces it. Nothing comes without a price.
+
+How best to trade these costs against the benefits is a finer question. One can reasonably expect modeling quality to rise extremely quickly. Large language models can either design more nuanced adjustments
+directly or train them from millions of real or simulated time series, and they are possibly much better placed than we are to finesse those
+tradeoffs. It is unlikely that relatively crude post-hoc adjustments will continue to carry the same practical benefit as they have in the past.
+
+\paragraph{Data availability.} The per-series results behind every number, the scripts that produced them, and a check that fails if the manuscript disagrees with them are
+\ifanon in the supplementary material\else at \url{https://github.com/microprediction/conformalprediction} under \texttt{papers/tas-revision}\fi. The series are public, from FRED.
+
+\bibliographystyle{plainnat}
+\begin{thebibliography}{40}
+\bibitem[Achour et al.(2025)]{achour2025} Achour, S., Bouher, Y., Nguyen, D., and
+  Chesneau, N. (2025). Foundation models for time series forecasting: application in
+  conformal prediction. arXiv:2507.08858.
+\bibitem[Akaike(1974)]{akaike1974} Akaike, H. (1974). A new look at the statistical model
+  identification. \emph{IEEE Transactions on Automatic Control} 19(6), 716--723.
+\bibitem[Angelopoulos et al.(2023)]{angelopoulos2023pid} Angelopoulos, A.~N., Cand\`es, E.~J.,
+  and Tibshirani, R.~J. (2023). Conformal PID control for time series prediction.
+  \emph{NeurIPS} 36.
+\bibitem[Angelopoulos and Bates(2023)]{angelopoulos2023gentle} Angelopoulos, A.~N. and Bates, S. (2023). Conformal prediction: a gentle introduction.
+\emph{Foundations and Trends in Machine Learning}, 16(4):494--591.
+
+\bibitem[Ansari et al.(2025)]{ansari2025} Ansari, A.~F., et al. (2025). Chronos-2: from
+  univariate to universal forecasting. arXiv:2510.15821.
+\bibitem[Barber et al.(2021)]{barber2021limits} Barber, R.~F., Cand\`es, E.~J.,
+  Ramdas, A., and Tibshirani, R.~J. (2021). The limits of distribution-free
+  conditional predictive inference. \emph{Information and Inference} 10(2).
+\bibitem[Barber et al.(2023)]{barber2023beyond} Barber, R.~F., Cand\`es, E.~J.,
+  Ramdas, A., and Tibshirani, R.~J. (2023). Conformal prediction beyond
+  exchangeability. \emph{Annals of Statistics} 51(2), 816--845.
+\bibitem[Cauchois et al.(2021)]{cauchois2021} Cauchois, M., Gupta, S., and Duchi,
+  J.~C. (2021). Knowing what you know: valid and validated confidence sets in
+  multiclass and multilabel prediction. \emph{Journal of Machine Learning Research}
+  22(81), 1--42.
+\bibitem[Chernozhukov et al.(2021)]{chernozhukov2021distributional}
+  Chernozhukov, V., W\"uthrich, K., and Zhu, Y. (2021). Distributional
+  conformal prediction. \emph{PNAS} 118(48), e2107794118.
+\bibitem[Clarke and Barron(1990)]{clarke1990} Clarke, B.~S. and Barron, A.~R.
+  (1990). Information-theoretic asymptotics of Bayes methods. \emph{IEEE
+  Transactions on Information Theory} 36(3), 453--471.
+\bibitem[Cotton(2026)]{cotton2026transforms} Cotton, P. (2026). Transforms all
+  the way down: automatic online distributional forecasting by conjugation.
+  Working paper, \url{https://skaters.microprediction.org}.
+\bibitem[Cover and Thomas(2006)]{cover2006elements} Cover, T.~M. and Thomas,
+  J.~A. (2006). \emph{Elements of Information Theory}, 2nd edition. Wiley.
+\bibitem[Dawid(1982)]{dawid1982} Dawid, A.~P. (1982). The well-calibrated Bayesian.
+  \emph{Journal of the American Statistical Association} 77(379), 605--610.
+\bibitem[Foster and Vohra(1998)]{fostervohra1998} Foster, D.~P. and Vohra, R.~V. (1998).
+  Asymptotic calibration. \emph{Biometrika} 85(2), 379--390.
+\bibitem[Gibbs and Cand\`es(2021)]{gibbs2021adaptive} Gibbs, I. and Cand\`es,
+  E. (2021). Adaptive conformal inference under distribution shift.
+  \emph{NeurIPS} 34.
+\bibitem[Gneiting and Raftery(2007)]{gneiting2007strictly} Gneiting, T. and Raftery, A.~E. (2007).
+  Strictly proper scoring rules, prediction, and estimation. \emph{Journal of the American
+  Statistical Association} 102(477), 359--378.
+\bibitem[Gr\"unwald(2007)]{grunwald2007} Gr\"unwald, P.~D. (2007). \emph{The
+  Minimum Description Length Principle}. MIT Press.
+\bibitem[Guan(2023)]{guan2023localized} Guan, L. (2023). Localized conformal
+  prediction: a generalized inference framework. \emph{JRSS-B} 85(2).
+\bibitem[Guo et al.(2017)]{guo2017} Guo, C., Pleiss, G., Sun, Y., and Weinberger, K.~Q. (2017). On calibration of modern neural networks.
+\emph{Proceedings of the 34th International Conference on Machine Learning}, PMLR 70:1321--1330.
+
+\bibitem[Izbicki et al.(2020)]{izbicki2020} Izbicki, R., Shimizu, G., and Stern,
+  R. (2020). Flexible distribution-free conditional predictive bands using density
+  estimators. \emph{AISTATS}, PMLR 108, 3068--3077.
+\bibitem[Izbicki et al.(2022)]{izbicki2022} Izbicki, R., Shimizu, G., and Stern,
+  R.~B. (2022). CD-split and HPD-split: efficient conformal regions in high
+  dimensions. \emph{JMLR} 23(87), 1--32.
+\bibitem[Lei and Wasserman(2014)]{lei2014distribution} Lei, J. and Wasserman,
+  L. (2014). Distribution-free prediction bands for non-parametric regression.
+  \emph{JRSS-B} 76(1), 71--96.
+\bibitem[Lei et al.(2018)]{lei2018distribution} Lei, J., G'Sell, M., Rinaldo, A.,
+  Tibshirani, R.~J., and Wasserman, L. (2018). Distribution-free predictive inference
+  for regression. \emph{Journal of the American Statistical Association} 113(523),
+  1094--1111.
+\bibitem[Recht(2024)]{recht2024cover} Recht, B. (2024). Cover songs. \emph{arg min} blog,
+  \url{https://www.argmin.net/}.
+\bibitem[Romano et al.(2019)]{romano2019conformalized} Romano, Y., Patterson, E.,
+  and Cand\`es, E.~J. (2019). Conformalized quantile regression. \emph{NeurIPS} 32.
+\bibitem[Rumack et al.(2022)]{rumack2022} Rumack, A., Tibshirani, R.~J., and Rosenfeld, R.
+  (2022). Recalibrating probabilistic forecasts of epidemics. \emph{PLOS Computational
+  Biology} 18(12), e1010771.
+\bibitem[Sesia and Romano(2021)]{sesia2021} Sesia, M. and Romano, Y. (2021).
+  Conformal prediction using conditional histograms. \emph{NeurIPS} 34.
+\bibitem[Vovk et al.(2005)]{vovk2005algorithmic} Vovk, V., Gammerman, A., and
+  Shafer, G. (2005). \emph{Algorithmic Learning in a Random World}. Springer.
+\bibitem[Vovk(2012)]{vovk2012conditional} Vovk, V. (2012). Conditional validity of inductive
+  conformal predictors. \emph{ACML}, PMLR 25, 475--490.
+\bibitem[Vovk et al.(2019)]{vovk2019nonparametric} Vovk, V., Shen, J., Manokhin, V.,
+  and Xie, M. (2019). Nonparametric predictive distributions based on conformal
+  prediction. \emph{Machine Learning} 108(3), 445--474.
+\end{thebibliography}
+
+\end{document}
