@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<title>Calibrating while you train — Conformal Prediction</title>
+<meta name="description" content="Rolling conformal prediction needs no held-out data, but predicting a new case means asking every past model. See what that costs, and when one model does as well." />
+<meta property="og:image" content="https://conformalprediction.net/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://conformalprediction.net/og.png" />
+<link rel="stylesheet" href="../css/style.css" />
+<style>
+  .demo { font: 0.92rem/1.55 ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  .demo svg { display: block; width: 100%; max-width: 640px; margin: 0 auto; }
+  .demo svg text { fill: var(--muted); font-size: 12px; }
+  .demo table { border-collapse: collapse; width: 100%; margin-top: 1em; }
+  .demo th, .demo td { padding: 8px 6px; text-align: right; border-bottom: 1px solid var(--line); }
+  .demo th { font-weight: 500; }
+  .demo tr > :first-child { text-align: left; }
+  .demo caption { text-align: left; color: var(--muted); margin-bottom: 0.4em; }
+  .demo select { font: inherit; min-height: 40px; background: white; border: 1px solid var(--line); border-radius: 6px; padding: 0 8px; }
+  .demo .picks { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+  .demo .picks label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 0.85rem; }
+  @media (max-width: 550px) { .demo { padding: 12px; } .demo table { font-size: 0.8rem; } .demo svg text { font-size: 17px; } }
+</style>
+<script>
+  window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$$", "$$"]] }, svg: { fontCache: "global" } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/index.html">Conformal&nbsp;Prediction</a>
+    <nav>
+      <a href="/index.html">Demonstrations</a>
+      <span class="menu" tabindex="0"><span class="menu-label">Insights &#9662;</span>
+        <span class="drop">
+          <a href="/demos/14-four-readings.html">The Information Gap</a>
+          <a href="/demos/18-conformal-fan.html">The conformal fan</a>
+          <a href="/demos/20-coverage-vs-price.html">Same coverage, different price</a>
+          <a href="/demos/21-herding-slots.html">Moving the balls, moving the slots</a>
+          <a href="/demos/23-steinitz-balancing.html">Steinitz balancing</a>
+          <a href="/demos/24-balanced-placements.html">Balanced placements</a>
+          <a href="/demos/29-just-a-transform.html">Just a transform</a>
+          <a href="/demos/30-past-the-stop.html">Past the stop</a>
+          <a href="/demos/31-two-worlds.html">Two worlds</a>
+          <a href="/homogenization.html">Homogenization</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Time series &#9662;</span>
+        <span class="drop">
+          <a href="/timeseries.html">The coverage games</a>
+          <a href="/timeseries-conditional.html">Conditional coverage &amp; sharpness</a>
+          <a href="/demos/19-dependence-tax.html">The dependence tax</a>
+          <a href="/demos/22-timeseries-fan.html">The time-series fan</a>
+          <a href="/demos/05-drift-timeseries.html">Drift</a>
+        </span>
+      </span>
+      <a href="/papers/">Papers</a>
+      <a href="/posts.html">Posts</a>
+      <span class="menu" tabindex="0"><span class="menu-label">Reviews &#9662;</span>
+        <span class="drop">
+          <a href="/reviews.html">All reviews</a>
+          <a href="/conformal-correlation.html">Conformal correlation</a>
+          <a href="/conformal-forecasting-rnn.html">Conformal forecasting RNNs</a>
+          <a href="/conformal-set-size.html">Set size as uncertainty</a>
+          <a href="/conformal-uncertainty-bounds.html">Certified uncertainty bounds</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Literature &#9662;</span>
+        <span class="drop">
+          <a href="/literature.html">Bibliography</a>
+          <a href="/map.html">The map</a>
+          <a href="/connections.html">Connections</a>
+          <a href="/applications.html">Applications</a>
+          <a href="/blogs.html">Other sites &amp; blogs</a>
+        </span>
+      </span>
+      <span class="menu" tabindex="0"><span class="menu-label">Code &#9662;</span>
+        <span class="drop">
+          <a href="/recipes.html">Recipes &amp; audits</a>
+          <a href="/benchmark.html">Worked example</a>
+          <a href="/alternatives.html">Alternatives</a>
+        </span>
+      </span>
+      <a href="/faq.html">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+
+<main>
+
+<div class="wrap">
+
+  <p class="tag">Demonstration 38 &middot; Calibration without a split</p>
+  <h1>Calibrating while you train</h1>
+  <p class="subtitle">Rolling conformal prediction uses every case for calibration and then for training. To predict a new case it has to ask every past model.</p>
+
+  <p>Split conformal prediction spends part of the data on calibration, and the model never learns from that part.
+  <a href="https://arxiv.org/abs/2609.26951">Cheng, Liang and Foygel Barber (2026)</a> avoid the
+  split for a model trained one case at a time. Before each case is used for training, the current
+  model predicts it and the error is recorded. After \(n\) cases there are \(n\) errors, and no case was set aside.</p>
+
+  <p>Each error belongs to a different model, so the comparison has to be made model by model.
+  A candidate outcome \(y\) for a new input is kept when</p>
+
+  $$\#\{\,i \le n : |y - \hat\mu_{i}(x)| > |Y_i - \hat\mu_{i}(X_i)|\,\} \;<\; (1-\alpha)(n+1),$$
+
+  <p>where \(\hat\mu_i\) is the model as it stood just before case \(i\). Coverage is then at least \(1-2\alpha\)
+  for exchangeable data, whatever the training does. The authors expect about \(1-\alpha\) in practice and prove it
+  when the training settles down.</p>
+
+  <p>The formula contains \(\hat\mu_1,\dots,\hat\mu_n\), all evaluated at the new \(x\). If the new input
+  arrives after training, all of those models must have been kept.</p>
+
+  <h2>One new case</h2>
+
+  <div class="demo">
+    <div class="picks">
+      <label for="n">Training cases <select id="n"><option>100</option><option>200</option><option selected>400</option><option>800</option></select></label>
+      <label for="burn">Early cases left out of calibration <select id="burn"><option value="0">none</option><option value="0.25">first quarter</option><option value="0.5" selected>first half</option></select></label>
+      <label for="decay">Learning rate <select id="decay"><option value="0" selected>constant</option><option value="0.8">decaying</option></select></label>
+    </div>
+    <svg id="fan" viewBox="0 0 640 300" role="img" aria-label="Intervals from past models at one new input, with the rolling set and the one-model interval below"></svg>
+    <p class="note">Each grey line is one past model&rsquo;s prediction at the same new input, plus or minus the error that model made on its own next case.
+    The rolling set is where more than about a tenth of them overlap. At most 60 models are drawn. All of them are used.</p>
+    <table>
+      <caption id="cap"></caption>
+      <thead><tr><th scope="col">Method</th><th scope="col">Coverage</th><th scope="col">Mean length</th><th scope="col">Models kept</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Rolling conformal</th><td id="rolling-cov"></td><td id="rolling-len"></td><td id="rolling-kept"></td></tr>
+        <tr><th scope="row">Current model, same errors</th><td id="one-cov"></td><td id="one-len"></td><td>1</td></tr>
+        <tr><th scope="row">Split conformal, half held out</th><td id="split-cov"></td><td id="split-len"></td><td>1</td></tr>
+      </tbody>
+    </table>
+    <p class="note" id="se"></p>
+  </div>
+
+  <p>The model is a linear regression with ten inputs, updated by one gradient step per case. The noise is standard normal and the target is 90%. An interval built from the true
+  coefficients would have length 3.29.</p>
+
+  <p>The second row is the shortcut most people would take. It uses the same recorded errors, takes
+  their conformal quantile, and centres the interval on the current model&rsquo;s prediction. It needs one model and a list of
+  numbers. It has no finite-sample guarantee, because the errors were made by other models.</p>
+
+  <h2>When does asking every model pay?</h2>
+
+  <p>With a constant learning rate the model never stops moving. Two past models give different answers at the same input
+  long after both have learned what they can, and the rolling set has to accommodate the disagreement.
+  With 800 cases and the first half left out, it covers 96% to 97% and is 11% longer than the current-model interval, which covers 90%.
+  More data does not remove the gap. A constant rate is the usual choice when a model is kept up to date
+  indefinitely.</p>
+
+  <p>With a decaying rate the later models agree, which is the situation the authors&rsquo; stability theorem describes. At the same settings
+  all three methods cover about 91% with lengths within 1% of each other. The rolling set has its guarantee and costs nothing in length.
+  It still needs 400 models to say so.</p>
+
+  <p>Leaving nothing out is valid too, but the early models were poor, and both methods that calibrate on the
+  training path pay for them in length.</p>
+
+  <h2>When is storage not a problem?</h2>
+
+  <p>If the new inputs are known before training starts, each model can score them as it goes by and then be discarded.
+  The authors&rsquo; image experiment works this way, with its test images fixed in advance. Their linear
+  experiment stores the whole path of coefficients, which is cheap for a few hundred numbers. For a large network and an input that arrives later,
+  it means one checkpoint per calibration case and one evaluation of each. The paper describes the method as computationally lean,
+  and in training it is: nothing is refitted. The cost comes at prediction time.</p>
+
+  <p>The worst-case \(1-2\alpha\) is familiar from the jackknife+
+  (<a href="https://arxiv.org/abs/1905.02928">Barber et al., 2021</a>) and from averaging p-values
+  (<a href="https://arxiv.org/abs/1212.4966">Vovk and Wang, 2020</a>). Updating a model after every case while adjusting the interval online, with a
+  long-run guarantee and a single model, is the subject of
+  <a href="https://arxiv.org/abs/2205.09095">Feldman et al. (2023)</a>, who also call their method rolling.</p>
+
+  <div class="takeaway">
+    <p>Takeaway. Rolling calibration removes the held-out set and replaces it with an archive of models. The guarantee belongs to
+    the archive. If only the current model is kept, what remains is a good rule of thumb.</p>
+  </div>
+
+  <p class="note">Code: <a href="../js/lib/rolling.js">simulation</a>, <a href="../js/demo38.js">display</a>,
+  <a href="../tests/rolling.mjs">tests</a>.</p>
+
+  <div class="prevnext">
+    <a href="25-coverage-lottery.html">&larr; The coverage lottery</a>
+    <a href="19-dependence-tax.html">The dependence tax &rarr;</a>
+  </div>
+</div>
+</main>
+
+<footer class="site"><div class="wrap"><span>Authored by <a href="https://home.microprediction.org/">Peter Cotton</a>. Corrections welcome by <a href="https://github.com/microprediction/conformalprediction/issues">issue</a> or <a href="https://github.com/microprediction/conformalprediction/pulls">PR</a>.</span></div></footer>
+<script type="module" src="../js/demo38.js"></script>
+</body>
+</html>
