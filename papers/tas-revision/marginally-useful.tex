@@ -36,12 +36,12 @@
 \maketitle
 
 \begin{abstract}
-Conformal calibration cannot recover the information that a forecaster's errors still carry about its inputs. We call this the
-conformal information gap, and show that it is exactly the shortfall in log score of a conformal predictive distribution whose pooled law
-of errors is known. What calibration can recover is miscalibration, and it charges for the repair a noise that has a closed form and is the same
-for every forecaster. On daily economic series the losses of four forecasters rise one for one with that noise, to within
-sampling error. Seven time-series foundation models all get worse when recalibrated from 128 past errors, and none is clearly
-helped by 500.
+Conformal prediction pools a forecaster's past errors and ignores what the inputs say about them. The cost in log score is the
+mutual information between error and input, which we call the conformal information gap. More calibration data does not reduce it.
+Calibration can repair a miscalibrated forecast, but estimating the repair has a cost of its own, which we give in closed
+form and which is the same for every forecaster. On daily economic series, the losses of four forecasters rise one for one with
+that cost, to within sampling error. Seven time-series foundation models all get worse when recalibrated from 128 past errors, and none is
+clearly helped by 500.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
