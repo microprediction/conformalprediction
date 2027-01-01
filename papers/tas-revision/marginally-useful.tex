@@ -604,17 +604,17 @@ In theory, and here in practice, split conformal prediction helps a badly calibr
 calibration noise, which is known before any data are seen. A model with a large coverage error gains more than it pays. A model that is already
 close to calibrated pays and gets little back, and the foundation models we tested are of that kind.
 
-Neither outcome touches the conformal information gap. Nothing comes without a price, and the price of an unconditional guarantee is what the inputs
-say about the errors.
-
 None of this detracts from split conformal prediction where coverage is the objective. Coverage answers the question \emph{is the truth in this
 region?} Screening with a guaranteed error rate, returning a shortlist that contains the answer 95\% of the time, and testing for anomalies ask
 exactly that, and there the finite-sample guarantee is what is wanted. In forecasting, to name one use, that is frequently not the question anyone
 was asking. Even there a split conformal set can be reported beside any density as a certificate, and by Section~\ref{sec:coverage} this costs the
 density nothing. The cost arises when the certificate replaces or reshapes the forecast.
 
-The simple idea inherent in conformal prediction comes with costs, and we have made them explicit. How best to trade them against its benefits is a
-finer question. One can reasonably expect modeling quality to rise extremely quickly. Large language models can either design more nuanced adjustments
+The simple idea inherent in conformal prediction comes with costs, and we have made them explicit. The calibration noise is the cost of estimating a
+repair from past errors, and it fades as more of them are used. The conformal information gap is the cost of an unconditional guarantee. It is what the
+inputs say about the errors, and no amount of recalibration reduces it. Nothing comes without a price.
+
+How best to trade these costs against the benefits is a finer question. One can reasonably expect modeling quality to rise extremely quickly. Large language models can either design more nuanced adjustments
 directly or train them from millions of real or simulated time series, and they are possibly much better placed than we are to finesse those
 tradeoffs. It is unlikely that relatively crude post-hoc adjustments will continue to carry the same practical benefit as they have in the past.
 
