@@ -39,7 +39,7 @@
 \noindent
 We provide theory and evidence to better understand why split conformal prediction, and some of its variants, can make badly calibrated models more
 accurate but good ones worse. In theory, the change in log score is the miscalibration repaired less an estimation cost that is the same for every
-model. On daily economic series, measured losses rise one for one with the predicted cost, and seven foundation models all get worse when recalibrated
+model. On daily economic series, measured losses rise one for one with the predicted cost, and eight foundation models all get worse when recalibrated
 from 128 past errors. What calibration never recovers is what the inputs say about the errors. We call that loss the conformal information gap, thereby formalizing the permanent structural regret incurred when conditional prediction is eschewed for
 unconditional guarantees.
 \end{abstract}
@@ -523,10 +523,11 @@ Chronos-3    & 7.4\% & 7.8\% & $+0.54\pm0.16$\% & $-0.10\pm0.17$\% & 52\% \\
 Timestral    & 10.0\% & 10.0\% & $+0.83\pm0.16$\% & $+0.08\pm0.11$\% & 30\% \\
 Moirai 2     & 9.9\% & 9.6\% & $+0.75\pm0.15$\% & $+0.13\pm0.07$\% & 31\% \\
 t0-gamma     & 9.6\% & 10.1\% & $+0.83\pm0.15$\% & $+0.23\pm0.14$\% & 26\% \\
+TiRex-2      & 11.8\% & 11.7\% & $+0.85\pm0.19$\% & $+0.16\pm0.13$\% & 35\% \\
 Toto 2       & 9.4\% & 10.1\% & $+0.84\pm0.18$\% & $+0.19\pm0.11$\% & 26\% \\
 \bottomrule
 \end{tabular}
-\caption{Seven foundation models on the same 100 daily series. The loss is the mean quantile loss over the nine deciles, which all seven issue.
+\caption{Eight foundation models on the same 100 daily series. The loss is the mean quantile loss over the nine deciles, which all eight issue.
 Positive changes are worse.}
 \label{tab:fm}
 \end{table}
@@ -538,14 +539,14 @@ too wide, comes closest.
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.98\textwidth]{figures/fig_plane.pdf}
-\caption{Seven foundation models on the coverage--score plane, before and after rolling split recalibration. The horizontal axis is the coverage of the interval
+\caption{Eight foundation models on the coverage--score plane, before and after rolling split recalibration. The horizontal axis is the coverage of the interval
 between the 10\% and 90\% quantiles. The vertical axis is the quantile loss, as a geometric mean over series relative to Chronos-2 as issued.}
 \label{fig:plane}
 \end{figure}
 
-Figure~\ref{fig:plane} puts the seven on the coverage--score plane of Section~\ref{sec:coverage}. With 500 past errors the moves are mostly sideways.
-Coverage changes by up to 5.1 points, and loss by at most 0.22\%, against a spread of 8.0\% between the models. All seven end between 77.8\% and 78.9\% coverage, a little
-short of the nominal 80\%. With 128 past errors every model also moves toward higher loss, and 4 of the seven end further from nominal coverage than they started.
+Figure~\ref{fig:plane} puts the eight on the coverage--score plane of Section~\ref{sec:coverage}. With 500 past errors the moves are mostly sideways.
+Coverage changes by up to 5.1 points, and loss by at most 0.22\%, against a spread of 8.0\% between the models. All eight end between 77.8\% and 79.2\% coverage, a little
+short of the nominal 80\%. With 128 past errors every model also moves toward higher loss, and 4 of the eight end further from nominal coverage than they started.
 
 A good model should behave this way. The correction a wrapper learns is a function of past data that the model can also be given. A
 model trained on a proper score can learn it. Once it has, $\KLop(p\,\|\,1)=0$ and recalibration is pure cost.

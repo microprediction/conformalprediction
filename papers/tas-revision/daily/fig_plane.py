@@ -1,4 +1,4 @@
-"""The coverage-score plane with real forecasts: seven foundation models before and after rolling split recalibration.
+"""The coverage-score plane with real forecasts: eight foundation models before and after rolling split recalibration.
 
     python fig_plane.py        # reads plane.csv, writes ../figures/fig_plane.pdf
 """
@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 HERE = os.path.dirname(os.path.abspath(__file__))
 NAMES = {'bolt': 'Chronos-Bolt', 'chronos2': 'Chronos-2', 'chronos3': 'Chronos-3', 'timestral': 'Timestral', 'moirai2': 'Moirai 2', 't0': 't0-gamma',
          'tirex2': 'TiRex-2', 'toto2': 'Toto 2'}
-OFFSET = {'bolt': (-6, -10, 'right'), 'chronos2': (-6, 5, 'right'), 'moirai2': (-7, 6, 'right'), 't0': (8, -10, 'left'), 'chronos3': (6, 7, 'right')}
+OFFSET = {'bolt': (-6, -10, 'right'), 'chronos2': (-6, 5, 'right'), 'moirai2': (-7, 6, 'right'), 't0': (8, -10, 'left'), 'chronos3': (6, 7, 'right'), 'tirex2': (-4, 6, 'left')}
 
 
 def points():
