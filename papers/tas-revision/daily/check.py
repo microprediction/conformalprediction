@@ -21,13 +21,12 @@ sg = lambda v, d: f'${v:+.{d}f}'
 # Table: loss by window
 for w in WINDOWS: want(f'{w} & ' .replace('64 &', '64  &') + f3(C[21, w]) + ' & ' + ' & '.join(f'${f3(LOSS[m, 21, w].mean())}\\pm{f3(se2(LOSS[m, 21, w]))}$' for m in NAMES))
 S = {m: slope(m, [(21, w) for w in WINDOWS]) for m in NAMES}; A = {m: slope(m, list(C)) for m in NAMES}; v = list(S.values())
-want(' & '.join(f'{s[0]:.2f}' for s in v)); want(' & '.join(f'({s[1]:.2f}, {s[2]:.2f})' for s in v)); want('{:.2f}, {:.2f}, {:.2f} and {:.2f}'.format(*[s[0] for s in v]))
+want(' & '.join(f'{s[0]:.2f}' for s in v)); want(' & '.join(f'({s[1]:.2f}, {s[2]:.2f})' for s in v))
 assert all(s[1] < 1 < s[2] for s in v); want('slopes are {:.2f} to {:.2f}, and each interval contains one'.format(min(s[0] for s in v), max(s[0] for s in v)))
 a = list(A.values()); want('slopes are {:.2f} to {:.2f}'.format(min(s[0] for s in a), max(s[0] for s in a))); assert min(s[4] for s in a) >= .965; want('squared correlation is at least 0.97')
 assert [m for m in NAMES if A[m][2] < 1] == ['laplace', 't0'], [(m, A[m][1:3]) for m in NAMES]
 W = [(LOSS[m, 21, 128] > 0).mean() for m in NAMES]; want(f'{100*min(W):.0f}\\% to {100*max(W):.0f}\\% of series are made worse'); assert all(abs(LOSS[m, 21, 500].mean()) < se2(LOSS[m, 21, 500]) for m in NAMES)
 want(f'from {f3(C[21,128])} to {f3(C[3,128])}, and it falls from {f3(LOSS["laplace",21,128].mean())} to {f3(LOSS["laplace",3,128].mean())}')
-L = [LOSS[m, 21, 128].mean() for m in NAMES]; want(f'costs any forecaster {f3(C[21,128])} nats'); want(f'lose between {f3(min(L))} and {f3(max(L))}'); want(f'the predicted cost is {f3(C[21,500])}')
 # Table: coverage
 fell = []
 for m, name in NAMES.items():

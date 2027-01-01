@@ -47,9 +47,9 @@ information between the two.
 \section{Introduction}\label{sec:intro}
 
 Does split conformal prediction improve a probabilistic forecast or degrade it? This paper answers in theory, then measures the answer on real forecasts, and the two agree.
-In theory, recalibrating at 21 levels from 128 past errors costs any forecaster 0.073 nats of log score, less whatever miscalibration it repairs. On daily
-economic series four forecasters, three of them foundation models, lose between 0.056 and 0.070. With 500 past errors the predicted cost is 0.020, and the average change
-is indistinguishable from zero.
+The theory says that recalibrating repairs a forecaster's miscalibration and
+charges a fixed price for estimating the repair. On daily economic series, forecasters that are already close to calibrated, foundation models among them, pay
+the price and get little back.
 
 The split conformal recipe is simple. Fit a model, compute a
 score for each of $n$ held-out outcomes, for instance the absolute error, and quote the prediction plus or minus the
@@ -77,8 +77,8 @@ value of a coverage error is quadratic in the error, so small errors are worth v
 estimating the correction is fixed. For a single level the two balance when the coverage error equals one standard error
 of the calibration sample's own coverage (Corollary~\ref{cor:onese}).
 
-Section~\ref{sec:evidence} makes the comparison. Plotted against the predicted noise, the measured loss should rise with slope one. Across four windows the slopes for four
-forecasters are 0.91, 1.02, 1.05 and 1.05. Seven foundation models all get worse on average with 128 past errors, and with 500 none is clearly helped.
+Section~\ref{sec:evidence} makes the comparison. Plotted against the predicted noise, the measured loss should rise with slope one, and it does, to within
+sampling error. With a short calibration window every foundation model we tried gets worse on average, and with a long one none is clearly helped.
 
 The ingredients are classical, and we credit them as they arise. New here, as far as we know, are the exact identity
 for the whole class of frozen split conformal schemes, the distribution-free noise and the break-even rule, and the evidence that
