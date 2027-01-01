@@ -44,7 +44,17 @@ never recovers is what the inputs say about the errors. We call that loss the co
 
 \section{Introduction}\label{sec:intro}
 
-Does split conformal prediction improve a probabilistic forecast or degrade it? We derive the change in log score and measure it on real
+Split conformal prediction is a useful remedy for a badly calibrated model. Many widely used models issue probabilities that are far from the
+frequencies later observed \citep{guo2017}, and refitting them is often impractical. A split conformal wrapper needs only held-out errors, works with
+any model, and carries a finite-sample guarantee \citep{vovk2005algorithmic,angelopoulos2023gentle}. Its popularity is deserved.
+
+The models being wrapped have changed. Two developments have raised the standard of probabilistic modeling quickly. Large language models can now
+wield mathematical and statistical ideas, so a careful specification of the predictive distribution is within reach of anyone who asks for one.
+Foundation models embed those ideas directly in their weights. The time-series foundation models issue quantiles that were trained against a proper score on
+a very large collection of series \citep{ansari2025}. A remedy built for badly calibrated models is now applied to models that are close to
+calibrated as issued.
+
+Does split conformal prediction improve such a forecast or degrade it? We derive the change in log score and measure it on real
 forecasts, and the two agree. Recalibrating repairs a forecaster's miscalibration and charges a fixed price for estimating the repair. On daily
 economic series, forecasters that are already close to calibrated pay the price and get little back. Foundation models are among them.
 
@@ -628,6 +638,9 @@ law.
 \bibitem[Angelopoulos et al.(2023)]{angelopoulos2023pid} Angelopoulos, A.~N., Cand\`es, E.~J.,
   and Tibshirani, R.~J. (2023). Conformal PID control for time series prediction.
   \emph{NeurIPS} 36.
+\bibitem[Angelopoulos and Bates(2023)]{angelopoulos2023gentle} Angelopoulos, A.~N. and Bates, S. (2023). Conformal prediction: a gentle introduction.
+\emph{Foundations and Trends in Machine Learning}, 16(4):494--591.
+
 \bibitem[Ansari et al.(2025)]{ansari2025} Ansari, A.~F., et al. (2025). Chronos-2: from
   univariate to universal forecasting. arXiv:2510.15821.
 \bibitem[Barber et al.(2021)]{barber2021limits} Barber, R.~F., Cand\`es, E.~J.,
@@ -665,6 +678,9 @@ law.
   Minimum Description Length Principle}. MIT Press.
 \bibitem[Guan(2023)]{guan2023localized} Guan, L. (2023). Localized conformal
   prediction: a generalized inference framework. \emph{JRSS-B} 85(2).
+\bibitem[Guo et al.(2017)]{guo2017} Guo, C., Pleiss, G., Sun, Y., and Weinberger, K.~Q. (2017). On calibration of modern neural networks.
+\emph{Proceedings of the 34th International Conference on Machine Learning}, PMLR 70:1321--1330.
+
 \bibitem[Izbicki et al.(2020)]{izbicki2020} Izbicki, R., Shimizu, G., and Stern,
   R. (2020). Flexible distribution-free conditional predictive bands using density
   estimators. \emph{AISTATS}, PMLR 108, 3068--3077.
