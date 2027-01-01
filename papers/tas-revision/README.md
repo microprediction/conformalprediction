@@ -1,0 +1,17 @@
+# TAS revision: Marginally Useful
+
+Revision of TAS-26-231, due 28 March 2027. It returns to the submitted paper's argument and adds the calibration-noise result.
+The early-stopping material stays in `papers/stopping` for a separate paper.
+
+- `marginally-useful.tex`, and `marginally-useful-anon.tex` for the blinded build. Run pdflatex three times.
+- `daily/check.py` recomputes the quoted numbers, tests the noise formula and the one-standard-error rule by simulation, and fails if the text disagrees.
+- `daily/stats.py` prints the tables. `daily/fig_noise.py` and `daily/fig_strength.py` draw Figures 2 and 3; `fig_gap.py` draws Figure 1.
+- `check_gap.py` checks the information-gap identity by grid integration.
+- `daily/noise.csv`, `coverage.csv`, `deciles.csv` hold per-series results; `panels.csv` summarises the public benchmark.
+
+## Rebuilding the forecasts
+
+`daily/forecast/` has the scripts as run. `get.py` downloads the FRED series, `lap.py` runs laplace, `run.py` runs Chronos-2, and `fmq.py` runs
+Timestral 209M, Moirai 2 small, t0-gamma and Toto 2 313m (`tx.py` runs TiRex-2). Chronos-Bolt and Chronos-3 use the loaders in
+`chronos_generations.py`. They need the skaters repository at commit 28365ac (branch `study/nn-orbit`), whose `benchmarks/arm_adapters.py` pins
+the checkpoint revisions. The stored forecasts (about 100 MB) are not in the repository; `build_daily.py` turns them into the csv files.

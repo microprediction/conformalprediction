@@ -1,0 +1,71 @@
+"""Recompute every number in Sections 4 and 5 and fail if the manuscript disagrees; test the two theorems by simulation.
+
+    python check.py
+"""
+import csv, os, sys
+import numpy as np
+from scipy.special import digamma
+from scipy.stats import spearmanr
+from calib import LEVELS, WINDOWS, L21
+from stats import C, LOSS, NAMES, HERE, rows, se2, slope
+TEX = ' '.join(open(f'{HERE}/../marginally-useful.tex').read().split()); bad = []; n = 0
+
+
+def want(s):
+    global n; n += 1
+    if ' '.join(s.split()) not in TEX: bad.append(s)
+
+
+f3 = lambda v: f'{v:.3f}' if round(v, 3) else '0.000'
+sg = lambda v, d: f'${v:+.{d}f}'
+# Table: loss by window
+for w in WINDOWS: want(f'{w} & ' .replace('64 &', '64  &') + f3(C[21, w]) + ' & ' + ' & '.join(f'${f3(LOSS[m, 21, w].mean())}\\pm{f3(se2(LOSS[m, 21, w]))}$' for m in NAMES))
+S = {m: slope(m, [(21, w) for w in WINDOWS]) for m in NAMES}; A = {m: slope(m, list(C)) for m in NAMES}; v = list(S.values())
+want(' & '.join(f'{s[0]:.2f}' for s in v)); want(' & '.join(f'({s[1]:.2f}, {s[2]:.2f})' for s in v)); want('{:.2f}, {:.2f}, {:.2f} and {:.2f}'.format(*[s[0] for s in v]))
+assert all(s[1] < 1 < s[2] for s in v); want('slopes are {:.2f} to {:.2f}, and each interval contains one'.format(min(s[0] for s in v), max(s[0] for s in v)))
+a = list(A.values()); want('slopes are {:.2f} to {:.2f}'.format(min(s[0] for s in a), max(s[0] for s in a))); assert min(s[4] for s in a) >= .965; want('squared correlation is at least 0.97')
+assert [m for m in NAMES if A[m][2] < 1] == ['laplace', 't0'], [(m, A[m][1:3]) for m in NAMES]
+W = [(LOSS[m, 21, 128] > 0).mean() for m in NAMES]; want(f'{100*min(W):.0f}\\% to {100*max(W):.0f}\\% of series are made worse'); assert all(abs(LOSS[m, 21, 500].mean()) < se2(LOSS[m, 21, 500]) for m in NAMES)
+want(f'from {f3(C[21,128])} to {f3(C[3,128])}, and it falls from {f3(LOSS["laplace",21,128].mean())} to {f3(LOSS["laplace",3,128].mean())}')
+# Table: coverage
+fell = []
+for m, name in NAMES.items():
+    c = [r for r in rows('coverage') if r['model'] == m]; r0, r1, r5 = (np.array([float(r[k]) for r in c]) for k in ('raw', 'w128', 'w500'))
+    want(' & '.join(f'{100*z.mean():.1f}\\%' for z in (r0, r1, r5)) + ' & ' + ' & '.join(sg(-LOSS[m, 21, w].mean(), 3) + '$' for w in (128, 500)))
+    i = abs(r1 - .9) < abs(r0 - .9); fell.append((LOSS[m, 21, 128][i] > 0).mean())
+want(f'fell in {100*min(fell):.0f}\\% to {100*max(fell):.0f}\\%')
+# Table: pretrained models
+T = {'bolt': 'Chronos-Bolt', 'chronos2': 'Chronos-2', 'chronos3': 'Chronos-3', 'timestral': 'Timestral', 'moirai2': 'Moirai 2', 't0': 't0-gamma', 'tirex2': 'TiRex-2', 'toto2': 'Toto 2'}
+D = {}
+for r in rows('deciles'): D.setdefault(r['model'], []).append(r)
+ref = np.array([float(r['loss']) for r in D['chronos2']])
+for m, d in D.items():
+    g = lambda k: np.array([float(r[k]) for r in d]); w1, w5 = g('w128'), g('w500')
+    want(f"& {100*g('below10').mean():.1f}\\% & {100*g('above90').mean():.1f}\\% & {sg(w1.mean(),2)}\\pm{se2(w1):.2f}$\\% & {sg(w5.mean(),2)}\\pm{se2(w5):.2f}$\\% & {100*(w5<0).mean():.0f}\\% \\\\"); want(T[m])
+    assert w1.mean() > se2(w1) and w5.mean() > -se2(w5), m; assert abs(np.median(g('loss') / ref) - 1) < .02, m
+m128 = [np.mean([float(r['w128']) for r in d]) for d in D.values()]; want(f'{min(m128):.1f}\\% to {max(m128):.1f}\\%')
+# benchmark panels
+P = [r for r in csv.DictReader(open(f'{HERE}/panels.csv')) if r['wrapper'] == 'roll']; x = lambda R: spearmanr([float(r['strength_median']) for r in R], [float(r['gain_mean']) for r in R])[0]
+want(f'${x(P):.2f}$, and ${x([r for r in P if "hourly" not in r["panel"]]):.2f}$ without the hourly set'); assert len(P) == 35
+top = max(P, key=lambda r: float(r['gain_mean'])); print('largest gain', top['panel'], top['base'], top['gain_mean']); want(f"{float(top['gain_mean']):.2f} nats, goes to AutoARIMA")
+for r in P:
+    if r['base'] == 'laplace' and r['panel'] == 'daily-econ': want(f"{100*float(r['share_worse']):.0f}\\% of 2{{,}}042"); assert r['n'] == '2042'
+    if r['base'] == 'laplace' and 'weekly' in r['panel']: want(f"${float(r['gain_mean']):.3f}\\pm{2*float(r['gain_se']):.3f}$")
+# quoted values of coverage errors, and the thresholds
+kl = lambda c, t=.9: c * np.log(c / t) + (1 - c) * np.log((1 - c) / (1 - t))
+for c in (.88, .85, .8): want(f'{kl(c):.3f}')
+for k in (128, 500): want(f'{100*np.sqrt(.09/(k+1)):.1f}')
+# Proposition (noise): closed form, simulation under a non-uniform p, and the bound on M
+rng = np.random.default_rng(0); N = 200; tau = np.r_[0, np.arange(1, 10) / 10, 1]; d = np.diff(tau)
+closed = (d * (digamma(N * d + 1) - digamma(N + 1) - np.log(d))).sum(); reps = 100000
+V = rng.beta(2, 1.5, (reps // 10, N - 1)); V.sort(1); from scipy.stats import beta
+b = np.c_[np.zeros(len(V)), V[:, (N * tau[1:-1]).round().astype(int) - 1], np.ones(len(V))]; p = np.diff(beta.cdf(b, 2, 1.5), axis=1)
+sim = (p * np.log(p / d)).sum(1); print(f'noise: closed {closed:.5f}, simulated {sim.mean():.5f} ± {2*sim.std()/len(sim)**.5:.5f}, (K-1)/2N {9/2/N:.5f}'); assert abs(sim.mean() - closed) < 4 * sim.std() / len(sim) ** .5
+M = (p * np.log(p / np.diff(b, axis=1))).sum(1).mean(); g = np.linspace(1e-6, 1 - 1e-6, 200001); q = beta.pdf(g, 2, 1.5); full = np.mean(np.where(q > 0, q * np.log(np.maximum(q, 1e-300)), 0)); assert 0 <= M <= full; print(f'repaired {M:.4f} <= KL {full:.4f}')
+# Corollary (one standard error): 2N * gain should approach k^2 - 1
+for t in (.9, .5):
+    N = 10000; out = []
+    for k in (0, 1, 2):
+        c = t + k * np.sqrt(t * (1 - t) / N); q = rng.beta(t * N, N - t * N, 4000000); e = np.where(q <= c, q * t / c, t + (q - c) * (1 - t) / (1 - c)); out.append(2 * N * (q * np.log(t / e) + (1 - q) * np.log((1 - t) / (1 - e))).mean())
+    print(f'level {t}: 2N x gain at 0, 1, 2 standard errors', np.round(out, 2), 'theory -1, 0, 3'); assert np.allclose(out, [-1, 0, 3], atol=.25)
+print(f'{n - len(bad)} of {n} quoted numbers agree'); [print('  NOT IN TEXT:', s) for s in bad]; sys.exit(bool(bad))
