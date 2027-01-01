@@ -53,10 +53,10 @@ any model, and carries a finite-sample guarantee \citep{vovk2005algorithmic,ange
 The models being wrapped have changed. Two developments have raised the standard of probabilistic modeling quickly. Large language models can now
 wield mathematical and statistical ideas, so a careful specification of the predictive distribution is within reach of anyone who asks for one.
 Foundation models embed those ideas directly in their weights. The time-series foundation models issue quantiles that were trained against a proper score on
-a very large collection of series \citep{ansari2025}. A remedy built for badly calibrated models is now applied to models that are close to
-calibrated as issued.
+a very large collection of series \citep{ansari2025}. It is a timely question whether a remedy built for badly
+calibrated models remains appropriate.
 
-Does split conformal prediction improve such a forecast or degrade it? We derive the change in log score and measure it on real
+Does split conformal prediction improve a forecast or degrade it? We derive the change in log score and measure it on real
 forecasts, and the two agree. Recalibrating repairs a forecaster's miscalibration and charges a fixed price for estimating the repair. On daily
 economic series, forecasters that are already close to calibrated pay the price and get little back. Foundation models are among them.
 
