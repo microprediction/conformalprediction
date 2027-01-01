@@ -1,4 +1,4 @@
-"""Figure 3: what rolling recalibration does to a forecaster, against how strong the forecaster is.
+"""Figure 4: what rolling recalibration does to a forecaster, against how strong the forecaster is.
 
     python fig_strength.py        # reads panels.csv, writes ../figures/fig_strength.pdf
 """

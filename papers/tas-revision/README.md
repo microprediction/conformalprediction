@@ -5,9 +5,10 @@ The early-stopping material stays in `papers/stopping` for a separate paper.
 
 - `marginally-useful.tex`, and `marginally-useful-anon.tex` for the blinded build. Run pdflatex three times.
 - `daily/check.py` recomputes the quoted numbers, tests the noise formula and the one-standard-error rule by simulation, and fails if the text disagrees.
-- `daily/stats.py` prints the tables. `daily/fig_noise.py` and `daily/fig_strength.py` draw Figures 2 and 3; `fig_gap.py` draws Figure 1.
+- `daily/stats.py` prints the tables. `daily/fig_noise.py` and `daily/fig_strength.py` draw Figures 2 and 4; `fig_gap.py` draws Figure 1.
 - `check_gap.py` checks the information-gap identity by grid integration.
 - `daily/wrappers.py` reruns the study under rolling split, NexCP, ACI and PID, and writes `wrappers.csv` and `wrapper_noise.csv`.
+- `daily/plane.py` writes `plane.csv`, and `daily/fig_plane.py` draws Figure 3, the coverage-score plane.
 - `daily/noise.csv`, `coverage.csv`, `deciles.csv` hold per-series results; `panels.csv` summarises the public benchmark.
 
 ## Rebuilding the forecasts

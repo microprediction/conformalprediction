@@ -53,7 +53,15 @@ the prediction plus or minus the $\lceil(n+1)\,0.9\rceil$-th smallest. If the he
 next outcome with probability at least 90\%, at any sample size and for any model \citep{vovk2005algorithmic,lei2018distribution}.
 \citet{achour2025} build such intervals around the forecasts of time-series foundation models.
 
-The guarantee concerns a set, and it averages over inputs. A forecast is usually judged by a proper score of the whole distribution
+It should go without saying that the split conformal guarantee is not in question. The danger lies solely in the interpretation of the guarantee when
+a user wants a conditional distributional prediction of the next outcome. The averaging takes place over both the input and the outcome, and that is
+not at all the usual notion of prediction. \citet{lei2014distribution} is one of many warnings about this in the literature, where it is stated that ``a good
+estimator must satisfy something more than marginal coverage''.
+
+Our point is not to persuade anyone against pragmatism. It is that there can be no free lunch, and that there is nothing sacred about the empirical
+distribution however practical it may prove as a first remediation.
+
+A forecast is usually judged by a proper score of the whole distribution
 \citep{gneiting2007strictly}. We take the most common one, the logarithmic score. The effect of the split conformal step then depends on what
 the forecaster reports afterwards, and there are three cases.
 
@@ -72,6 +80,9 @@ To our knowledge the conformal information gap identity, the calibration noise a
 
 \section{Coverage does not depend on the issued density}\label{sec:coverage}
 
+Marginal validity is not, on its own, evidence of a good method. We would argue that coverage and log-likelihood belong on separate axes, as the two
+separate things a forecaster reports.
+
 Let $\widehat\mu(x)$ be a point prediction and $f(\cdot\given x)$ the density a forecaster issues around it. Split conformal
 prediction with the absolute residual uses $\widehat\mu$ and the held-out outcomes. It never uses $f$. Two
 forecasters with the same $\widehat\mu$ therefore get the same interval and the same coverage at every level, however
@@ -83,11 +94,18 @@ $N(0,\sigma^2)$. Their intervals agree for every $\sigma$, and their expected lo
 \E\log\frac{\phi(Y)}{\sigma^{-1}\phi(Y/\sigma)}\;=\;\log\sigma+\tfrac12\big(\sigma^{-2}-1\big),
 \]
 where $\phi$ is the standard normal density. The difference grows without bound as $\sigma\to0$ or $\sigma\to\infty$. Coverage is therefore not evidence about the density.
-\citet{recht2024cover} makes the point informally, and it is the sense in which a calibrated forecaster need not be a skilful one
+
+This is nothing more than a formal version of a point numerous authors have been making informally. Perhaps the most blunt of these commentators is
+\citet{recht2024cover}, who writes that conformal validity ``almost invites you to use garbage prediction functions''. How could it be otherwise, when
+the density never entered the recipe in the first place? It is also the sense in which a calibrated forecaster need not be a skilful one
 \citep{dawid1982,fostervohra1998}.
 
-The interval and the log score grade different objects. From here on
-the forecaster reports the split conformal output as the forecast, and the log score grades that.
+Coverage error and proper-score performance are two coordinates, both potentially useful. Residual split conformal prediction moves a report horizontally,
+changing the set so that coverage error goes to zero and leaving the density, and hence the score, exactly where it was. A system reported by its
+coverage alone is a system reported by one coordinate of a two-coordinate quality.
+
+From here on the forecaster reports the split conformal output as the forecast, and the log score grades that. The move is then no longer exactly
+horizontal, and Section~\ref{sec:fm} shows it for real forecasters.
 
 \section{The conformal information gap}\label{sec:gap}
 
@@ -162,6 +180,13 @@ With one stratum and the signed residual $R=Y-\widehat\mu(X)$ the first term is 
 the error once the prediction is made. We call it the \emph{conformal information gap}. It is zero if and only if the score is independent of the input
 within strata. The identity is exact at a fixed calibration sample and involves no limit.
 
+A single-stratum scheme asserts that, once $\widehat\mu$ is fixed, one residual law fits everyone, which is to say that $R\perp X$. The gap is the
+relative entropy from the true residual experiment to the nearest such independence model, and one pays it whether or not one notices making it.
+
+A natural worry is that $\I(R;X)$ merely measures how badly $\widehat\mu$ fits. It does not. Take the Bayes-optimal location
+$\widehat\mu(x)=\E[Y\given X=x]$, which zeroes the conditional mean of $R$. Under heteroscedasticity the conditional law of the residual still
+varies, so $\I(R;X)>0$ in general.
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/fig_gap.pdf}
@@ -201,6 +226,10 @@ result therefore rest on different assumptions.
 The gap closes only by letting the input back in, through the score or the strata. Distributional conformal prediction
 \citep{chernozhukov2021distributional} scores by an estimated conditional rank. Its gap is $\I(W;X)$ for that rank, which is zero when the
 conditional estimate is right. The estimate removes the information loss, and the calibration step does not.
+
+The cheapest way to condition on the input is inside the conformal step itself, by replacing the plain residual with a normalized score
+$(y-\widehat\mu(x))/\widehat\sigma(x)$ \citep{lei2018distribution}. Whether one then calls the result conformal prediction or heteroscedastic modeling
+is a matter of labelling. The sharpness came from $\widehat\sigma$.
 
 Conformalized quantile regression, density-based, histogram and localized methods
 \citep{romano2019conformalized,izbicki2020,izbicki2022,sesia2021,guan2023localized,cauchois2021} also bring the input back before or
@@ -458,7 +487,12 @@ PID & 128 & 0.213 & 0.194 & 0.196 & 0.201 & 0.198 \\
 Table~\ref{tab:wrappers} shows that the losses again follow the noise. Over the sixteen combinations of wrapper and window, the slopes of measured loss on predicted noise are
 0.96, 1.05, 1.02 and 1.03 for the four forecasters, and the squared correlation is at least 0.98. The interval contains one for three of them. For Chronos-2 it is (1.01, 1.08).
 
-The adaptive wrappers differ from rolling split in one respect: their noise does not fade as the window grows. NexCP with decay 0.99 weights about 100 past errors however long the window, and its noise levels
+It is worth separating three distinct guarantees that the word conformal now spans. Split conformal prediction under exchangeability gives
+finite-sample marginal coverage. Adaptive conformal inference gives long-run, time-average coverage control under distribution shift. Online conformal
+methods under arbitrary shifts give regret-style or local-interval performance. None is the sharp predictive distribution now, for this step, that a
+proper score grades.
+
+The adaptive wrappers also differ from rolling split in their cost: their noise does not fade as the window grows. NexCP with decay 0.99 weights about 100 past errors however long the window, and its noise levels
 off near 0.05 nats. ACI pays about 0.11 nats at every window, and PID pays 0.17 to 0.23. Each of the three makes at least 78\% of series worse at every window, for every forecaster.
 
 \subsection{Foundation models}\label{sec:fm}
@@ -487,7 +521,19 @@ Positive changes are worse.}
 
 Several foundation models issue only deciles, so Table~\ref{tab:fm} compares them by quantile loss. The theory above is for the log score, and the
 same pattern appears. With 128 past errors every model gets worse, by 0.5\% to 0.9\%. With 500, none is clearly helped. Chronos-3, whose forecasts are
-too wide, comes closest. The seven have nearly the same loss, within 2\% of Chronos-2.
+too wide, comes closest.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig_plane.pdf}
+\caption{Seven foundation models on the coverage--score plane, before and after rolling split recalibration. The horizontal axis is the coverage of the interval
+between the 10\% and 90\% quantiles. The vertical axis is the quantile loss, as a geometric mean over series relative to Chronos-2 as issued.}
+\label{fig:plane}
+\end{figure}
+
+Figure~\ref{fig:plane} puts the seven on the coverage--score plane of Section~\ref{sec:coverage}. With 500 past errors the moves are mostly sideways.
+Coverage changes by up to 5.1 points, and loss by at most 0.22\%, against a spread of 8.0\% between the models. All seven end between 77.8\% and 78.9\% coverage, a little
+short of the nominal 80\%. With 128 past errors every model also moves toward higher loss, and 4 of the seven end further from nominal coverage than they started.
 
 A good model should behave this way. The correction a wrapper learns is a function of past data that the model can also be given. A
 model trained on a proper score can learn it. Once it has, $\KLop(p\,\|\,1)=0$ and recalibration is pure cost.
@@ -534,11 +580,15 @@ on weekly series, its weakest showing.
 \texttt{laplace} was built for daily economic series. It ranks first of seven there by log score, and it is made worse on 84\% of
 2{,}042 series. On weekly economic series it ranks sixth and gains $0.197\pm0.044$ nats on average.
 
+This is not special to forecasting. There are many well-used algorithms in classification, to pick one area, where the off-the-shelf outputs tend to be very
+poorly calibrated, and in those settings adding a conformal wrapper has real utility.
+
 Strength is only a tendency. The test is whether the miscalibration exceeds the noise \eqref{eq:noise}, and a strong forecaster that fails it by a wide margin will gain.
 
 \section{When coverage is the objective}\label{sec:when}
 
-Split conformal prediction is the right tool where the product is a set. The question is whether the loss depends on \emph{whether} the outcome lands in a region or on
+Coverage answers the question \emph{is the truth in this region?}, and in forecasting, to name one use, that is frequently not the question anyone was
+asking. Where it is the question, split conformal prediction is the right tool. The test is whether the loss depends on \emph{whether} the outcome lands in a region or on
 \emph{where} it lands. Screening with a guaranteed error rate, returning a shortlist that contains the answer 95\% of the time, and testing for
 anomalies are of the first kind. There the finite-sample guarantee is what is wanted, and no model-based interval offers the same
 assurance without assumptions.
@@ -546,7 +596,7 @@ assurance without assumptions.
 The two aims also combine. Any model, a Bayesian posterior predictive included, can supply the density, and a split conformal set can be reported beside it
 as a certificate. By Section~\ref{sec:coverage} this costs the density nothing. The cost arises when the certificate replaces or reshapes the forecast.
 
-We suggest three practical rules. Report a proper score as well as coverage, because coverage does not register the loss. Before recalibrating a forecast, compare its
+We suggest four practical rules. In the post-hoc setting considered here one should conformalize \emph{last}. Report a proper score as well as coverage, because coverage does not register the loss. Before recalibrating a forecast, compare its
 miscalibration with $(K-1)/2N$, or at one level compare the coverage error with one standard error. To go beyond what calibration can repair, model how the errors depend on
 the inputs.
 
@@ -556,6 +606,9 @@ Exact conditional coverage is impossible without distributional assumptions \cit
 split conformal prediction pools. The conformal information gap is what pooling costs when the pooled law is used as a forecast. The calibration noise is what
 repairing a forecast costs when only past errors are used. Together they account for the whole difference in log score
 between a forecaster, its recalibrated version and the best possible forecast.
+
+Nothing comes without a price. For a pooled split conformal forecast the price is the conformal information gap, and for a recalibrated forecast it is
+the calibration noise.
 
 \paragraph{Limitations.} Proposition~\ref{prop:noise} assumes i.i.d.\ transforms, and real errors drift. A long window then repairs the wrong miscalibration,
 which the noise does not count. The daily evidence covers one-step forecasts of series with many distinct values. Series in one database are related, so intervals over series

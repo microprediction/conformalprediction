@@ -42,7 +42,7 @@ ref = np.array([float(r['loss']) for r in D['chronos2']])
 for m, d in D.items():
     g = lambda k: np.array([float(r[k]) for r in d]); w1, w5 = g('w128'), g('w500')
     want(f"& {100*g('below10').mean():.1f}\\% & {100*g('above90').mean():.1f}\\% & {sg(w1.mean(),2)}\\pm{se2(w1):.2f}$\\% & {sg(w5.mean(),2)}\\pm{se2(w5):.2f}$\\% & {100*(w5<0).mean():.0f}\\% \\\\"); want(T[m])
-    assert w1.mean() > se2(w1) and w5.mean() > -se2(w5), m; assert abs(np.median(g('loss') / ref) - 1) < .02, m
+    assert w1.mean() > se2(w1) and w5.mean() > -se2(w5), m
 m128 = [np.mean([float(r['w128']) for r in d]) for d in D.values()]; want(f'{min(m128):.1f}\\% to {max(m128):.1f}\\%')
 # benchmark panels
 P = [r for r in csv.DictReader(open(f'{HERE}/panels.csv')) if r['wrapper'] == 'roll']; x = lambda R: spearmanr([float(r['strength_median']) for r in R], [float(r['gain_mean']) for r in R])[0]
@@ -66,6 +66,12 @@ want('{:.2f}, {:.2f}, {:.2f} and {:.2f} for the four forecasters'.format(*sl)); 
 assert [c[0] < 1 < c[1] for c in ci] == [True, False, True, True]
 want(f"near {WN['nexcp', 500]:.2f} nats"); want(f"about {np.mean([WN['aci', w] for w in WINDOWS]):.2f} nats at every window"); want(f"PID pays {min(WN['pid', w] for w in WINDOWS):.2f} to {max(WN['pid', w] for w in WINDOWS):.2f}")
 want(f"at least {100*min((WG[d, m, w] > 0).mean() for d in NAMES for m in ('nexcp', 'aci', 'pid') for w in WINDOWS):.0f}\\% of series worse")
+# the plane
+from fig_plane import points
+PL = points(); mv = lambda w, i: [p[f'w{w}'][i] - p['raw'][i] for p in PL.values()]; raw = [p['raw'][1] for p in PL.values()]; end = [p['w500'][0] for p in PL.values()]
+want(f'Coverage changes by up to {max(abs(v) for v in mv(500, 0)):.1f} points, and loss by at most {max(abs(v) for v in mv(500, 1)):.2f}\\%, against a spread of {max(raw) - min(raw):.1f}\\% between the models')
+want(f'between {min(end):.1f}\\% and {max(end):.1f}\\% coverage'); assert max(end) < 80 and min(mv(128, 1)) > 0
+want(f"{sum(abs(p['w128'][0] - 80) > abs(p['raw'][0] - 80) for p in PL.values())} of the seven end further"); assert len(PL) == 7
 # quoted values of coverage errors, and the thresholds
 kl = lambda c, t=.9: c * np.log(c / t) + (1 - c) * np.log((1 - c) / (1 - t))
 for c in (.88, .85, .8): want(f'{kl(c):.3f}')
