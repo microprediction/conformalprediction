@@ -401,7 +401,7 @@ and at least 20 distinct values among the last 64. Let $v_0,v_1,\dots$ be one se
 \[
 y_t=\log v_t-\log v_{t-1}
 \]
-when the series is positive, and $y_t=v_t-v_{t-1}$ otherwise. Before $y_t$ is seen, a forecaster issues a distribution function $F_t$ with density $f_t$. Its transform is
+when every value of the series is positive, and $y_t=v_t-v_{t-1}$ otherwise. Before $y_t$ is seen, a forecaster issues a distribution function $F_t$ with density $f_t$. Its transform is
 \[
 u_t=F_t(y_t).
 \]
@@ -414,7 +414,10 @@ The loss of a series is the mean of
 \[
 \log f_t(y_t)-\log\widehat f_t(y_t)
 \]
-over its last 64 changes, in nats. We use windows of 64, 128, 256 and 500, and every window is scored on the same 64 changes. Log densities are floored at $-20$.
+over its last 64 changes, in nats. We use windows of 64, 128, 256 and 500, and every window is scored on the same 64 changes. Log densities are floored at $-20$. The floor binds on fewer than 0.3\% of the scored changes, and without it no mean loss reported below moves by more than 0.008 nats.
+
+Both selection rules look at the whole series, so the panel is chosen in retrospect. Judged only on values before the stored forecasts, the transformation would differ for 1 series of 200 and
+5 would fail the distinct-values rule. Without those 5, no mean loss moves by more than 0.006 nats.
 
 The first forecaster is \texttt{laplace}, an online forecaster that weights chains of invertible transforms by likelihood \citep{cotton2026transforms}. It sees up to
 2{,}600 earlier changes. The others are foundation models, run without tuning on the preceding 128 changes. Three of them issue the 21 quantiles needed for a log score:
@@ -517,18 +520,18 @@ off near 0.05 nats. ACI pays about 0.11 nats at every window, and PID pays 0.17 
  & \multicolumn{2}{c}{outcomes} & \multicolumn{2}{c}{change in quantile loss} & series helped \\
 model & below 10\% & above 90\% & 128 & 500 & at 500 \\
 \midrule
-Chronos-Bolt & 11.2\% & 10.9\% & $+0.77\pm0.26$\% & $+0.10\pm0.14$\% & 42\% \\
-Chronos-2    & 11.0\% & 11.2\% & $+0.92\pm0.17$\% & $+0.22\pm0.10$\% & 32\% \\
-Chronos-3    & 7.4\% & 7.8\% & $+0.54\pm0.16$\% & $-0.10\pm0.17$\% & 52\% \\
-Timestral    & 10.0\% & 10.0\% & $+0.83\pm0.16$\% & $+0.08\pm0.11$\% & 30\% \\
-Moirai 2     & 9.9\% & 9.6\% & $+0.75\pm0.15$\% & $+0.13\pm0.07$\% & 31\% \\
-t0-gamma     & 9.6\% & 10.1\% & $+0.83\pm0.15$\% & $+0.23\pm0.14$\% & 26\% \\
-TiRex-2      & 11.8\% & 11.7\% & $+0.85\pm0.19$\% & $+0.16\pm0.13$\% & 35\% \\
-Toto 2       & 9.4\% & 10.1\% & $+0.84\pm0.18$\% & $+0.19\pm0.11$\% & 26\% \\
+Chronos-Bolt & 12.0\% & 11.3\% & $+0.77\pm0.26$\% & $+0.10\pm0.14$\% & 42\% \\
+Chronos-2    & 11.7\% & 11.7\% & $+0.92\pm0.17$\% & $+0.22\pm0.10$\% & 32\% \\
+Chronos-3    & 8.2\% & 8.1\% & $+0.54\pm0.16$\% & $-0.10\pm0.17$\% & 52\% \\
+Timestral    & 11.2\% & 10.7\% & $+0.83\pm0.16$\% & $+0.08\pm0.11$\% & 30\% \\
+Moirai 2     & 11.0\% & 10.2\% & $+0.75\pm0.15$\% & $+0.13\pm0.07$\% & 31\% \\
+t0-gamma     & 10.2\% & 10.8\% & $+0.83\pm0.15$\% & $+0.23\pm0.14$\% & 26\% \\
+TiRex-2      & 12.3\% & 12.2\% & $+0.85\pm0.19$\% & $+0.16\pm0.13$\% & 35\% \\
+Toto 2       & 10.8\% & 10.9\% & $+0.84\pm0.18$\% & $+0.19\pm0.11$\% & 26\% \\
 \bottomrule
 \end{tabular}
 \caption{Eight foundation models on the same 100 daily series. The loss is the mean quantile loss over the nine deciles, which all eight issue.
-Positive changes are worse.}
+Positive changes are worse. Every column is computed on the last 64 changes of each series.}
 \label{tab:fm}
 \end{table}
 

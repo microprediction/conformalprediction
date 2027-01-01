@@ -9,6 +9,7 @@ The early-stopping material stays in `papers/stopping` for a separate paper.
 - `check_gap.py` checks the information-gap identity by grid integration.
 - `daily/wrappers.py` reruns the study under rolling split, NexCP, ACI and PID, and writes `wrappers.csv` and `wrapper_noise.csv`.
 - `daily/plane.py` writes `plane.csv`, and `daily/fig_plane.py` draws Figure 3, the coverage-score plane.
+- `daily/sensitivity.py` writes `sensitivity.csv`: the losses without the floor on log densities, and on the series that pass the selection rules judged before the stored forecasts.
 - `daily/noise.csv`, `coverage.csv`, `deciles.csv` hold per-series results; `panels.csv` summarises the public benchmark.
 
 ## Rebuilding the forecasts

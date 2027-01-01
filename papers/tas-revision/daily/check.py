@@ -72,6 +72,19 @@ PL = points(); mv = lambda w, i: [p[f'w{w}'][i] - p['raw'][i] for p in PL.values
 want(f'Coverage changes by up to {max(abs(v) for v in mv(500, 0)):.1f} points, and loss by at most {max(abs(v) for v in mv(500, 1)):.2f}\\%, against a spread of {max(raw) - min(raw):.1f}\\% between the models')
 want(f'between {min(end):.1f}\\% and {max(end):.1f}\\% coverage'); assert max(end) < 80 and min(mv(128, 1)) > 0
 want(f"{sum(abs(p['w128'][0] - 80) > abs(p['raw'][0] - 80) for p in PL.values())} of the eight end further"); assert len(PL) == 8
+# sensitivity: floor and retrospective selection; tail rates on the scored block
+SR = rows('sensitivity'); SG = {}
+for r in SR: SG.setdefault((r['model'], int(r['window'])), []).append(r)
+smean = lambda c, key, sel=lambda r: True: np.mean([float(r[c]) for r in SG[key] if sel(r)])
+sdf = max(abs(smean('loss', q) - smean('loss_no_floor', q)) for q in SG); sdp = max(abs(smean('loss', q) - smean('loss', q, lambda r: r['passes_prefix_rule'] == '1')) for q in SG)
+shit = max(sum(int(r['floor_raw']) for r in SG[q]) / (64 * len(SG[q])) for q in SG); sid = {r['series']: r['passes_prefix_rule'] for r in SR}; sfail = sum(v == '0' for v in sid.values())
+want(f'fewer than {np.ceil(shit*1000)/10:.1f}\\% of the scored changes'); want(f'by more than {np.ceil(sdf*1000)/1000:.3f} nats.'); want(f"differ for {SR[0]['transform_differs_total']} series of {len(sid)}")
+want(f'{sfail} would fail the distinct-values rule'); want(f'Without those {sfail}, no mean loss moves by more than {np.ceil(sdp*1000)/1000:.3f} nats')
+assert all(abs(smean('loss', (m, w)) - LOSS[m, 21, w].mean()) < 1e-4 for m in NAMES for w in WINDOWS)
+PC = {}
+for r in rows('plane'):
+    if r['kind'] == 'deciles' and r['state'] == 'raw': PC[r['model'], r['series']] = float(r['coverage'])
+assert all(abs(float(r['below10']) + float(r['above90']) + PC[r['model'], r['series']] - 1) < 1e-4 for r in rows('deciles')), 'tails and central coverage use different windows'
 # quoted values of coverage errors, and the thresholds
 kl = lambda c, t=.9: c * np.log(c / t) + (1 - c) * np.log((1 - c) / (1 - t))
 for c in (.88, .85, .8): want(f'{kl(c):.3f}')

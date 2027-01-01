@@ -59,5 +59,5 @@ if __name__ == '__main__':
                 for w in WINDOWS:
                     r = np.clip((DL * (w + 1) - 1) / (w - 1), 0, 1)
                     row.append(100 * (q_loss(np.array([q_inverse(q[t], np.quantile(u[t-w:t], r)) for t in range(n - T, n)]), y[-T:]).mean() / base - 1))
-                A.writerow([m, ids[i], f'{base:.6g}', f'{(y <= q[:, 0]).mean():.5f}', f'{(y > q[:, 8]).mean():.5f}'] + [f'{v:.4f}' for v in row])
+                A.writerow([m, ids[i], f'{base:.6g}', f'{(y[-T:] <= q[-T:, 0]).mean():.5f}', f'{(y[-T:] > q[-T:, 8]).mean():.5f}'] + [f'{v:.4f}' for v in row])
     print('written')
