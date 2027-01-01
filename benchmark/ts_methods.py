@@ -2,7 +2,7 @@
 
 Two families:
   * Conformal-for-time-series. Reference implementations of the methods the
-    libraries omit (a Hedge ensemble of ACI radii, conformal-PID, NexCP/weighted) plus fixed split and
+    libraries omit (AgACI, a Hedge ensemble of ACI radii, conformal-PID, NexCP/weighted) plus fixed split and
     plain ACI. MAPIE's own EnbPI/ACI are run separately in run_timeseries.py so
     we also test the actual library.
   * Probabilistic baselines that model the conditional distribution directly
@@ -82,6 +82,64 @@ def aci(mu_hat, y, alpha, gamma=0.03, window=250, warm=None, **_):
         # infinite interval (a known wart); we keep it finite and note it in text.
         a_t = min(1 - 1e-3, max(1e-3, a_t + gamma * (alpha - err)))
         hist.append(abs(y[t] - mu_hat[t]))
+    return lo, hi
+
+
+def boa_pinball(y, experts, tau):
+    """Bernstein Online Aggregation (Wintenberger 2017) with the gradient trick, for the
+    pinball loss at level tau. A port of BOA.R in the OPERA package (Gaillard & Goude),
+    the implementation AgACI uses; test_agaci.py checks it against the R code.
+    experts is (T, K) and finite. Returns the (T,) online predictions and (T, K) weights."""
+    y = np.asarray(y, float); X = np.asarray(experts, float)
+    T, K = X.shape
+    V = np.zeros(K); Rreg = np.zeros(K)
+    pred = np.empty(T); W = np.empty((T, K))
+    for t in range(T):
+        w = np.ones(K)
+        nz = V > 0
+        if nz.any():
+            a = -0.5 * np.log(V[nz]) + Rreg[nz] / np.sqrt(V[nz])
+            e = np.exp(a - a.max())
+            w[nz] = nz.sum() * e / e.sum()
+        p = w / w.sum()
+        pred[t] = X[t] @ p; W[t] = p
+        grad = float(y[t] < pred[t]) - tau          # pinball gradient at the aggregate
+        r = grad * (pred[t] - X[t])                 # linearized instantaneous regret
+        V = V + 2.2 * r ** 2
+        nz = V > 0
+        Rreg[nz] += r[nz] - r[nz] ** 2 / np.sqrt(V[nz])
+    return pred, W
+
+
+def agaci(mu_hat, y, alpha, gammas=(0.005, 0.02, 0.05, 0.1, 0.2), window=250, warm=None, **_):
+    """AgACI (Zaffran et al. 2022, Algorithm 1): K ACI experts, one per gamma, with the
+    lower and upper bounds aggregated separately by BOA with the gradient trick, under
+    pinball loss at alpha/2 and 1 - alpha/2.
+
+    Infinite expert bounds are thresholded (their Line 5) at the largest absolute
+    residual seen so far. The paper imputes with the maximum over the test set, which
+    is not available online."""
+    T = len(y); K = len(gammas)
+    g = np.asarray(gammas, float); a = np.full(K, float(alpha))
+    hist = list(np.abs(warm)) if warm is not None else []
+    L = np.empty((T, K)); U = np.empty((T, K))
+    big = max(hist) if hist else 1.0
+    for t in range(T):
+        recent = np.sort(hist[-window:]) if len(hist) >= 10 else None
+        e = abs(y[t] - mu_hat[t])
+        for k in range(K):
+            if a[k] <= 0 or recent is None:
+                rk = np.inf
+            elif a[k] >= 1:
+                rk = 0.0
+            else:
+                rk = np.quantile(recent, 1 - a[k])
+            b = min(rk, big)
+            L[t, k] = mu_hat[t] - b; U[t, k] = mu_hat[t] + b
+            a[k] += g[k] * (alpha - (0.0 if e <= rk else 1.0))
+        hist.append(e); big = max(big, e)
+    lo, _w = boa_pinball(y, L, alpha / 2)
+    hi, _w = boa_pinball(y, U, 1 - alpha / 2)
     return lo, hi
 
 

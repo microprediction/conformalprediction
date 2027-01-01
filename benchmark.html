@@ -98,9 +98,9 @@
   <h1>Using conformal wrappers: a worked example</h1>
   <p class="subtitle">Do MAPIE, crepes, and the time-series conformal methods actually help? One controlled experiment on synthetic data.</p>
 
-  <p>The experiment runs the real libraries (<a href="https://github.com/scikit-learn-contrib/MAPIE">MAPIE</a>, <a href="https://github.com/henrikbostrom/crepes">crepes</a>) and our own short implementations of strong time-series methods (ACI, a Hedge-weighted ensemble of ACI radii, conformal&nbsp;PID, NexCP/weighted), plus MAPIE&rsquo;s EnbPI and ACI run online, against plain probabilistic baselines and, since the data are synthetic with a known law, a true oracle. Everyone is scored on conditional coverage, interval efficiency, and proper scores (interval/Winkler, CRPS), not marginal coverage alone.</p>
+  <p>The experiment runs the real libraries (<a href="https://github.com/scikit-learn-contrib/MAPIE">MAPIE</a>, <a href="https://github.com/henrikbostrom/crepes">crepes</a>) and our own short implementations of strong time-series methods (ACI, AgACI, a simpler Hedge-weighted ensemble of ACI radii, conformal&nbsp;PID, NexCP/weighted), plus MAPIE&rsquo;s EnbPI and ACI run online, against plain probabilistic baselines and, since the data are synthetic with a known law, a true oracle. Everyone is scored on conditional coverage, interval efficiency, and proper scores (interval/Winkler, CRPS), not marginal coverage alone.</p>
 
-  <p class="note">Code and full numbers: <a href="benchmark/README.md"><code>benchmark/</code></a>. Means over 5 seeds, target coverage 0.90; compare within each table, not across. The Hedge row is a simple symmetric ensemble and not AgACI (<a href="https://arxiv.org/abs/2202.07282">Zaffran et al. 2022</a>), which aggregates the lower and upper bounds separately by pinball loss; AgACI is not tested here. This is one synthetic experiment making one point, not a benchmark; for live time-series benchmarking see <a href="https://skaters.microprediction.org">skaters.microprediction.org</a>.</p>
+  <p class="note">Code and full numbers: <a href="benchmark/README.md"><code>benchmark/</code></a>. Means over 5 seeds, target coverage 0.90; compare within each table, not across. AgACI (<a href="https://arxiv.org/abs/2202.07282">Zaffran et al. 2022</a>) aggregates the lower and upper bounds separately by pinball loss with Bernstein Online Aggregation; our port of that step matches the OPERA code the authors used. Until January 2027 this page labelled the Hedge row AgACI, which was wrong and undersold it. This is one synthetic experiment making one point, not a benchmark; for live time-series benchmarking see <a href="https://skaters.microprediction.org">skaters.microprediction.org</a>.</p>
 
   <h2>Time series under drift</h2>
   <figure>
@@ -117,6 +117,7 @@
       <tr><td>EWMA-vol Gaussian</td><td class="fam-prob">prob</td><td>0.89</td><td>0.81</td><td>0.03</td><td>6.92</td><td>0.92</td></tr>
       <tr><td>conformal PID</td><td class="fam-cp">cp</td><td>0.90</td><td>0.82</td><td>0.01</td><td>7.00</td><td>–</td></tr>
       <tr><td>ACI</td><td class="fam-cp">cp</td><td>0.90</td><td>0.83</td><td>0.01</td><td>7.00</td><td>–</td></tr>
+      <tr><td>AgACI</td><td class="fam-cp">cp</td><td>0.91</td><td>0.84</td><td>0.01</td><td>7.01</td><td>–</td></tr>
       <tr><td>true σ on <em>biased</em> μ̂</td><td class="fam-oracle">oracle</td><td>0.82</td><td>0.70</td><td>0.12</td><td>7.02</td><td>0.92</td></tr>
       <tr><td>NexCP (weighted)</td><td class="fam-cp">cp</td><td>0.90</td><td>0.72</td><td>0.03</td><td>7.06</td><td>–</td></tr>
       <tr><td>Hedge over ACI radii</td><td class="fam-cp">cp</td><td>0.86</td><td>0.78</td><td>0.06</td><td>7.15</td><td>–</td></tr>
@@ -150,7 +151,7 @@
 
   <h2>What this one example shows</h2>
   <ol>
-    <li>Adaptive wrappers behave well here. CQR and crepes normalized/CPS reach near-oracle interval score and good conditional coverage; ACI and conformal PID recover coverage under drift where fixed split collapses. None of these is a straw man.</li>
+    <li>Adaptive wrappers behave well here. CQR and crepes normalized/CPS reach near-oracle interval score and good conditional coverage; ACI, AgACI and conformal PID recover coverage under drift where fixed split collapses. None of these is a straw man.</li>
     <li>But the adaptivity comes from the conditional model, not the conformal step. The sharpest tell: raw quantile-GBR with <em>no conformal at all</em> (6.52) ties conformalized quantile regression (6.51). Vanilla split conformal matches a static Gaussian (the static-Gaussian rows are in the <a href="benchmark/README.md">README</a> tables). The conformal layer supplies the finite-sample marginal certificate; the sharpness comes from the model it wraps.</li>
     <li>A plain probabilistic model keeps pace on the proper score and returns a full distribution. An EWMA-vol Gaussian matches the conformal repairs on interval score (6.92 vs ~7.0); crepes CPS gets competitive CRPS because it is doing conditional distribution estimation.</li>
     <li>The author&rsquo;s own forecaster behaves no differently. <code>thinking_fast_and_slow</code>, a <a href="https://github.com/microprediction/timemachines">timemachines</a> skater that blends two EMAs into an adaptive predictive mean and standard deviation, lands at near-oracle CRPS (0.86) and the best non-oracle interval score (6.57). Conformalizing it changes nothing for the better: a fair adaptive (normalized) wrap re-levels coverage to 90% at an identical score (6.58), while a naive split-conformal wrap on the drifting series collapses to 60%. The value was already in the density it estimates, not in the conformal step.</li>
