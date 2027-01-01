@@ -1,4 +1,4 @@
-"""Figure 2: what rolling recalibration does to a forecaster, against how strong the forecaster is.
+"""Figure 3: what rolling recalibration does to a forecaster, against how strong the forecaster is.
 
     python fig_strength.py        # reads panels.csv, writes ../figures/fig_strength.pdf
 """
@@ -16,7 +16,7 @@ SHORT = {"daily-econ": "daily econ.", "daily-price": "daily prices", "monthly-ec
          "weekly-econ": "weekly", "m4-hourly-econ": "hourly"}
 GROUPS = [("foundation models", "#257de0", "o"), ("laplace", "#f47230", "D"), ("AutoARIMA", "#00b894", "s")]
 OFFSET = {("laplace", "daily-econ"): (-10, 7, "right"), ("laplace", "daily-price"): (-9, -12, "right"),
-          ("laplace", "monthly-econ"): (-8, 4, "right"), ("AutoARIMA", "m4-hourly-econ"): (7, 5, "left")}
+          ("laplace", "monthly-econ"): (0, 8, "center"), ("AutoARIMA", "m4-hourly-econ"): (7, 5, "left")}
 SKIP = {("AutoARIMA", "daily-price")}                 # sits in the cluster at the right edge
 OFF_SCALE = ("AutoARIMA", "weekly-econ")
 
@@ -43,6 +43,8 @@ ax.set_ylim(-0.11, 0.25)
 ax.annotate(f"AutoARIMA, weekly: off scale at ({float(off['strength_median']):.2f}, +{float(off['gain_mean']):.2f})".replace("(-", "($-$"),
             (-0.262, 0.243), xytext=(-0.243, 0.226), fontsize=8, color="#333333",
             arrowprops={"arrowstyle": "->", "color": "#333333"})
+for y, va, label in ((0.007, "bottom", "\u2191 helped by split\n    conformal prediction"), (-0.009, "top", "\u2193 harmed by split\n    conformal prediction")):
+    ax.text(-0.262, y, label, va=va, ha="left", fontsize=8.5, color="#191919")
 ax.legend(loc="upper right")
 fig.savefig(os.path.join(HERE, "..", "figures", "fig_strength.pdf"))
 if "PREVIEW" in os.environ:

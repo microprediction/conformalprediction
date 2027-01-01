@@ -51,6 +51,21 @@ top = max(P, key=lambda r: float(r['gain_mean'])); print('largest gain', top['pa
 for r in P:
     if r['base'] == 'laplace' and r['panel'] == 'daily-econ': want(f"{100*float(r['share_worse']):.0f}\\% of 2{{,}}042"); assert r['n'] == '2042'
     if r['base'] == 'laplace' and 'weekly' in r['panel']: want(f"${float(r['gain_mean']):.3f}\\pm{2*float(r['gain_se']):.3f}$")
+# four wrappers
+WN = {(r['wrapper'], int(r['window'])): float(r['noise']) for r in rows('wrapper_noise')}; WG = {}
+for r in rows('wrappers'): WG.setdefault((r['model'], r['wrapper'], int(r['window'])), []).append(-float(r['gain']))
+WG = {k: np.array(v) for k, v in WG.items()}
+for m in ('roll', 'nexcp', 'aci', 'pid'):
+    for w in (128, 500): want(f'& {w} & {WN[m, w]:.3f} & ' + ' & '.join(f'{WG[d, m, w].mean():.3f}' for d in NAMES) + ' \\\\')
+    assert all(abs(WG[d, 'roll', w].mean() - LOSS[d, 21, w].mean()) < 1e-4 for d in NAMES for w in WINDOWS)
+kk = list(WN); xx = np.array([WN[k] for k in kk]); rg = np.random.default_rng(0); sl = []; r2 = []; ci = []
+for d in NAMES:
+    Mx = np.stack([WG[(d,) + k] for k in kk], 1); sl.append(np.polyfit(xx, Mx.mean(0), 1)[0]); r2.append(np.corrcoef(xx, Mx.mean(0))[0, 1] ** 2)
+    ci.append(np.percentile([np.polyfit(xx, Mx[rg.integers(0, len(Mx), len(Mx))].mean(0), 1)[0] for _ in range(4000)], [2.5, 97.5]))
+want('{:.2f}, {:.2f}, {:.2f} and {:.2f} for the four forecasters'.format(*sl)); want(f'at least {np.floor(min(r2)*100)/100:.2f}. The interval contains one for three'); want('For Chronos-2 it is ({:.2f}, {:.2f})'.format(*ci[1]))
+assert [c[0] < 1 < c[1] for c in ci] == [True, False, True, True]
+want(f"near {WN['nexcp', 500]:.2f} nats"); want(f"about {np.mean([WN['aci', w] for w in WINDOWS]):.2f} nats at every window"); want(f"PID pays {min(WN['pid', w] for w in WINDOWS):.2f} to {max(WN['pid', w] for w in WINDOWS):.2f}")
+want(f"at least {100*min((WG[d, m, w] > 0).mean() for d in NAMES for m in ('nexcp', 'aci', 'pid') for w in WINDOWS):.0f}\\% of series worse")
 # quoted values of coverage errors, and the thresholds
 kl = lambda c, t=.9: c * np.log(c / t) + (1 - c) * np.log((1 - c) / (1 - t))
 for c in (.88, .85, .8): want(f'{kl(c):.3f}')
