@@ -598,17 +598,6 @@ poorly calibrated, and in those settings adding a conformal wrapper has real uti
 
 Strength is only a tendency. The test is whether the miscalibration exceeds the noise \eqref{eq:noise}, and a strong forecaster that fails it by a wide margin will gain.
 
-\section{When coverage is the objective}\label{sec:when}
-
-Coverage answers the question \emph{is the truth in this region?}, and in forecasting, to name one use, that is frequently not the question anyone was
-asking. Where it is the question, split conformal prediction is the right tool. The test is whether the loss depends on \emph{whether} the outcome lands in a region or on
-\emph{where} it lands. Screening with a guaranteed error rate, returning a shortlist that contains the answer 95\% of the time, and testing for
-anomalies are of the first kind. There the finite-sample guarantee is what is wanted, and no model-based interval offers the same
-assurance without assumptions.
-
-The two aims also combine. Any model, a Bayesian posterior predictive included, can supply the density, and a split conformal set can be reported beside it
-as a certificate. By Section~\ref{sec:coverage} this costs the density nothing. The cost arises when the certificate replaces or reshapes the forecast.
-
 \section{Conclusion}\label{sec:discussion}
 
 In theory, and here in practice, split conformal prediction helps a badly calibrated model and hurts a good one. The repair is worth the miscalibration it removes, and it costs the
@@ -617,6 +606,12 @@ close to calibrated pays and gets little back, and the foundation models we test
 
 Neither outcome touches the conformal information gap. Nothing comes without a price, and the price of an unconditional guarantee is what the inputs
 say about the errors.
+
+None of this detracts from split conformal prediction where coverage is the objective. Coverage answers the question \emph{is the truth in this
+region?} Screening with a guaranteed error rate, returning a shortlist that contains the answer 95\% of the time, and testing for anomalies ask
+exactly that, and there the finite-sample guarantee is what is wanted. In forecasting, to name one use, that is frequently not the question anyone
+was asking. Even there a split conformal set can be reported beside any density as a certificate, and by Section~\ref{sec:coverage} this costs the
+density nothing. The cost arises when the certificate replaces or reshapes the forecast.
 
 The simple idea inherent in conformal prediction comes with costs, and we have made them explicit. How best to trade them against its benefits is a
 finer question. One can reasonably expect modeling quality to rise extremely quickly. Large language models can either design more nuanced adjustments
