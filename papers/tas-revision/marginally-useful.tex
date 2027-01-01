@@ -99,7 +99,7 @@ so informally \citep{recht2024cover}, and it is the sense in which a calibrated 
 \citep{dawid1982,fostervohra1998}.
 
 Nothing is wrong with the interval. It grades a different object from the log score. From here on
-the forecaster reports the conformal output as the forecast, and the log score grades that.
+the forecaster reports the split conformal output as the forecast, and the log score grades that.
 
 \section{What calibration cannot reach}\label{sec:gap}
 
@@ -129,7 +129,7 @@ has expectation $\KLop(P_V\,\|\,Q)$.
 \end{proof}
 
 The lemma is standard \citep{cover2006elements}. In universal coding it splits redundancy into dependence and mismatch
-\citep{clarke1990,grunwald2007}. Applied to a conformal scheme it gives the following.
+\citep{clarke1990,grunwald2007}. Applied to a split conformal scheme it gives the following.
 
 \begin{proposition}[Conformal information gap]\label{prop:gap}
 Fix the training data and the calibration sample, and let $(X,Y)$ be an independent test pair. Suppose
@@ -387,7 +387,7 @@ t0-gamma  & 88.0\% & 88.6\% & 88.8\% & $-0.060$ & $+0.001$ \\
 Table~\ref{tab:cov} puts the two measures side by side. Recalibration moves the coverage of the three foundation models toward 90\%, and at 128 past
 errors it lowers the log score of all four forecasters. The same holds within series. At 128 past errors, among the
 series whose coverage came closer to 90\%, the log score still fell in 86\% to 89\%. A user who monitored coverage would
-conclude that the conformal step had worked.
+conclude that split conformal prediction had worked.
 
 \subsection{Where recalibration pays}\label{sec:pays}
 
@@ -409,12 +409,12 @@ Strength is a tendency, and \eqref{eq:noise} is the test. A strong forecaster th
 
 \section{When coverage is the objective}\label{sec:when}
 
-None of this counts against conformal prediction where the product is a set. Ask whether the loss depends on \emph{whether} the outcome lands in a region or on
+None of this counts against split conformal prediction where the product is a set. Ask whether the loss depends on \emph{whether} the outcome lands in a region or on
 \emph{where} it lands. Screening with a guaranteed error rate, returning a shortlist that contains the answer 95\% of the time, and testing for
 anomalies are of the first kind. There the finite-sample guarantee is what is wanted, no proper score of a density is at stake, and no model-based interval offers the same
 assurance without assumptions.
 
-The two aims also combine. Any model, a Bayesian posterior predictive included, can supply the density, and a conformal set can be reported beside it
+The two aims also combine. Any model, a Bayesian posterior predictive included, can supply the density, and a split conformal set can be reported beside it
 as a certificate. By Section~\ref{sec:coverage} this costs the density nothing. The cost arises when the certificate replaces or reshapes the forecast.
 
 Three practical rules follow. Report a proper score as well as coverage, since coverage does not register the loss. Before recalibrating a forecast, compare its
@@ -424,7 +424,7 @@ the inputs.
 \section{Discussion}\label{sec:discussion}
 
 Exact conditional coverage is impossible without distributional assumptions \citep{lei2014distribution,barber2021limits}, which is one reason
-conformal methods pool. The conformal information gap says what pooling costs when the pooled law is used as a forecast. The calibration noise says what
+split conformal prediction pools. The conformal information gap says what pooling costs when the pooled law is used as a forecast. The calibration noise says what
 repairing a forecast costs when only past errors are used. Between them they account for the whole difference in log score
 between a forecaster, its recalibrated version and the best possible forecast.
 
