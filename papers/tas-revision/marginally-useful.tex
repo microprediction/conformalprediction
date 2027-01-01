@@ -36,24 +36,29 @@
 \maketitle
 
 \begin{abstract}
-Conformal prediction pools a forecaster's past errors and ignores what the inputs say about them. The cost in log score is the
-mutual information between error and input, which we call the conformal information gap. More calibration data does not reduce it.
-Calibration can repair a miscalibrated forecast, but estimating the repair has a cost of its own, which we give in closed
-form and which is the same for every forecaster. On daily economic series, the losses of four forecasters rise one for one with
-that cost, to within sampling error. Seven time-series foundation models all get worse when recalibrated from 128 past errors, and none is
-clearly helped by 500.
+Does split conformal prediction improve a probabilistic forecast or degrade it? We derive the change in log score and compare it with what happens to real
+forecasts. In theory, the change is the miscalibration repaired less an estimation cost, which we give in closed form and which is the same for every
+forecaster. In practice, on daily economic series, the losses of four forecasters rise one for one with the predicted cost, to
+within sampling error. Seven time-series foundation models all get worse when recalibrated from 128 past errors, and none is clearly helped by 500.
+What calibration never recovers, however much data it has, is what the inputs say about the errors. We call that loss the conformal information gap, and it is the mutual
+information between the two.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
 
-A forecaster who issues a predictive distribution is often advised to add a conformal step. Fit a model, compute a
+Does split conformal prediction improve a probabilistic forecast or degrade it? This paper answers in theory, then measures the answer on real forecasts, and the two agree.
+In theory, recalibrating at 21 levels from 128 past errors costs any forecaster 0.073 nats of log score, less whatever miscalibration it repairs. On daily
+economic series four forecasters, three of them foundation models, lose between 0.056 and 0.070. With 500 past errors the predicted cost is 0.020, and the average change
+is indistinguishable from zero.
+
+The split conformal recipe is simple. Fit a model, compute a
 score for each of $n$ held-out outcomes, for instance the absolute error, and quote the prediction plus or minus the
 $\lceil(n+1)\,0.9\rceil$-th smallest. If the held-out and future points are exchangeable, the interval covers the
 next outcome with probability at least 90\%, at any sample size and for any model \citep{vovk2005algorithmic,lei2018distribution}.
 \citet{achour2025} build such intervals around the forecasts of time-series foundation models.
 
 The guarantee concerns a set, and averages over inputs. A forecast is usually judged by something else, a proper
-score of the whole distribution \citep{gneiting2007strictly}. This paper works out what the conformal step does to the
+score of the whole distribution \citep{gneiting2007strictly}. This paper works out what split conformal prediction does to the
 most common one, the logarithmic score. Everything depends on which of three things the forecaster reports afterwards.
 
 \begin{enumerate}
@@ -72,13 +77,11 @@ value of a coverage error is quadratic in the error, so small errors are worth v
 estimating the correction is fixed. For a single level the two balance when the coverage error equals one standard error
 of the calibration sample's own coverage (Corollary~\ref{cor:onese}).
 
-Section~\ref{sec:evidence} tests this on daily economic series. Plotted against the predicted noise, the measured
-loss from recalibrating should rise with slope one. Across four windows the slopes for four forecasters are
-0.91, 1.02, 1.05 and 1.05.
-With 128 past errors, seven foundation models all get worse on average. With 500, none is clearly helped.
+Section~\ref{sec:evidence} makes the comparison. Plotted against the predicted noise, the measured loss should rise with slope one. Across four windows the slopes for four
+forecasters are 0.91, 1.02, 1.05 and 1.05. Seven foundation models all get worse on average with 128 past errors, and with 500 none is clearly helped.
 
 The ingredients are classical, and we credit them as they arise. New here, as far as we know, are the exact identity
-for the whole class of frozen conformal schemes, the distribution-free noise and the break-even rule, and the evidence that
+for the whole class of frozen split conformal schemes, the distribution-free noise and the break-even rule, and the evidence that
 together they account for what happens to real forecasters.
 
 \section{Coverage does not see the density}\label{sec:coverage}
@@ -215,7 +218,7 @@ Apply Proposition~\ref{prop:gap} with score $F_x(y)$ and one stratum, first with
 So recalibrating \emph{can} improve the log score of a miscalibrated forecaster. The most it can gain is $\KLop(p\,\|\,1)$, which
 \citet{rumack2022} identified as the negative entropy of the transforms. The other term is the price of not knowing $p$.
 
-Conformal methods estimate the correction from order statistics, and for these the price can be computed. Take levels
+Split conformal prediction estimates the correction from order statistics, and the price can then be computed. Take levels
 $0=\tau_0<\tau_1<\dots<\tau_K=1$, let $\delta_j=\tau_j-\tau_{j-1}$ and $N=n+1$, and suppose each $N\tau_j$ is an integer. Let $b_j$ be
 the $N\tau_j$-th smallest of $U_1,\dots,U_n$, with $b_0=0$ and $b_K=1$. The correction sends $b_j$ to $\tau_j$ and is linear in between,
 so $h=\delta_j/(b_j-b_{j-1})$ on the $j$-th bin. Let $P_j$ be the probability, given the calibration sample, that a new $U$ falls in

@@ -27,6 +27,7 @@ a = list(A.values()); want('slopes are {:.2f} to {:.2f}'.format(min(s[0] for s i
 assert [m for m in NAMES if A[m][2] < 1] == ['laplace', 't0'], [(m, A[m][1:3]) for m in NAMES]
 W = [(LOSS[m, 21, 128] > 0).mean() for m in NAMES]; want(f'{100*min(W):.0f}\\% to {100*max(W):.0f}\\% of series are made worse'); assert all(abs(LOSS[m, 21, 500].mean()) < se2(LOSS[m, 21, 500]) for m in NAMES)
 want(f'from {f3(C[21,128])} to {f3(C[3,128])}, and it falls from {f3(LOSS["laplace",21,128].mean())} to {f3(LOSS["laplace",3,128].mean())}')
+L = [LOSS[m, 21, 128].mean() for m in NAMES]; want(f'costs any forecaster {f3(C[21,128])} nats'); want(f'lose between {f3(min(L))} and {f3(max(L))}'); want(f'the predicted cost is {f3(C[21,500])}')
 # Table: coverage
 fell = []
 for m, name in NAMES.items():
