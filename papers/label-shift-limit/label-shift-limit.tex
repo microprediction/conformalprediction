@@ -1,0 +1,215 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[round]{natbib}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Leb}{\mathrm{Leb}}
+
+\title{Exact Coverage under Label Shift:\\ an Unbounded Ratio Forces Infinite Sets}
+\author{Peter Cotton}
+\date{Working note, 1 January 2027}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Suppose outcomes are drawn from one distribution in the calibration data and from a
+reweighted version of it at test time, and the weight is a known function of the outcome. If
+that weight grows without bound in a tail, then every method with exact distribution-free
+coverage $1-\alpha$ returns a set of infinite length with probability at least $1-\alpha$, at
+every sample size. This is a limit on all methods and not only on weighted conformal
+prediction. Dropping the test point's weight keeps the sets finite, and we bound the coverage
+this gives up by $(1-\alpha)$ times the expected share of the largest weight.
+\end{abstract}
+
+\section{Setup}
+
+Calibration cases $Z_i=(X_i,Y_i)$, $i=1,\dots,n$, are independent draws from a distribution
+$P$ on $\mathcal X\times\R$. The test case $(X,Y)$ is an independent draw from the target
+\begin{equation}\label{eq:tilt}
+  dP^{r}(x,y)=\frac{r(y)}{\E_P[r(Y)]}\,dP(x,y),
+\end{equation}
+where $r:\R\to(0,\infty)$ is continuous and known. Since $r$ depends on $y$ alone, $P$ and
+$P^r$ share the law of $X$ given $Y$, which is label shift. An exponential tilt
+$r(y)=e^{\beta y}$ is the standard example. Write $\rho(y)=r(y)/\E_P[r(Y)]$ for the normalized
+ratio.
+
+A method maps the calibration cases and the test input to a set $\hat C(X)\subseteq\R$. It may
+be randomized, and it may use $r$. It is \emph{exactly valid} if
+\begin{equation}\label{eq:valid}
+  \Prob\big(Y\in\hat C(X)\big)\ge 1-\alpha
+  \qquad\text{for every $P$ with $\E_P[r(Y)]<\infty$.}
+\end{equation}
+The probability averages over the calibration cases and the test case. Weighted conformal
+prediction with the candidate's own weight included is exactly valid
+\citep{tibshirani2019conformal}. For the exponential tilt with a Gaussian score,
+\citet{choi2026conformal} shows that its set contains a half-line for every dataset, and that
+the version people would use in practice, which drops the candidate's weight, loses the
+finite-sample guarantee. We ask whether another method could do better.
+
+\section{No exactly valid method escapes}
+
+\begin{theorem}\label{thm:lower}
+Let $\hat C$ be exactly valid. Fix any $P$ with $\E_P[r(Y)]<\infty$ and any distribution $Q$ on
+$\mathcal X$. If the calibration cases are drawn from $P$ and, independently, $X\sim Q$, then for
+every $y\in\R$
+\begin{equation}\label{eq:lower}
+  \Prob\big(y\in\hat C(X)\big)\;\ge\;1-\alpha-2\sqrt{\frac{\alpha n}{\rho(y)}} .
+\end{equation}
+If moreover $r(y)\to\infty$ as $y\to\infty$ or as $y\to-\infty$, then
+$\Prob\big(\Leb(\hat C(X))=\infty\big)\ge 1-\alpha$.
+\end{theorem}
+
+\begin{proof}
+For $0<\varepsilon\le1$ let $P_\varepsilon=(1-\varepsilon)P+\varepsilon\,(Q\otimes\delta_y)$.
+Under the target $P_\varepsilon^{r}$ the added component has mass
+\[
+  m=\frac{\varepsilon\rho(y)}{1-\varepsilon+\varepsilon\rho(y)},
+  \qquad\text{so}\qquad \frac1m\le 1+\frac{1}{\varepsilon\rho(y)} .
+\]
+Let $p_\varepsilon$ be the probability that $y\in\hat C(X)$ when the calibration cases come from
+$P_\varepsilon$ and $X\sim Q$. Validity under $P_\varepsilon$ gives
+$1-\alpha\le(1-m)+m\,p_\varepsilon$, that is, $p_\varepsilon\ge1-\alpha/m$. With probability
+$(1-\varepsilon)^n\ge1-n\varepsilon$ none of the $n$ calibration cases comes from the added
+component, so replacing $P_\varepsilon$ by $P$ changes the probability by at most
+$n\varepsilon$. Hence
+\[
+  \Prob\big(y\in\hat C(X)\big)\ge 1-\alpha-\frac{\alpha}{\varepsilon\rho(y)}-n\varepsilon .
+\]
+Take $\varepsilon=\sqrt{\alpha/(n\rho(y))}$. If this exceeds $1$ then the right side of
+\eqref{eq:lower} is negative and there is nothing to prove.
+
+For the second claim suppose $r\to\infty$ in the right tail. Given $\eta>0$ choose $a$ so that the
+right side of \eqref{eq:lower} is at least $1-\alpha-\eta$ for all $y\ge a$. Let $f_T$ be the
+fraction of $[a,a+T]$ that lies in $\hat C(X)$. By Fubini, $\E[f_T]\ge1-\alpha-\eta$ for every
+$T$. On the event that $\hat C(X)$ has finite length, $f_T\to0$. Since $0\le f_T\le1$, dominated
+convergence gives $1-\alpha-\eta\le\Prob(\Leb(\hat C(X))=\infty)$. Let $\eta\to0$. The left tail
+is the same.
+\end{proof}
+
+Taking $Q$ to be the target distribution of $X$ gives the statement for a real test input. The
+constant $1-\alpha$ cannot be raised, because returning $\R$ with probability $1-\alpha$ and the
+empty set otherwise is exactly valid.
+
+\begin{remark}[Where the trouble starts]
+The bound is positive once $\rho(y)>4\alpha n/(1-\alpha)^2$, which is about $0.49\,n$ at
+$\alpha=0.1$. Weighted conformal prediction accepts every outcome whose score exceeds all the
+calibration scores as soon as
+$\rho(y)>\frac{\alpha}{1-\alpha}\sum_i\rho(Y_i)$, and the sum has mean $n$, so this is about
+$0.11\,n$. The two agree in order. Under an exponential tilt the forced region therefore begins
+at a distance that grows only like $\log(n)/\beta$, and more calibration data pushes it outward
+without removing it.
+\end{remark}
+
+\begin{remark}[Densities]
+The proof puts an atom at $y$. If \eqref{eq:valid} is required only for $P$ with a density in
+$y$, spread the added component uniformly over a short interval and let the interval shrink.
+Then \eqref{eq:lower} holds for almost every $y$, and the conclusion about length is unchanged.
+\end{remark}
+
+\begin{remark}[Bounded ratios]
+If $r\le M$ the obstruction disappears. Weighted conformal prediction with a score whose
+sublevel sets are bounded returns a bounded set whenever
+$\sum_i r(Y_i)>\frac{1-\alpha}{\alpha}M$, and the probability of this tends to one as $n$ grows.
+Clipping the ratio moves a problem from one side of this line to the other, at the cost of being
+valid for a different target.
+\end{remark}
+
+\section{What dropping the test weight costs}
+
+Write $W_i=r(Y_i)$ for $i\le n$, and let $(X_{n+1},Y_{n+1})$ be the test case and
+$W_{n+1}=r(Y_{n+1})$. Let $S_i=s(X_i,Y_i)$ for a score fixed in advance. The calibration-only
+rule uses
+\[
+  \hat q=\inf\Big\{t:\ \sum_{i\le n}W_i\mathbf 1\{S_i\le t\}\ge(1-\alpha)\sum_{i\le n}W_i\Big\}
+\]
+and reports $\{y:s(X_{n+1},y)\le\hat q\}$. It is finite whenever the score's sublevel sets are.
+
+\begin{proposition}\label{prop:slack}
+The calibration-only rule satisfies
+\[
+  \Prob(S_{n+1}\le\hat q)\;\ge\;1-\alpha-(1-\alpha)\,
+  \E\!\left[\frac{\max_{i\le n+1}W_i}{\sum_{i\le n+1}W_i}\right].
+\]
+\end{proposition}
+
+\begin{proof}
+Condition on the unordered collection of the $n+1$ cases and let $T$ be the sum of their
+weights. Case $j$ is the test case with probability $W_j/T$ \citep{tibshirani2019conformal}. Let
+$J$ be the set of $j$ that would be missed if $j$ were the test case. If $J$ is empty there is
+nothing to prove. Otherwise let $j\in J$ have the smallest score in $J$. Being missed means that
+the other cases with scores below $S_j$ carry weight at least $(1-\alpha)(T-W_j)$. None of those
+cases is in $J$. So the weight of $J$ is at most
+$T-(1-\alpha)(T-W_j)=\alpha T+(1-\alpha)W_j$. Divide by $T$ and average.
+\end{proof}
+
+If the tilt is unknown but is assumed to lie in a set, and the reported set contains the
+calibration-only set at the true tilt, the same bound applies. That covers the envelope
+construction of \citet{choi2026conformal}, where a sharper finite-sample theory for the
+calibration-only quantile is listed as future work.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & $\beta$ & guaranteed & score $|y|$ & score $y$ & score $-y$\\
+\midrule
+50 & 0.5 & 0.850 & 0.886 & 0.883 & 0.897\\
+50 & 1.0 & 0.785 & 0.857 & 0.856 & 0.895\\
+300 & 0.5 & 0.889 & 0.895 & 0.894 & 0.901\\
+300 & 1.0 & 0.865 & 0.890 & 0.891 & 0.900\\
+300 & 1.5 & 0.812 & 0.863 & 0.863 & 0.901\\
+\bottomrule
+\end{tabular}
+\caption{Coverage of the calibration-only rule at $\alpha=0.1$ when $Y\sim N(0,1)$ in the
+calibration data and $r(y)=e^{\beta y}$. ``Guaranteed'' is the bound of
+Proposition~\ref{prop:slack}. Simulated with $40{,}000$ calibration samples per row
+(\texttt{check.py}).}
+\end{table}
+
+\section{Related work}
+
+The perturbation argument is a familiar one. Without restrictions on $P$, coverage at every
+input forces infinite expected length \citep{lei2014distribution,barber2021limits}.
+\citet{qiu2023prediction} show that under an \emph{unknown} covariate shift a valid set must
+contain almost any outcome with nonzero probability. Here the shift is known exactly and the
+coverage is only marginal, and the unbounded ratio alone is enough. That an infinite weight at
+the test point produces an infinite weighted conformal set is noted by
+\citet{tibshirani2019conformal} and \citet{lei2021conformal}. \citet{wang2026weight} study
+clipping under covariate shift. In a search made for this note we did not find
+Theorem~\ref{thm:lower} or Proposition~\ref{prop:slack} stated elsewhere.
+
+\begin{thebibliography}{9}
+\bibitem[Barber et~al.(2021)]{barber2021limits} Barber, R.~F., Cand\`es, E.~J., Ramdas, A. and
+  Tibshirani, R.~J. (2021). The limits of distribution-free conditional predictive inference.
+  \emph{Information and Inference} 10(2), 455--482.
+\bibitem[Choi(2026)]{choi2026conformal} Choi, S. (2026). Conformal Bayes under continuous label
+  shift: sensitivity analysis and the limits of exact validity. arXiv:2609.27976.
+\bibitem[Lei and Cand\`es(2021)]{lei2021conformal} Lei, L. and Cand\`es, E.~J. (2021). Conformal
+  inference of counterfactuals and individual treatment effects. \emph{Journal of the Royal
+  Statistical Society, Series B} 83(5), 911--938.
+\bibitem[Lei and Wasserman(2014)]{lei2014distribution} Lei, J. and Wasserman, L. (2014).
+  Distribution-free prediction bands for non-parametric regression. \emph{Journal of the Royal
+  Statistical Society, Series B} 76(1), 71--96.
+\bibitem[Qiu et~al.(2023)]{qiu2023prediction} Qiu, H., Dobriban, E. and Tchetgen Tchetgen, E.
+  (2023). Prediction sets adaptive to unknown covariate shift. \emph{Journal of the Royal
+  Statistical Society, Series B} 85(5), 1680--1705.
+\bibitem[Tibshirani et~al.(2019)]{tibshirani2019conformal} Tibshirani, R.~J., Barber, R.~F.,
+  Cand\`es, E.~J. and Ramdas, A. (2019). Conformal prediction under covariate shift.
+  \emph{Advances in Neural Information Processing Systems} 32. arXiv:1904.06019.
+\bibitem[Wang and Goel(2026)]{wang2026weight} Wang, J. and Goel, S. (2026). Weight clipping for robust
+  conformal inference under unbounded covariate shifts. arXiv:2605.02072.
+\end{thebibliography}
+\end{document}
