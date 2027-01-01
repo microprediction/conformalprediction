@@ -158,15 +158,17 @@
   averaging the two scores does what Section 6.1 says it does, on the findings the paper actually
   reports. It does not.</p>
 
-  <h2>What the certificate constrains</h2>
+  <h2 id="nogo">What the certificate constrains</h2>
 
   <p>Split conformal prediction with a score \(s\) and \(n\) calibration points gives, for an
-  exchangeable test pair,</p>
+  exchangeable test pair and scores that are almost surely distinct (or have ties broken by independent
+  randomization),</p>
 
   $$1-\alpha \;\le\; \mathbb{P}\big(Y \in C(X)\big) \;\le\; 1-\alpha + \frac{1}{n+1}.$$
 
-  <p>That is the whole of the guarantee. It is one number, the average coverage, and it holds for
-  every score function. The sets themselves, and therefore their sizes, depend on the score. The mean
+  <p>The lower bound needs no condition on ties and holds for every score function. The upper bound does
+  need it: if every score is zero, the ordinary rule covers with probability one. That is the whole of
+  the guarantee. It is one number, the average coverage. The sets themselves, and therefore their sizes, depend on the score. The mean
   size is a sum of inclusion rates,</p>
 
   $$\mathbb{E}|C(X)| = \sum_{y=1}^{K} \mathbb{P}\big(y \in C(X)\big),$$

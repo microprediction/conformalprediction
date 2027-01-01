@@ -101,7 +101,7 @@
 
   <div class="canvas-box med demo"><canvas id="race"></canvas></div>
 
-  <p class="note">What runs here is the histogram form of the paper&rsquo;s construction (Definitions 27&ndash;33); the fully conformal version of Theorem&nbsp;31 differs in its randomized tie-handling and carries a stronger small-sample validity property. Note the coverage readout: throughout the race, at every \(n\), the histogram system&rsquo;s 90% band covers at 90%. Validity never waited on consistency; sharpness is what arrives slowly. The cell-width multiplier shows the bind: wider cells fill faster but adapt less, narrower cells adapt faster but sit empty.</p>
+  <p class="note">What runs here is the histogram form of the paper&rsquo;s construction (Definitions 27&ndash;33); the fully conformal version of Theorem&nbsp;31 carries a stronger small-sample validity property. Exact validity is a property of the randomized system: with \(N\) training labels in the cell, \(r\) of them below \(y\), and an independent \(\tau\sim U(0,1)\), the value \((r+\tau)/(N+1)\) is exactly uniform, so the 90% band covers at exactly 90% on average at every \(n\). The coverage readout uses that randomized value on one training set and 4,000 test points, so it lands near 90%, not on it. The curves fix \(\tau=\tfrac12\) to have something to draw; that version is not exact (with one label in the cell its 90% band always covers). Validity never waited on consistency; sharpness is what arrives slowly. The cell-width multiplier shows the bind: wider cells fill faster but adapt less, narrower cells adapt faster but sit empty.</p>
 
   <h2>Isn&rsquo;t this just a regression tree?</h2>
 

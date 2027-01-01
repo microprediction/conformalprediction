@@ -3,7 +3,8 @@
 //  (1) M labs each run split conformal once on their own n calibration points.
 //      Lab-level realized coverage is the k-th order statistic of n uniforms,
 //      k = ceil((n+1)(1−α)), so across labs it is exactly Beta(k, n+1−k)
-//      (Vovk 2012), whatever the score distribution.
+//      (Vovk 2012), whatever the score distribution, for i.i.d. continuous
+//      scores. Exchangeability alone fixes the mean, not the Beta law.
 //  (2) What that wobble costs: quote "miss insurance" at premium α+s and an
 //      informed counterparty accepts only when your draw came up short
 //      (true miss rate p > α+s). Expected concession per posted contract is

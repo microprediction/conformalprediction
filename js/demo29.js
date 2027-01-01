@@ -1,6 +1,6 @@
 // Demo 29 — Just a transform. The fence-post rank map, interpolated, is an
 // invertible univariate monotone transform: exact at its retained knots on
-// exchangeable input whatever the law, within one knot cell of calibrated
+// exchangeable, almost surely distinct input, within one knot cell of calibrated
 // everywhere, and convergent to the oracle Gaussianizer Phi^{-1}(F(y)).
 // Panel 1 draws the implemented map against the oracle. Panel 2 draws the
 // calibration of the probability-scale output U = Phi(m(Y)) on fresh draws,
@@ -133,7 +133,7 @@ function draw() {
   const us = new Float64Array(M);
   for (let i = 0; i < M; i++) us[i] = normCdf(m(D.sample(rng)));
   us.sort();
-  const levels = zs.map(normCdf);
+  const levels = zs.map((z) => normCdf(z));
   const ecdf = (u) => {
     let lo = -1, hi = M;
     while (hi - lo > 1) {
@@ -172,12 +172,10 @@ function draw() {
     const u = i / 400;
     midMiss = Math.max(midMiss, Math.abs(ecdf(u) - u));
   }
-  setRO([
-    String(levels.length),
-    fmt(dmax, 3),
-    fmt(knotMiss, 3),
-    fmt(midMiss, 3),
-  ]);
+  setRO("retained knots", String(levels.length));
+  setRO("largest retained cell Δ", fmt(dmax, 3));
+  setRO("worst miss at a knot", fmt(knotMiss, 3));
+  setRO("worst miss between knots", fmt(midMiss, 3));
 }
 
 const distRow = document.createElement("div");

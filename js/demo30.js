@@ -204,13 +204,11 @@ function draw() {
   ]);
 
   const last = (a) => a[a.length - 1];
-  setRO([
-    fmt(last(track.stop), 3),
-    fmt(last(track.through), 3),
-    fmt(last(track.without), 3),
-    fmt(last(track.through) - last(track.stop), 3),
-    fmt(last(track.through) - last(track.without), 3),
-  ]);
+  setRO("stop at the map", fmt(last(track.stop), 3));
+  setRO("refit through the map", fmt(last(track.through), 3));
+  setRO("same refit, no map", fmt(last(track.without), 3));
+  setRO("through − stop", fmt(last(track.through) - last(track.stop), 3));
+  setRO("through − without", fmt(last(track.through) - last(track.without), 3));
 }
 
 slider(ctrls, { label: "warp exponent γ", min: 1.0, max: 2.5, step: 0.1, value: state.gamma, fmt: (v) => v.toFixed(1) },

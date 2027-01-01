@@ -219,8 +219,9 @@ for lam in np.sort(lambdas):                              # strict -> permissive
   <h2>Interval recipes (conformal only re-levels)</h2>
   <p>You can also wrap a point predictor in a band. Useful, but be clear about the division of
   labour: the band&rsquo;s width comes from the model, conformal only fixes the coverage level.
-  The <a href="benchmark.html">worked example</a> shows a conformal step leaving a proper score
-  untouched.</p>
+  The <a href="benchmark.html">worked example</a> shows conformal steps leaving the interval score of an
+  already calibrated model about where it was. If the base band is miscalibrated, re-levelling can
+  improve that score; it cannot add information about which inputs are harder.</p>
 
   <h3>Regression intervals (split conformal)</h3>
 <pre><code>import numpy as np
@@ -245,7 +246,7 @@ hi_m = GradientBoostingRegressor(loss="quantile", alpha=1 - alpha / 2).fit(X_tr,
 # conformity = how far the truth falls outside the predicted band, on calibration
 s = np.maximum(lo_m.predict(X_cal) - y_cal, y_cal - hi_m.predict(X_cal))
 n = len(s); k = int(np.ceil((n + 1) * (1 - alpha)))
-q = np.sort(s)[k - 1]
+q = np.inf if k &gt; n else np.sort(s)[k - 1]                 # infinite band when n &lt; 1/alpha - 1
 lo = lo_m.predict(X_test) - q
 hi = hi_m.predict(X_test) + q                            # adaptive width, exact marginal coverage
 </code></pre>

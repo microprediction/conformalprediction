@@ -83,7 +83,7 @@
 
   <p class="tag">Demonstration</p>
   <h1>Just a transform</h1>
-  <p class="subtitle">The heart of conformal prediction is a univariate monotone map, exact at its knots on any exchangeable input.</p>
+  <p class="subtitle">The heart of conformal prediction is a univariate monotone map, exact at its knots on any exchangeable input without ties.</p>
 
   <p>Strip split conformal prediction to its moving parts and three remain: a model, a scalar residual, and the fence-post rank map
   $$E_n(r) \;=\; \frac{1 + \#\{i \le n : R_i \le r\}\,}{n+1}.$$
@@ -98,7 +98,7 @@
     <div class="controls" id="controls"></div>
   </div>
 
-  <p>The left panel is the transform against the oracle \(\Phi^{-1}(F(y))\) it estimates. The right panel is the entire finite-sample content of conformal prediction, seen from the transform side: draw fresh values from the same law, push them through the map, and plot the distribution of \(U = \Phi(z)\). At every retained knot the curve pins the diagonal, whatever the input distribution, because on exchangeable input the rank of a fresh point among \(n+1\) is uniform. Between knots the excursion is bounded by the largest retained cell, shaded. Cut the knots to four and the certificate coarsens exactly as the shading widens; raise them and it tightens. Calibration is priced in resolution, and nothing else about the input law matters.</p>
+  <p>The left panel is the transform against the oracle \(\Phi^{-1}(F(y))\) it estimates. The right panel is the entire finite-sample content of conformal prediction, seen from the transform side: draw fresh values from the same law, push them through the map, and plot the distribution of \(U = \Phi(z)\). At every retained knot the curve pins the diagonal, whatever the continuous input distribution, because on exchangeable, almost surely distinct input the rank of a fresh point among \(n+1\) is uniform. That is an average over calibration sets. The panel shows one set, so its curve misses the knots by sampling error of order \(1/\sqrt n\), which the readout reports; resample to see it move. Ties break the average too: if every value is zero the map sends the fresh point to 1 every time, and randomizing tied labels does not help an interpolated map, since equal values stay equal. The bound then carries an extra term for the size of the tied block, worked out in the grammar paper below. Between knots the excursion is bounded by the largest retained cell, shaded. Cut the knots to four and the certificate coarsens exactly as the shading widens; raise them and it tightens. Calibration is priced in resolution, and, ties aside, nothing else about the input law matters.</p>
 
   <h2>Why this demotion is useful</h2>
 
@@ -107,7 +107,7 @@
   <p>The object is also old. Plotting positions of the form \(i/(n+1)\) are Weibull&rsquo;s; ranks-to-normal-scores is van der Waerden; Vovk&rsquo;s conformal predictive systems made the map emit a distribution function; the same interpolated transform was reinvented as recently as 2022 as a data-preprocessing tool. What the transform view adds is not the object but the freedom: nothing obliges a forecaster to stop at it. Its output is a coordinate system, and whatever structure the model missed is easier to fit in those coordinates &mdash; which is <a href="/demos/30-past-the-stop.html">the next demonstration</a>.</p>
 
   <div class="takeaway">
-    <p>Takeaway. Conformal prediction, at heart, is one univariate monotone transform with a certificate attached at its output. The certificate is exact at the retained knots on any exchangeable input, degrades by at most one knot cell in between, and does not travel: not into the tails, not through later fitting, not into a proper score. Treat the map as a library member beside location, scale, links, and autoregressions, and the question stops being whether to be conformal. It becomes where in the chain, if anywhere, this particular transform earns its place.</p>
+    <p>Takeaway. Conformal prediction, at heart, is one univariate monotone transform with a certificate attached at its output. The certificate is exact at the retained knots on any exchangeable input without ties, degrades by at most one knot cell in between, and does not travel: not into the tails, not through later fitting, not into a proper score. Treat the map as a library member beside location, scale, links, and autoregressions, and the question stops being whether to be conformal. It becomes where in the chain, if anywhere, this particular transform earns its place.</p>
   </div>
 
   <p class="note">The transform view, its typing rules, and the measurements behind it are developed in the grammar paper in <a href="/papers/">papers &amp; notes</a>, with the operator implemented in the <a href="https://github.com/microprediction/skaters">skaters</a> library. Heritage: Weibull plotting positions, van der Waerden normal scores, Vovk et al.&rsquo;s conformal predictive systems (<a href="https://link.springer.com/article/10.1007/s10994-018-5755-8">2019</a>), and the Redistributor of Harar et al. (<a href="https://arxiv.org/abs/2210.14219">2022</a>).</p>

@@ -246,6 +246,13 @@
   </table>
   </div>
 
+  <p>A correction to the split-conformal and lookup-table rows, which have not been rerun. The script
+  that produced them took the lower endpoint one order statistic too high, so in a cell with \(n\)
+  residuals they cover up to \(1/(n+1)\) less than they should. That is negligible for the
+  pooled and per-sensor rows and could reach about two points in the smallest cells, which hold fifty residuals, so part of the
+  \(-2.2\) in the selected row may be ours and not the method&rsquo;s. The script is fixed in the
+  repository; the numbers above predate the fix.</p>
+
   <p>The laplace rows are the only ones that cover at the nominal level, and they score worst. Warm-up
   is not the reason: on a 40-sensor subset, starting laplace 135 steps or 27,000 steps before the
   test slice scores 55 to 57 either way, and its score by week is flat from the first week. Sixty

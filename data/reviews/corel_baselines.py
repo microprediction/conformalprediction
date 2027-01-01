@@ -67,6 +67,11 @@ def cq(v, level):
     k = min(int(np.ceil((n + 1) * level)), n)
     return v[k - 1]
 
+def cq_lo(v, level):
+    """lower endpoint: floor((n+1)*level)-th order statistic; the ceiling rule is only for the upper tail"""
+    v = np.sort(v[np.isfinite(v)]); k = int(np.floor((len(v)+1)*level + 1e-9))
+    return -np.inf if k < 1 else v[k-1]
+
 def ewma_past(X, hl, mask=None):
     """EWMA of X along axis 0 using only rows strictly before each row (causal, one-step lag)."""
     lam = 0.5 ** (1 / hl)
@@ -93,10 +98,10 @@ lo_q, hi_q = alpha / 2, 1 - alpha / 2
 q = cq(absR[cal_rows].ravel(), 1 - alpha)
 results.append(score(-q * np.ones((len(test_rows), N)), q * np.ones((len(test_rows), N)), test_rows, 'SCP symmetric |r| (global)'))
 # 2. split conformal, two-sided signed
-ql, qh = cq(sgnR[cal_rows].ravel(), lo_q), cq(sgnR[cal_rows].ravel(), hi_q)
+ql, qh = cq_lo(sgnR[cal_rows].ravel(), lo_q), cq(sgnR[cal_rows].ravel(), hi_q)
 results.append(score(ql * np.ones((len(test_rows), N)), qh * np.ones((len(test_rows), N)), test_rows, 'SCP two-sided signed (global)'))
 # 3. per-node SCP two-sided (node-wise quantiles, no time adaptation)
-ql = np.array([cq(sgnR[cal_rows, j], lo_q) for j in range(N)]); qh = np.array([cq(sgnR[cal_rows, j], hi_q) for j in range(N)])
+ql = np.array([cq_lo(sgnR[cal_rows, j], lo_q) for j in range(N)]); qh = np.array([cq(sgnR[cal_rows, j], hi_q) for j in range(N)])
 results.append(score(np.tile(ql, (len(test_rows), 1)), np.tile(qh, (len(test_rows), 1)), test_rows, 'SCP two-sided per node'))
 
 # model selection slice: last 10% of calibration rows, like CoRel's val_len
@@ -105,7 +110,7 @@ nval = int(0.1 * len(cal_rows)); fit_rows, val_rows = cal_rows[:-nval], cal_rows
 def scaled(name, S, center=None, select_on_val=True):
     """interval = center + [q_lo, q_hi] * S, with q's conformal quantiles of (r-center)/S on fit rows."""
     Z = (sgnR - (0 if center is None else center)) / S
-    ql, qh = cq(Z[fit_rows].ravel(), lo_q), cq(Z[fit_rows].ravel(), hi_q)
+    ql, qh = cq_lo(Z[fit_rows].ravel(), lo_q), cq(Z[fit_rows].ravel(), hi_q)
     c = 0 if center is None else center[test_rows]
     return score(c + ql * S[test_rows], c + qh * S[test_rows], test_rows, name)
 

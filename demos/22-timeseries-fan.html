@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <title>The time-series fan — Conformal Prediction</title>
-<meta name="description" content="Serial dependence in the calibration scores moves both moments of realized coverage: the mean by a vanishing tax, the dispersion by a permanent long-run-variance factor. Drag the autocorrelation and watch the fan shift and widen." />
+<meta name="description" content="Serial dependence in the calibration scores moves both moments of realized coverage against the stationary law: the mean by a vanishing tax, the dispersion by a permanent long-run-variance factor. Drag the autocorrelation and watch the fan shift and widen." />
 <meta property="og:image" content="https://conformalprediction.net/og.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://conformalprediction.net/og.png" />
@@ -87,9 +87,11 @@
   <h1>The time-series fan</h1>
   <p class="subtitle">Dependence charges the certificate twice: a mean tax that vanishes with \(n\), and a fan inflation that does not.</p>
 
-  <p>Calibration scores are a stationary Gaussian AR(1) segment on the uniform scale: \(X_t=\phi X_{t-1}+\sqrt{1-\phi^2}\,\varepsilon_t\), \(U_t=\Phi(X_t)\), so every \(U_t\) is exactly Uniform(0,1) and \(\phi\) controls only the serial dependence. The conformal threshold is \(U_{(k)}\), \(k=\lceil(1-\alpha)(n+1)\rceil\), and the realized coverage against the stationary law is \(c=U_{(k)}\). Each control change re-runs the Monte Carlo: thousands of calibration segments, one \(c\) each.</p>
+  <p>Calibration scores are a stationary Gaussian AR(1) segment on the uniform scale: \(X_t=\phi X_{t-1}+\sqrt{1-\phi^2}\,\varepsilon_t\), \(U_t=\Phi(X_t)\), so every \(U_t\) is exactly Uniform(0,1) and \(\phi\) controls only the serial dependence. The conformal threshold is \(U_{(k)}\), \(k=\lceil(1-\alpha)(n+1)\rceil\), and the realized coverage against the stationary law is \(c=U_{(k)}\): the chance of covering a fresh draw that is independent of the calibration segment, such as a point far in the future or another copy of the series. Each control change re-runs the Monte Carlo: thousands of calibration segments, one \(c\) each.</p>
 
-  <p>Two things move as you drag \(\phi\). The mean of \(c\) drifts slightly &mdash; that is the coverage tax, bounded by \(\min_\tau\{\tau/(n+1)+2\beta(\tau)\}\) and shrinking as you raise \(n\). The variance of the fan inflates by the long-run-variance factor \(\sigma^2_{\mathrm{LR}}/(\alpha(1-\alpha))\) of the sub-threshold indicator process, its width by the square root of that factor &mdash; and stays inflated no matter how large \(n\) gets. The <a href="/papers/fan/">fan note</a> derives the factor; the <a href="/papers/two-prices/">two-prices note</a> adds the third charge, the sharpness rent, which no calibration data reduces either.</p>
+  <p>Two things move as you drag \(\phi\). The mean of \(c\) drifts down, and the drift shrinks as you raise \(n\). The variance of the fan inflates by the long-run-variance factor \(\sigma^2_{\mathrm{LR}}/(\alpha(1-\alpha))\) of the sub-threshold indicator process, its width by the square root of that factor &mdash; and stays inflated no matter how large \(n\) gets. The <a href="/papers/fan/">fan note</a> derives the factor; the <a href="/papers/two-prices/">two-prices note</a> adds the third charge, the sharpness rent, which no calibration data reduces either.</p>
+
+  <p>The <em>next</em> observation is a different target, because it remembers the end of the calibration segment. Given the last state \(X_n\), its coverage is \(c_{\mathrm{next}}=\Phi\big((\Phi^{-1}(U_{(k)})-\phi X_n)/\sqrt{1-\phi^2}\big)\), and the average of that is what the Barber&ndash;Pananjady bound \(\min_\tau\{\tau/(n+1)+2\beta(\tau)\}\) on <a href="19-dependence-tax.html">the dependence tax</a> concerns. The readout gives both means. At \(\phi=0.95\), \(n=80\), they are about 0.80 and 0.86: the shared history helps the next step. The fan drawn here is the stationary one.</p>
 
   <div class="demo">
     <div class="canvas-box tall"><canvas id="fan"></canvas></div>
@@ -98,7 +100,7 @@
   </div>
 
   <div class="takeaway">
-    <p>Takeaway. Raise \(n\) at fixed \(\phi\): the mean walks back to \(1-\alpha\) while the ratio of the dependent fan&rsquo;s width to the iid Beta fan&rsquo;s width holds steady. Dependence presents three separate charges: a vanishing mean tax (<a href="19-dependence-tax.html">the dependence tax</a>), this permanent fan inflation, and a permanent <a href="/papers/two-prices/">sharpness rent</a>. Only the first is reduced by more calibration data.</p>
+    <p>Takeaway. Raise \(n\) at fixed \(\phi\): the mean walks back to \(1-\alpha\) while the ratio of the dependent fan&rsquo;s width to the iid Beta fan&rsquo;s width holds steady. Dependence presents three separate charges: a mean shift that vanishes with \(n\) (smaller for the next step than for an independent draw, see <a href="19-dependence-tax.html">the dependence tax</a>), this permanent fan inflation, and a permanent <a href="/papers/two-prices/">sharpness rent</a>. Only the first is reduced by more calibration data.</p>
   </div>
 
   <div class="prevnext">

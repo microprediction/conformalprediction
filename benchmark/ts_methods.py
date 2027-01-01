@@ -2,7 +2,7 @@
 
 Two families:
   * Conformal-for-time-series. Reference implementations of the methods the
-    libraries omit (AgACI, conformal-PID, NexCP/weighted) plus fixed split and
+    libraries omit (a Hedge ensemble of ACI radii, conformal-PID, NexCP/weighted) plus fixed split and
     plain ACI. MAPIE's own EnbPI/ACI are run separately in run_timeseries.py so
     we also test the actual library.
   * Probabilistic baselines that model the conditional distribution directly
@@ -85,10 +85,14 @@ def aci(mu_hat, y, alpha, gamma=0.03, window=250, warm=None, **_):
     return lo, hi
 
 
-def agaci(mu_hat, y, alpha, gammas=(0.005, 0.02, 0.05, 0.1, 0.2), window=250,
+def hedge_aci(mu_hat, y, alpha, gammas=(0.005, 0.02, 0.05, 0.1, 0.2), window=250,
           eta=2.0, warm=None, **_):
-    """Aggregated ACI (Zaffran et al. 2022): a Hedge aggregation over ACI experts
-    with different learning rates, weights updated by their interval-score loss."""
+    """Hedge aggregation over ACI experts with different learning rates: one shared
+    weight vector on symmetric radii, updated by interval-score loss.
+
+    This is NOT AgACI (Zaffran et al. 2022), which aggregates the lower and upper
+    bounds separately, each by its own pinball loss, with Bernstein Online
+    Aggregation and the gradient trick."""
     T = len(y); K = len(gammas)
     a = np.full(K, alpha)
     w = np.ones(K) / K

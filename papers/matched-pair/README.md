@@ -1,4 +1,4 @@
-# The matched pair: two worlds split conformal cannot tell apart
+# The matched pair: two worlds split conformal on raw residuals cannot tell apart
 
 Working notes, 2026-08-20. Not a paper yet.
 
@@ -10,9 +10,10 @@ Fix nu. Two data-generating processes for the residual R:
 - **World B.** sigma^2(X) ~ InvGamma(nu/2, nu/2), R = sigma(X) * eps with eps ~ N(0,1).
   Marginally R ~ t_nu, by the scale-mixture representation of the t.
 
-The pooled residual law is **identical**, so the calibration scores, the conformal
+With the score |R|, the pooled residual law is **identical**, so the calibration scores, the conformal
 quantile q-hat, the prediction sets and the marginal coverage are identical in law.
-Split conformal has no output that distinguishes the two worlds.
+Split conformal with that score has no output that distinguishes the two worlds. A score
+scaled by sigma(X) does distinguish them.
 
 The information gap is 0 in World A and, in World B,
 

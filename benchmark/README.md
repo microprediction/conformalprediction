@@ -21,7 +21,7 @@ python run_tabular.py        # -> results/tabular_results.csv, figures/tabular_*
 ```
 
 Files: `common.py` (synthetic generators + proper-scoring metrics), `ts_methods.py`
-(reference implementations of fixed-split, ACI, AgACI, conformal-PID, NexCP/weighted, and
+(reference implementations of fixed-split, ACI, a Hedge ensemble of ACI radii, conformal-PID, NexCP/weighted, and
 the probabilistic baselines), `run_timeseries.py`, `run_tabular.py`.
 
 ## Headline results
@@ -40,8 +40,8 @@ scripts; your CSVs may differ in the last digit by seed.
 | conformal PID | cp | 0.90 | 0.82 | **0.01** | 7.00 | – |
 | ACI | cp | 0.90 | 0.83 | 0.01 | 7.00 | – |
 | true σ on *biased* μ̂ | oracle | 0.82 | 0.70 | 0.12 | 7.02 | 0.92 |
-| NexCP (weighted) | cp | 0.88 | 0.70 | 0.05 | 7.08 | – |
-| AgACI | cp | 0.86 | 0.78 | 0.06 | 7.15 | – |
+| NexCP (weighted) | cp | 0.90 | 0.72 | 0.03 | 7.06 | – |
+| Hedge over ACI radii (not AgACI) | cp | 0.86 | 0.78 | 0.06 | 7.15 | – |
 | MAPIE EnbPI (online) | cp | 0.84 | 0.36 | 0.20 | 8.87 | – |
 | MAPIE ACI | cp | 0.84 | 0.36 | 0.20 | 8.87 | – |
 | GARCH(1,1) Gaussian | prob | 0.69 | 0.48 | 0.34 | 9.84 | 0.98 |

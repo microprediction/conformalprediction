@@ -1,8 +1,10 @@
 // Demo 12 — A certified safety envelope for robotics and control.
 // Coverage is exactly the right object here: a controller does not need a sharp forecast
 // of the next state, it needs a *region* the true state is guaranteed to lie in, so it can
-// prove it stays clear of an obstacle. Conformal prediction sizes that tube distribution-free.
-import { mulberry32, sampleNormal, linspace, conformalQuantile, coverage, pct, fmt } from "./lib/stats.js";
+// prove it stays clear of an obstacle. The certificate is about a whole run, so each past
+// rollout contributes ONE score, its largest error over the horizon. The pointwise tube
+// (errors pooled over time points) is drawn for contrast: it does not certify the run.
+import { mulberry32, sampleNormal, linspace, conformalQuantile, pct, fmt } from "./lib/stats.js";
 import { Plot, autoResize } from "./lib/plot.js";
 import { slider, readouts, button } from "./lib/ui.js";
 
@@ -11,12 +13,12 @@ const main = new Plot(document.getElementById("main"), {
 });
 
 const setRO = readouts(document.getElementById("readouts"),
-  ["target 1−α", "tube coverage", "clearance margin", "certified clear?"]);
+  ["target 1−α", "whole runs inside the tube", "whole runs inside the pointwise tube", "clearance margin", "certified clear?"]);
 
 const ctrls = document.getElementById("controls");
 let seed = 53;
 
-const state = { alpha: 0.05, sigma: 0.45, ceiling: 5.5, horizon: 30 };
+const state = { alpha: 0.05, sigma: 0.45, ceiling: 6.0, horizon: 30 };
 
 // nominal predicted trajectory: accelerate, then level off below the obstacle
 const path = (t) => 1 + 3.2 * (1 - Math.exp(-t / 7));
@@ -24,27 +26,34 @@ const path = (t) => 1 + 3.2 * (1 - Math.exp(-t / 7));
 function simulate() {
   const rng = mulberry32(seed);
   const T = state.horizon, sg = state.sigma;
-  // calibration rollouts: residuals of the predictor against realised states
-  const scores = [];
+  const steps = Array.from({ length: T }, (_, i) => i + 1);
+  // one rollout: errors of the predictor against the realised state at each step
+  const rollout = () => steps.map(() => sampleNormal(rng, 0, sg));
+  const maxAbs = (r) => Math.max(...r.map(Math.abs));
+  // calibration: one score per rollout (its maximum) for the certified tube, and one
+  // error at a random step per rollout for the pointwise tube
+  const maxScores = [], pointScores = [];
   for (let r = 0; r < 400; r++) {
-    const t = rng() * T;
-    const y = path(t) + sampleNormal(rng, 0, sg);
-    scores.push(Math.abs(y - path(t)));
+    const e = rollout();
+    maxScores.push(maxAbs(e));
+    pointScores.push(Math.abs(e[Math.floor(rng() * T)]));
   }
-  const q = conformalQuantile(scores, state.alpha);
-  // test rollout: realised states across the horizon
-  const teT = [], teY = [];
-  for (let i = 0; i < 500; i++) {
-    const t = rng() * T;
-    teT.push(t); teY.push(path(t) + sampleNormal(rng, 0, sg));
+  const q = conformalQuantile(maxScores, state.alpha);
+  const qPoint = conformalQuantile(pointScores, state.alpha);
+  // fresh rollouts: how often is the ENTIRE run inside each tube? The first is drawn.
+  const NTEST = 2000;
+  let inTube = 0, inPoint = 0, shown = null;
+  for (let r = 0; r < NTEST; r++) {
+    const e = rollout(), m = maxAbs(e);
+    if (!shown) shown = e;
+    if (m <= q) inTube++;
+    if (m <= qPoint) inPoint++;
   }
-  const lo = teT.map(t => path(t) - q), hi = teT.map(t => path(t) + q);
-  const cov = coverage(lo, hi, teY);
+  const teT = steps, teY = steps.map((t, i) => path(t) + shown[i]);
   // certified clear if the whole tube stays below the ceiling over the horizon
-  const gt = linspace(0, T, 120);
-  const tubeTop = Math.max(...gt.map(t => path(t) + q));
+  const tubeTop = Math.max(...steps.map(t => path(t) + q));
   const margin = state.ceiling - tubeTop;
-  return { q, teT, teY, cov, margin, certified: margin > 0, T };
+  return { q, qPoint, teT, teY, cov: inTube / NTEST, covPoint: inPoint / NTEST, margin, certified: margin > 0, T };
 }
 
 function draw() {
@@ -61,6 +70,7 @@ function draw() {
   // conformal safety tube
   const glo = gt.map(t => path(t) - S.q), ghi = gt.map(t => path(t) + S.q);
   main.band(gt, glo, ghi, { color: "rgba(21,128,61,0.14)" });
+  for (const sgn of [-1, 1]) main.line(gt, gt.map(t => path(t) + sgn * S.qPoint), { color: "rgba(0,0,0,0.45)", width: 1.2, dash: [2, 4] });
   main.line(gt, gt.map(t => path(t)), { color: "#15803d", width: 2 });
 
   // realised states, coloured by containment
@@ -75,13 +85,15 @@ function draw() {
   main.points(outX, outY, { color: "rgba(185,28,28,0.95)", radius: 3.0 });
   main.legend([
     { label: "predicted state", color: "#15803d" },
-    { label: "safety tube", color: "rgba(21,128,61,0.4)" },
+    { label: "safety tube (whole run)", color: "rgba(21,128,61,0.4)" },
+    { label: "pointwise tube (not a certificate)", color: "rgba(0,0,0,0.5)", dash: [2, 4] },
     { label: "realised, contained", color: "rgba(21,128,61,0.75)" },
     { label: "realised, escaped", color: "rgba(185,28,28,0.95)" },
   ], { x: main.X(0) + 8, y: main.Y(Math.max(7, state.ceiling + 1.2)) + 8 });
 
   setRO("target 1−α", pct(1 - state.alpha, 0));
-  setRO("tube coverage", pct(S.cov, 1), S.cov >= 1 - state.alpha - 0.02 ? "good" : "warn");
+  setRO("whole runs inside the tube", pct(S.cov, 1), S.cov >= 1 - state.alpha - 0.02 ? "good" : "warn");
+  setRO("whole runs inside the pointwise tube", pct(S.covPoint, 1), "bad");
   setRO("clearance margin", fmt(S.margin, 2));
   setRO("certified clear?", S.certified ? "yes ✓" : "no", S.certified ? "good" : "bad");
 }

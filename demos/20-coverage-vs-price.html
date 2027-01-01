@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <title>Same coverage, different price — Conformal Prediction</title>
-<meta name="description" content="Two forecasts share an identical 90% interval, yet price the same out-of-the-money option orders of magnitude apart. Coverage is blind to the tail shape that sets the price." />
+<meta name="description" content="Two forecasts share an identical 90% interval, yet imply expected payoffs for the same out-of-the-money option that are orders of magnitude apart. Coverage is blind to the tail shape that sets them." />
 <meta property="og:image" content="https://conformalprediction.net/og.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://conformalprediction.net/og.png" />
@@ -85,9 +85,9 @@
 
   <p class="tag">Demonstration</p>
   <h1>Same coverage, different price</h1>
-  <p class="subtitle">An option price is a tail integral. Coverage is blind to the tail. Two forecasts with an identical 90% interval can price the same out-of-the-money contract orders of magnitude apart.</p>
+  <p class="subtitle">An expected option payoff is a tail integral. Coverage is blind to the tail. Two forecasts with an identical 90% interval can value the same out-of-the-money contract orders of magnitude apart.</p>
 
-  <p>An option struck at \(K\) pays \((Y-K)^+\), so its fair price under a predictive density \(f\) is \(\mathbb E_f[(Y-K)^+]=\int_K^\infty (y-K)\,f(y)\,dy\) &mdash; a functional of the density&rsquo;s shape beyond \(K\). Coverage integrates exactly that shape away: you can move mass around inside the covered region, and inside the tail, without changing coverage at all, while the price moves enormously.</p>
+  <p>An option struck at \(K\) pays \((Y-K)^+\), so its expected payoff under a predictive density \(f\) is \(\mathbb E_f[(Y-K)^+]=\int_K^\infty (y-K)\,f(y)\,dy\) &mdash; a functional of the density&rsquo;s shape beyond \(K\). Coverage integrates exactly that shape away: you can move mass around inside the covered region, and inside the tail, without changing coverage at all, while the expected payoff moves enormously. On this page &ldquo;price&rdquo; means that number: the undiscounted actuarial value of the contract to someone who believes \(f\). It is not the no-arbitrage price of a traded option, which is taken under a risk-neutral density and discounted; the takeaway returns to the difference.</p>
 
   <p>Below, two predictive densities are pinned to the <em>same</em> central 90% interval \([-c,c]\) &mdash; both would pass the same conformal audit at \(\alpha=0.10\). Forecast A is a standard Gaussian. Forecast B mixes a narrower core with a heavy tail (weight \(w\), scale \(k\)), rescaled so its 90% interval is still exactly \([-c,c]\). Slide the strike out and watch the price ratio: identical coverage, and the prices separate by one, two, then five orders of magnitude. Everything here is closed-form, no simulation.</p>
 
@@ -102,7 +102,7 @@
   <div class="canvas-box med demo"><canvas id="price"></canvas></div>
 
   <div class="takeaway">
-    <p>Takeaway. A conformal interval, or a conformalized density read off one residual shape, is not what prices a contract; the target is the conditional density itself, and the tail shape that sets the price is the model&rsquo;s work, not the wrapper&rsquo;s. Finance has two well-developed routes, neither a coverage test: recover the risk-neutral density from the option surface &mdash; the second derivative of the call price in the strike (Breeden&ndash;Litzenberger 1978), stabilised by nonparametric state-price density estimation (A&iuml;t-Sahalia&ndash;Lo 1998), arbitrage-free smoothing of the implied-volatility surface (Fengler 2009), or shape-constrained fits (Bondarenko 2003; Figlewski 2010) &mdash; or forecast the conditional density directly (stochastic-volatility and GARCH-family models, quantile and expectile regression, mixtures, flows) and grade it with a proper score. Conformal can wrap any of these for a coverage certificate; the price comes from the density. <a href="/papers/parimutuel/">The parimutuel note</a> makes the gap precise as the rent a better-informed bettor extracts.</p>
+    <p>Takeaway. A conformal interval, or a conformalized density read off one residual shape, does not determine a contract&rsquo;s expected payoff; that takes the conditional density itself, and the tail shape is the model&rsquo;s work, not the wrapper&rsquo;s. Two densities are in play in finance and they answer different questions. The physical density \(p\) governs what happens, and it is what a conformal audit or a proper score examines. The risk-neutral density \(q\) governs traded prices, \(C_0(K)=e^{-rT}\,\mathbb E_q[(Y-K)^+]\), and the pricing kernel connects the two, so a good forecast of \(p\) does not by itself give a market price, and a coverage check on outcomes says nothing directly about \(q\). Each has its own well-developed route, neither a coverage test. For \(q\), use the option surface: with deterministic rates the second derivative of the call price in the strike is \(e^{-rT}q(K)\) (Breeden&ndash;Litzenberger 1978), stabilised by nonparametric state-price density estimation (A&iuml;t-Sahalia&ndash;Lo 1998), arbitrage-free smoothing of the implied-volatility surface (Fengler 2009), or shape-constrained fits (Bondarenko 2003; Figlewski 2010). For \(p\), forecast the conditional density directly (stochastic-volatility and GARCH-family models, quantile and expectile regression, mixtures, flows) and grade it with a proper score. Conformal can wrap a forecast of \(p\) for a coverage certificate; the expected payoff comes from the density. <a href="/papers/parimutuel/">The parimutuel note</a> makes the gap precise as the rent a better-informed bettor extracts.</p>
   </div>
 
   <div class="prevnext">

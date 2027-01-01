@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <title>Steinitz balancing — Conformal Prediction</title>
-<meta name="description" content="What Steinitz balancing is: order a zero-sum population so every prefix sum stays inside a fixed ball. Random orderings wander like √t; a balanced ordering does not wander at all." />
+<meta name="description" content="What Steinitz balancing is: order a zero-sum population so every prefix sum stays inside a fixed ball. Random orderings wander like √t at first and are forced home at the end; a balanced ordering does not wander at all." />
 <meta property="og:image" content="https://conformalprediction.net/og.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://conformalprediction.net/og.png" />
@@ -85,11 +85,11 @@
 
   <p class="tag">Demonstration</p>
   <h1>Steinitz balancing</h1>
-  <p class="subtitle">Order a zero-sum population so that every prefix sum stays inside a fixed ball. A random order wanders like \(\sqrt t\); a balanced order does not wander at all.</p>
+  <p class="subtitle">Order a zero-sum population so that every prefix sum stays inside a fixed ball. A random order wanders off like \(\sqrt t\) before the zero sum pulls it home; a balanced order does not wander at all.</p>
 
   <p>Take \(N\) vectors \(z_1,\dots,z_N\) in the plane with \(\sum_i z_i = 0\) and \(\|z_i\|\le 1\). Walk through them in some order and watch the running sum. Steinitz (1913) proved that a permutation always exists whose every prefix sum stays inside a ball whose radius depends on the dimension but not on \(N\). Divide by \(t\) and the running average is within \(C/t\) of zero at every step. That is the bounded-ledger mechanism: the error never accumulates, so the average dies at the fast rate.</p>
 
-  <p>The first panel shows the prefix-sum path through the plane for orderings of the same population: a uniformly random shuffle and a greedy balanced ordering (each step picks the remaining vector that keeps the running sum smallest). The second panel plots the prefix norm \(\|\sum_{j\le t} z_{\pi(j)}\|\) against \(t\). Random orderings grow like \(\sqrt t\); the balanced one hugs the floor. A checkbox adds an adversarial ordering (sorted by angle, so the walk goes on one long excursion before the zero sum drags it home); it grows linearly, and its scale is why it is off by default. The greedy rule shown is a heuristic; the Steinitz lemma guarantees that a bounded ordering exists, and in one dimension the balanced ordering is explicit (<a href="24-balanced-placements.html">the next demo</a>).</p>
+  <p>The first panel shows the prefix-sum path through the plane for orderings of the same population: a uniformly random shuffle and a greedy balanced ordering (each step picks the remaining vector that keeps the running sum smallest). The second panel plots the prefix norm \(\|\sum_{j\le t} z_{\pi(j)}\|\) against \(t\). Early on, a random ordering grows like \(\sqrt t\). Over the full walk it is a bridge: its root-mean-square norm is exactly \(\sqrt{\tfrac{t(N-t)}{N-1}\,\overline{\|z\|^2}}\), the dashed guide, which peaks at \(N/2\) and returns to zero at \(N\). The balanced one hugs the floor. A checkbox adds an adversarial ordering (sorted by angle, so the walk goes on one long excursion before the zero sum drags it home); it grows linearly, and its scale is why it is off by default. The greedy rule shown is a heuristic; the Steinitz lemma guarantees that a bounded ordering exists, and in one dimension the balanced ordering is explicit (<a href="24-balanced-placements.html">the next demo</a>).</p>
 
   <div class="demo">
     <div class="canvas-box tall"><canvas id="path"></canvas></div>
