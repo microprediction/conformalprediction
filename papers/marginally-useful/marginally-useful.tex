@@ -34,7 +34,7 @@ All figures are produced by the accompanying script \texttt{figures.py} and the 
 by the benchmark scripts in the same repository; interactive versions are also available
 online, but the paper does not depend on them.}}
 
-\date{\today}
+\date{August 22, 2026. Revised January 1, 2027}
 
 \begin{document}
 \maketitle
@@ -134,18 +134,19 @@ with non-trivial finite-sample conditional validity has \emph{infinite} expected
 at almost every point of a continuous distribution.
 \citet{barber2021limits} restate and sharpen this: a conditionally valid $C_n$ has
 $\E\,\mathrm{leb}(C_n(x))=\infty$ at almost all non-atomic $x$ (their Prop.~2.2), and
-even the relaxed demand of coverage on every subgroup of probability $\ge\delta$ ``is
-impossible to attain beyond the trivial solution'' of inflating the marginal level to
-$1-\alpha\delta$ (their Thm.~3.1). These are not loose bounds to be tightened; they are the
+even the relaxed demand of coverage on every subgroup of probability $\ge\delta$ cannot be
+met, in expected length, essentially more cheaply than by inflating the marginal level to
+$1-\alpha\delta$ (their Section~3). These are not loose bounds to be tightened; they are the
 reason the gap cannot be closed for free, and both surface as concrete finite-sample facts.
 The first is illustrated in Figure~\ref{fig:nogo}: localizing split conformal to recover
 per-$x$ coverage shrinks each cell's calibration count $n_b$ until
 $\lceil (n_b+1)(1-\alpha)\rceil > n_b$, at which point \eqref{eq:q} gives $\hat q=+\infty$
 and the only valid cell interval is $(-\infty,\infty)$; uniform coverage is recovered only
 as the fraction of infinite-length intervals grows. The second is Figure~\ref{fig:subgroup}:
-the distribution-free protection of all $\delta$-subgroups is exactly the flat band at level
-$1-\alpha\delta$, whose width diverges as $\delta\to 0$ while never adapting to $x$, at a
-multiplicative width cost over an assumption-driven adaptive oracle.
+calibrating at level $1-\alpha\delta$ protects all $\delta$-subgroups, and the width diverges as
+$\delta\to 0$. The bound constrains expected length and not shape. Absolute residuals give a
+flat band; residuals divided by any positive scale fixed before calibration give a band whose
+width varies with $x$ under the same guarantee.
 
 \begin{figure}[t]
 \centering
@@ -159,10 +160,11 @@ of infinite-length intervals rises.}
 \end{minipage}\hfill
 \begin{minipage}{0.49\textwidth}\centering
 \includegraphics[width=\linewidth]{figures/fig_subgroup.pdf}
-\caption{Subgroup coverage buys only a wider band \citep{barber2021limits}. The
-distribution-free protection of all $\delta$-subgroups is a flat, non-adaptive band at
-level $1-\alpha\delta$ whose width diverges as $\delta\to0$; the adaptive oracle that uses
-$\sigma(x)$ is far tighter but requires the distributional assumption.}
+\caption{The cost of protecting every large subgroup \citep{barber2021limits}.
+Calibrating absolute residuals at $1-\alpha\delta$ protects every subgroup of mass at least
+$\delta$; this score produces constant width. Scaled residuals, here with the guess
+$s(x)=1+x$, vary the width while retaining the same guarantee. The lower bound concerns
+expected length over the population. The oracle uses the true $\sigma(x)$.}
 \label{fig:subgroup}
 \end{minipage}
 \end{figure}
@@ -484,8 +486,10 @@ populates the plane with the time-series methods of Section~\ref{sec:exch}, usin
 concrete axes: worst-window coverage (a conditional-coverage proxy) and the interval
 (Winkler) score, which, like any proper score, is minimized at the oracle. The vertical axis
 is therefore oriented opposite to the schematic $S$ above (down is better, not up), but the
-geometry is unchanged: conformalizing moves a point horizontally, never toward a better
-score.
+reading needs one qualification. An interval score grades the endpoints that conformalizing
+moves, so a pooled correction can improve it when the base interval is marginally
+miscalibrated, and can worsen it otherwise. What no pooled correction recovers is the part of
+the loss due to conditioning.
 
 \begin{figure}[t]
 \centering
@@ -673,16 +677,18 @@ accompanying benchmark in fact ranks methods by the interval (Winkler) score and
 Conformal prediction \emph{verifies} a coverage property; it does not \emph{model}, and a
 fixed rule cannot substitute for modeling. Conformalization is best viewed as a terminal
 certification operator: it repairs the marginal coverage coordinate of a set-valued report,
-but any improvement in a proper score must come from upstream modeling of the conditional
-location, scale, quantiles, or residual shape. It moves only the coverage coordinate; the
-residual-information gap is reduced only by conditioning on $X$ (the conditional-shape models
-of Section~\ref{sec:scope}), never by the conformal step.
+Appending a set to a predictive distribution leaves the scores of that unchanged distribution
+fixed. Recalibrating the endpoints of an interval, or the distribution itself, does change its
+score, and can improve or worsen it. For a single residual shape, \eqref{eq:master} separates the
+two parts of the loss: a marginal Kullback--Leibler term, which pooled recalibration can reduce,
+and the residual information $I(R;X)$, which it cannot. Access to the latter requires
+conditioning on $X$ (the conditional-shape models of Section~\ref{sec:scope}).
 
 \paragraph{Practical remarks.} (i) Conformalize \emph{last}: model first, then add the
-certificate, since the conformal step cannot improve any proper score (estimate first, certify
-second). (ii) Use a proper score (log-likelihood, CRPS) as the sharpness diagnostic; because
-conformalization leaves it unchanged, a score that does not move after conformalizing confirms
-that any gain came from modeling. (iii) To close $I(R;X)$, add conditioning to the model
+certificate, since pooled recalibration can repair a miscalibrated margin but cannot recover
+$I(R;X)$ (estimate first, certify second). (ii) Use a proper score (log-likelihood, CRPS, or the
+interval score) as the sharpness diagnostic, before and after conformalizing. An improvement
+says the base model was marginally miscalibrated; what remains is for the model to find. (iii) To close $I(R;X)$, add conditioning to the model
 (heteroscedastic spread, quantile or residual-shape estimation), not tightness to the
 conformal step.
 

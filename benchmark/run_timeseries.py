@@ -73,7 +73,7 @@ def run_once(seed=0, heavy_tail=False):
     # --- conformal-for-time-series ---
     methods["fixed split (CP)"] = (*M.fixed_split(mu_te, resid_cal, y_te, ALPHA), None, None, "cp")
     methods["ACI"] = (*M.aci(mu_te, y_te, ALPHA, gamma=0.03, warm=warm), None, None, "cp")
-    methods["AgACI"] = (*M.agaci(mu_te, y_te, ALPHA, warm=warm), None, None, "cp")
+    methods["Hedge over ACI radii"] = (*M.hedge_aci(mu_te, y_te, ALPHA, warm=warm), None, None, "cp")
     methods["conformal PID"] = (*M.conformal_pid(mu_te, y_te, ALPHA, warm=warm), None, None, "cp")
     methods["NexCP (weighted)"] = (*M.nexcp(mu_te, y_te, ALPHA, warm=warm), None, None, "cp")
     # --- probabilistic baselines (yardstick) ---

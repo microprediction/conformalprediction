@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <title>Conformal prediction as Bayesian quadrature — Conformal Prediction</title>
-<meta name="description" content="Snell &amp; Griffiths 2025 in one picture: the calibration scores induce a Dirichlet posterior over realized coverage, exactly Beta(k, n+1−k). The conformal guarantee is its mean; reporting a quantile is more informative." />
+<meta name="description" content="Snell &amp; Griffiths 2025 in one picture: i.i.d. continuous calibration scores induce a Dirichlet posterior over the gap masses, making realized coverage exactly Beta(k, n+1−k). The conformal guarantee is its mean; reporting a quantile is more informative." />
 <meta property="og:image" content="https://conformalprediction.net/og.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://conformalprediction.net/og.png" />
@@ -85,11 +85,13 @@
 
   <p class="tag">Demonstration</p>
   <h1>Conformal prediction as Bayesian quadrature</h1>
-  <p class="subtitle">The calibration scores induce a posterior over your realized coverage, exactly \(\mathrm{Beta}(k,\,n+1-k)\). The conformal guarantee is the mean of that distribution; you could report a quantile of it instead.</p>
+  <p class="subtitle">For i.i.d. continuous scores, calibration induces a posterior over your realized coverage, exactly \(\mathrm{Beta}(k,\,n+1-k)\). The conformal guarantee is the mean of that distribution; you could report a quantile of it instead.</p>
 
-  <p><a href="https://arxiv.org/abs/2502.13228">Snell &amp; Griffiths (2025)</a> recast the conformal computation as quadrature. Sort the \(n\) calibration scores; they cut the line into \(n+1\) gaps, and by exchangeability the test score is equally likely to land in any of them: each gap carries expected probability \(1/(n+1)\), and jointly the gap masses are \(\mathrm{Dirichlet}(1,\dots,1)\). Any question of the form &ldquo;how much mass sits below the threshold \(q_n=S_{(k)}\)?&rdquo; is then an integral against random weights: the realized coverage of your interval is the sum of the first \(k\) gap masses, which is \(\mathrm{Beta}(k,\,n+1-k)\) exactly, whatever the score distribution. The familiar guarantee, coverage \(\ge 1-\alpha\) on average, is nothing but the mean of this posterior, \(k/(n+1)\).</p>
+  <p><a href="https://arxiv.org/abs/2502.13228">Snell &amp; Griffiths (2025)</a> recast the conformal computation as quadrature. Sort the \(n\) calibration scores; they cut the line into \(n+1\) gaps, and by exchangeability the test score is equally likely to land in any of them, so each gap carries expected probability \(1/(n+1)\). If the scores are moreover i.i.d. from a continuous distribution, the gap masses are jointly \(\mathrm{Dirichlet}(1,\dots,1)\). Any question of the form &ldquo;how much mass sits below the threshold \(q_n=S_{(k)}\)?&rdquo; is then an integral against random weights: the realized coverage of your interval is the sum of the first \(k\) gap masses, which is \(\mathrm{Beta}(k,\,n+1-k)\) exactly, whatever that continuous distribution is. The familiar guarantee, coverage \(\ge 1-\alpha\) on average, is nothing but the mean of this posterior, \(k/(n+1)\).</p>
 
-  <p>The first panel shows the quadrature picture: the sorted scores, the gap masses, and the threshold. The second panel shows the \(\mathrm{Beta}(k,\,n+1-k)\) posterior over realized coverage, with a Monte Carlo histogram of actual realized coverage across many fresh calibration draws laid over it; they agree for any score distribution, which is the distribution-free point. The mean is marked, and so is the lower quantile you select: &ldquo;with 90% probability over calibration draws, my coverage exceeds this&rdquo; is a calibration-conditional statement the mean alone cannot make. Small \(n\) makes the posterior wide; that width is <a href="18-conformal-fan.html">the conformal fan</a> seen from the loss side.</p>
+  <p>The mean needs only exchangeability (and no ties). The Beta law needs independence. Take the three points \(U,\,U+\tfrac13,\,U+\tfrac23\) with \(U\) uniform on \((0,\tfrac13)\), and deal them at random to two calibration scores and one test score. They are exchangeable and never tied, but the two calibration scores reveal the third. With \(k=1\), coverage given the calibration scores is 1 with probability \(\tfrac13\) and 0 otherwise: the mean is \(\tfrac13\) as promised, and the law is nothing like \(\mathrm{Beta}(1,2)\).</p>
+
+  <p>The first panel shows the quadrature picture: the sorted scores, the gap masses, and the threshold. The second panel shows the \(\mathrm{Beta}(k,\,n+1-k)\) posterior over realized coverage, with a Monte Carlo histogram of actual realized coverage across many fresh calibration draws laid over it; they agree for any continuous score distribution sampled i.i.d., which is the distribution-free point. The mean is marked, and so is the lower quantile you select: &ldquo;with 90% probability over calibration draws, my coverage exceeds this&rdquo; is a calibration-conditional statement the mean alone cannot make. Small \(n\) makes the posterior wide; that width is <a href="18-conformal-fan.html">the conformal fan</a> seen from the loss side.</p>
 
   <div class="demo">
     <div class="canvas-box med"><canvas id="quad"></canvas></div>
@@ -99,7 +101,7 @@
   </div>
 
   <div class="takeaway">
-    <p>Takeaway. Conformal prediction quietly computes a full posterior over its own realized coverage and then reports only the mean. Snell &amp; Griffiths make the posterior explicit: report its lower quantile (or highest-density region, for general losses) and the same calibration data yields a strictly more informative statement. What the posterior cannot say is anything about <em>which</em> inputs are covered; it sharpens the calibration-conditional statement, and the <a href="/demos/14-four-readings.html">information gap</a> stands where it stood.</p>
+    <p>Takeaway. With i.i.d. continuous scores, conformal prediction quietly computes a full posterior over its own realized coverage and then reports only the mean. Snell &amp; Griffiths make the posterior explicit: report its lower quantile (or highest-density region, for general losses) and the same calibration data yields a strictly more informative statement. What the posterior cannot say is anything about <em>which</em> inputs are covered; it sharpens the calibration-conditional statement, and the <a href="/demos/14-four-readings.html">information gap</a> stands where it stood.</p>
   </div>
 
   <div class="prevnext">

@@ -98,9 +98,9 @@
   <h1>Using conformal wrappers: a worked example</h1>
   <p class="subtitle">Do MAPIE, crepes, and the time-series conformal methods actually help? One controlled experiment on synthetic data.</p>
 
-  <p>The experiment runs the real libraries (<a href="https://github.com/scikit-learn-contrib/MAPIE">MAPIE</a>, <a href="https://github.com/henrikbostrom/crepes">crepes</a>) and the strong time-series methods (ACI, AgACI, conformal&nbsp;PID, NexCP/weighted, EnbPI) in their intended modes, against plain probabilistic baselines and, since the data are synthetic with a known law, a true oracle. Everyone is scored on conditional coverage, interval efficiency, and proper scores (interval/Winkler, CRPS), not marginal coverage alone.</p>
+  <p>The experiment runs the real libraries (<a href="https://github.com/scikit-learn-contrib/MAPIE">MAPIE</a>, <a href="https://github.com/henrikbostrom/crepes">crepes</a>) and our own short implementations of strong time-series methods (ACI, a Hedge-weighted ensemble of ACI radii, conformal&nbsp;PID, NexCP/weighted), plus MAPIE&rsquo;s EnbPI and ACI run online, against plain probabilistic baselines and, since the data are synthetic with a known law, a true oracle. Everyone is scored on conditional coverage, interval efficiency, and proper scores (interval/Winkler, CRPS), not marginal coverage alone.</p>
 
-  <p class="note">Code and full numbers: <a href="benchmark/README.md"><code>benchmark/</code></a>. Means over 5 seeds, target coverage 0.90; compare within each table, not across. This is one synthetic experiment making one point, not a benchmark; for live time-series benchmarking see <a href="https://skaters.microprediction.org">skaters.microprediction.org</a>.</p>
+  <p class="note">Code and full numbers: <a href="benchmark/README.md"><code>benchmark/</code></a>. Means over 5 seeds, target coverage 0.90; compare within each table, not across. The Hedge row is a simple symmetric ensemble and not AgACI (<a href="https://arxiv.org/abs/2202.07282">Zaffran et al. 2022</a>), which aggregates the lower and upper bounds separately by pinball loss; AgACI is not tested here. This is one synthetic experiment making one point, not a benchmark; for live time-series benchmarking see <a href="https://skaters.microprediction.org">skaters.microprediction.org</a>.</p>
 
   <h2>Time series under drift</h2>
   <figure>
@@ -119,7 +119,7 @@
       <tr><td>ACI</td><td class="fam-cp">cp</td><td>0.90</td><td>0.83</td><td>0.01</td><td>7.00</td><td>–</td></tr>
       <tr><td>true σ on <em>biased</em> μ̂</td><td class="fam-oracle">oracle</td><td>0.82</td><td>0.70</td><td>0.12</td><td>7.02</td><td>0.92</td></tr>
       <tr><td>NexCP (weighted)</td><td class="fam-cp">cp</td><td>0.90</td><td>0.72</td><td>0.03</td><td>7.06</td><td>–</td></tr>
-      <tr><td>AgACI</td><td class="fam-cp">cp</td><td>0.86</td><td>0.78</td><td>0.06</td><td>7.15</td><td>–</td></tr>
+      <tr><td>Hedge over ACI radii</td><td class="fam-cp">cp</td><td>0.86</td><td>0.78</td><td>0.06</td><td>7.15</td><td>–</td></tr>
       <tr><td>MAPIE EnbPI (online)</td><td class="fam-cp">cp</td><td>0.84</td><td>0.36</td><td>0.20</td><td>8.87</td><td>–</td></tr>
       <tr><td>MAPIE ACI</td><td class="fam-cp">cp</td><td>0.84</td><td>0.36</td><td>0.20</td><td>8.87</td><td>–</td></tr>
       <tr><td>GARCH(1,1) Gaussian</td><td class="fam-prob">prob</td><td>0.69</td><td>0.48</td><td>0.34</td><td>9.84</td><td>0.98</td></tr>

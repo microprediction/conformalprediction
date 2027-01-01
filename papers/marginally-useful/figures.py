@@ -14,7 +14,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "benchmark"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "benchmark"))
 import common as C
 import ts_methods as M
 
@@ -155,7 +155,7 @@ def fig_nogo():
 
 
 def fig_subgroup():
-    """Lemma 1(b): distribution-free subgroup coverage = inflated flat band."""
+    """Subgroup coverage via the inflated level: flat and scaled scores, same guarantee."""
     x, y, tr, ca, te, mu = _het_split(n=4000, seed=3)
     rc = y[ca] - mu(x[ca])
     gx = np.linspace(0, 4, 200)
@@ -163,24 +163,31 @@ def fig_subgroup():
     # left: oracle adaptive vs flat inflated band (delta=0.2)
     delta = 0.2
     q_flat = conf_q(rc, ALPHA * delta)
+    guess = lambda t: 1 + np.maximum(t, 0)   # fixed before calibration, not the true sigma
+    rs = rc / guess(x[ca])
+    q_sc = conf_q(rs, ALPHA * delta)
     a1.scatter(x[te], y[te], s=4, color=GREY, alpha=0.35)
     a1.fill_between(gx, mu(gx) - Zc*sigma_x(gx), mu(gx) + Zc*sigma_x(gx),
                     color=GREEN, alpha=0.2, label="oracle adaptive ($\\sigma(x)$)")
     a1.fill_between(gx, mu(gx) - q_flat, mu(gx) + q_flat, color=ORANGE, alpha=0.0,
                     edgecolor=ORANGE, lw=1.5, label=f"flat band, level $1-\\alpha\\delta$ ($\\delta={delta}$)")
     a1.plot(gx, mu(gx) - q_flat, ORANGE, lw=1.3); a1.plot(gx, mu(gx) + q_flat, ORANGE, lw=1.3)
+    a1.plot(gx, mu(gx) - q_sc*guess(gx), BLUE, lw=1.3, ls="--", label="scaled by $1+x$, same level")
+    a1.plot(gx, mu(gx) + q_sc*guess(gx), BLUE, lw=1.3, ls="--")
     a1.plot(gx, mu(gx), BLUE, lw=1.5); a1.set_xlim(0, 4)
     a1.set_xlabel("$x$"); a1.set_ylabel("$y$"); a1.legend(loc="upper left", fontsize=7.5)
-    a1.set_title("adaptive vs. distribution-free flat band")
+    a1.set_title("same guarantee, two scores, and the oracle")
     # right: flat half-width vs delta diverges; oracle avg width reference
     ds = np.linspace(0.02, 1.0, 60)
     qf = [conf_q(rc, ALPHA * d) for d in ds]
+    sc = [conf_q(rs, ALPHA * d) * np.mean(guess(x[te])) for d in ds]
     oracle_avg = np.mean(2 * Zc * sigma_x(x[te])) / 2  # half-width avg
     a2.plot(ds, qf, color=ORANGE, lw=2, label="flat band half-width")
+    a2.plot(ds, sc, color=BLUE, lw=1.5, ls="--", label="scaled band avg half-width")
     a2.axhline(oracle_avg, color=GREEN, ls="--", lw=1.3, label="oracle avg half-width")
     a2.set_xlabel("subgroup floor $\\delta$"); a2.set_ylabel("half-width")
     a2.invert_xaxis(); a2.legend(loc="upper left")
-    a2.set_title("width diverges as $\\delta\\to 0$, never adapts")
+    a2.set_title("width diverges as $\\delta\\to 0$")
     fig.savefig(os.path.join(FIG, "fig_subgroup.pdf"))
     plt.close(fig)
     return f"subgroup: q_flat(delta=0.2)={q_flat:.2f} oracle_avg_hw={oracle_avg:.2f}"

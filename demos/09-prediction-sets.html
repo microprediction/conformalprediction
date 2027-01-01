@@ -84,7 +84,7 @@
 
   <p class="tag">Where it shines</p>
   <h1>Adaptive prediction sets</h1>
-  <p class="subtitle">When the <em>set</em> is the deliverable, conformal prediction is exactly the right tool, and its size is a usable confidence signal.</p>
+  <p class="subtitle">When the <em>set</em> is the deliverable, conformal prediction is exactly the right tool, and its size is a possible triage signal, once you have checked it.</p>
 
   <p>Now the positive case. In classification, conformal prediction returns a <em>set</em> of
   labels guaranteed to contain the true one at least \(1-\alpha\) of the time. The score is
@@ -93,8 +93,7 @@
   set <em>size adapts</em>: a single label where one class clearly dominates, two or three
   where the input is genuinely ambiguous. That is precisely what you want for triage, return
   a confident answer when you can, a short ranked shortlist when you cannot, and let a human
-  take the ambiguous ones. The coverage is the contract; the size is the &ldquo;how sure am
-  I.&rdquo; Move <em>overlap</em> up and watch the sets grow where the classes collide.</p>
+  take the ambiguous ones. The coverage is the contract; the size is a hint about how sure the model is. Move <em>overlap</em> up and watch the sets grow where the classes collide.</p>
 
   <div class="demo">
     <div class="canvas-box tall"><canvas id="main"></canvas></div>
@@ -105,15 +104,30 @@
   <div class="canvas-box med demo"><canvas id="sizes"></canvas></div>
   <p class="note">The distribution of prediction-set sizes over the test inputs. Singletons
   (green) are the confident calls; size-2 and size-3 sets (amber, red) are where the model
-  reports ambiguity rather than guessing. Coverage holds across all of them.</p>
+  reports ambiguity rather than guessing. Coverage holds on average over all of them together, and the
+  readouts show how the misses split.</p>
+
+  <h2>Which cases does the 90% describe?</h2>
+
+  <p>All of them, pooled. If you answer the singletons automatically and defer the rest, the error rate
+  you care about is the one among the answers you gave, and the guarantee says little about it: when a
+  fraction \(q\) of cases is answered, coverage only bounds their miss rate by \(\alpha/q\). That bound can
+  be reached. Take twenty records with two labels. On nineteen the classifier says \((0.5,0.5)\); on one it
+  says \((0.99,0.01)\) and is wrong. Calibrate on nineteen chosen at random, test on the twentieth, and ask for
+  95%. When the odd record is the test case the cutoff is 0.5 and the answer is a wrong singleton; otherwise
+  both labels are returned. Coverage is exactly 95%, and every automatic answer is wrong. The
+  demo is milder but points the same way: the model&rsquo;s probabilities are correct by construction, and
+  at the default settings the singletons still miss more often than the pooled 10%, while the deferred sets
+  miss less. Measure the miss rate of each group on held-out data before automating either.</p>
 
   <div class="takeaway">
     <p>Takeaway. Here the marginal guarantee is not a consolation prize, it is
     the product: a set you can act on, with a coverage contract attached. The adaptivity that
     was a <em>limitation</em> in <a href="02-marginal-vs-conditional.html">marginal vs. conditional coverage</a>
     (coverage moving around with \(x\)) reappears here as a <em>feature</em>: the set size
-    moves with difficulty, exactly as a triage signal should. Same theorem, opposite verdict,
-    because the question changed.</p>
+    moves with difficulty, as a triage signal should. The contract is per incoming case. If
+    you need an error rate per case acted on, that is a different target and has to be tested or
+    calibrated for.</p>
   </div>
 
   <div class="prevnext">

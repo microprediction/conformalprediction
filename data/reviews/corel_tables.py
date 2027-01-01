@@ -21,6 +21,10 @@ spd = np.digitize(np.nan_to_num(Xnow, nan=60.0), [20, 35, 50, 60])
 def cq(v, level):
     v = np.sort(v[np.isfinite(v)]); n = len(v); k = int(np.ceil((n+1)*level))
     return np.inf if k > n else v[k-1]
+def cq_lo(v, level):
+    """lower endpoint: floor((n+1)*level)-th order statistic; the ceiling rule is only for the upper tail"""
+    v = np.sort(v[np.isfinite(v)]); k = int(np.floor((len(v)+1)*level + 1e-9))
+    return -np.inf if k < 1 else v[k-1]
 def wink(lo, hi, y): return (hi-lo) + (2/a)*np.maximum(lo-y,0) + (2/a)*np.maximum(y-hi,0)
 LEVELS = {'sensor': lambda: np.broadcast_to(np.arange(N)[None,:], (T,N)), 'hour': lambda: np.broadcast_to(hour[:,None], (T,N)),
           'weekend': lambda: np.broadcast_to(wk[:,None], (T,N)), 'speed': lambda: spd}
@@ -34,9 +38,9 @@ class Table:
         self.kinds = kinds; self.tabs = []
         for kind in kinds:
             K = key(kind)[rows]; df = pd.DataFrame({'k': K.ravel(), 'v': R[rows].ravel()}).dropna(); g = df.groupby('k').v
-            self.tabs.append((kind, g.size(), g.apply(lambda v: cq(v.values, a/2)), g.apply(lambda v: cq(v.values, 1-a/2))))
+            self.tabs.append((kind, g.size(), g.apply(lambda v: cq_lo(v.values, a/2)), g.apply(lambda v: cq(v.values, 1-a/2))))
         # global fallback
-        v = R[rows].ravel(); self.glob = (cq(v, a/2), cq(v, 1-a/2))
+        v = R[rows].ravel(); self.glob = (cq_lo(v, a/2), cq(v, 1-a/2))
     def interval(self, rows):
         lo = np.full((len(rows), N), np.nan); hi = np.full((len(rows), N), np.nan); done = np.zeros((len(rows), N), bool); used = []
         for kind, cnt, ql, qh in self.tabs:

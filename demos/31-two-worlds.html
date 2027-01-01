@@ -83,8 +83,8 @@
 
   <p class="tag">Demonstration 31</p>
   <h1>Two worlds</h1>
-  <p class="subtitle">A pair of data generating processes that split conformal prediction cannot tell
-  apart. The intervals agree, the marginal coverage agrees, and in one world the method is optimal
+  <p class="subtitle">A pair of data generating processes that split conformal prediction on pooled absolute
+  residuals cannot tell apart. The intervals agree, the marginal coverage agrees, and in one world the method is optimal
   while in the other it is leaving a measurable amount on the table.</p>
 
   <p><strong>World A.</strong> The forecast error is drawn from the same heavy tailed law every
@@ -97,10 +97,16 @@
   dangerous, so the correct interval is narrow when it is calm and wide when it is not.</p>
 
   <p>These are not similar processes. They are marginally identical, because the Student \(t\) is
-  exactly a Gaussian scale mixture. Split conformal only ever reads a quantile off the pooled
+  exactly a Gaussian scale mixture. With the usual score \(|R|\), split conformal reads one quantile off the pooled
   residuals, so the calibration scores, the interval and the coverage agree in law between the two. The
   demo below goes further and hands both worlds the same calibration set, so the band is literally
   identical. No output of the method distinguishes them.</p>
+
+  <p>The score is what makes them look alike, and the score is a choice. If the scale is known or
+  can be forecast, calibrate \(|R|/\sigma\) instead. In World B that score is \(|\varepsilon|\), which
+  does not depend on the scale, so the interval \(\pm\hat q\,\sigma\) breathes with the period and the
+  spread in conditional coverage below disappears, with the marginal certificate intact. What the
+  demo prices is a score that ignores a predictable state.</p>
 
   <div class="demo">
     <div class="canvas-box med"><canvas id="series"></canvas></div>
@@ -123,11 +129,12 @@
 
   <div class="takeaway">
     <p>Takeaway. The question &ldquo;are the tails fat, or is the volatility stochastic?&rdquo; is the
-    standard disagreement about return series, and every practitioner has a view. Conformal prediction
-    returns the same interval either way and certifies it either way. That is not a defect in the
+    standard disagreement about return series, and every practitioner has a view. Conformal prediction on
+    raw residuals returns the same interval either way and certifies it either way. That is not a defect in the
     guarantee, which is exactly true in both worlds. It is what the guarantee is: a statement about
     the average over periods, which cannot distinguish a world where every period is alike from one
-    where they differ and you could have known.</p>
+    where they differ and you could have known. Telling them apart is the job of the model that
+    supplies the scale.</p>
   </div>
 
   <p class="note">The information discarded by pooling is

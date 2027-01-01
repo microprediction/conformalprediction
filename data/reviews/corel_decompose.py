@@ -17,7 +17,11 @@ t = pd.read_hdf(base + '/residuals.h5', 'target'); mm = pd.read_hdf(base + '/res
 R = np.where(mm, t.values, np.nan); i = np.load(base + '/indices.npz'); vt = i['valid_target_indices']; row = {p:r for r,p in enumerate(vt)}
 cal = np.array(sorted({row[k+23] for k in i['calib_indices'] if k+23 in row}))
 def cq(v, level): v = np.sort(v[np.isfinite(v)]); k = min(int(np.ceil((len(v)+1)*level)), len(v)); return v[k-1]
-ql, qh = cq(R[cal].ravel(), a/2), cq(R[cal].ravel(), 1-a/2)
+def cq_lo(v, level):
+    """lower endpoint: floor((n+1)*level)-th order statistic; the ceiling rule is only for the upper tail"""
+    v = np.sort(v[np.isfinite(v)]); k = int(np.floor((len(v)+1)*level + 1e-9))
+    return -np.inf if k < 1 else v[k-1]
+ql, qh = cq_lo(R[cal].ravel(), a/2), cq(R[cal].ravel(), 1-a/2)
 rep('split conformal, two-sided', np.full_like(y, ql), np.full_like(y, qh))
 rep('network width, centred at zero', -(hi-lo)/2, (hi-lo)/2)
 rep('network median as centre, split-conformal width', med + ql - (ql+qh)/2, med + qh - (ql+qh)/2)

@@ -1,10 +1,10 @@
-// Demo 08 — Subgroup coverage buys only a wider band.
-// Illustrates the no-go theorem of Foygel Barber, Candès, Ramdas & Tibshirani
-// (2021), Thm 3.1: distribution-free coverage on EVERY subgroup of mass >= delta
-// is attainable only by the trivial solution — a single FLAT band at the inflated
-// marginal level 1 - alpha*delta. It buys no adaptivity; as delta -> 0 it just
-// gets uniformly wider. Genuine adaptivity (the oracle) needs a distributional
-// assumption about sigma(x).
+// Demo 08 — The cost of protecting every large subgroup.
+// Illustrates Foygel Barber, Candès, Ramdas & Tibshirani (2021), sec. 3:
+// calibrating at the inflated marginal level 1 - alpha*delta covers EVERY
+// subgroup of mass >= delta, and no distribution-free method does essentially
+// better in EXPECTED LENGTH. The shape of the band is set by the score:
+// absolute residuals give a flat band, residuals over a fixed scale s(x) give a
+// varying one with the same guarantee. The oracle uses the true sigma(x).
 import { mulberry32, sampleNormal, linspace, polyfit, polyval, conformalQuantile,
   normInv, clamp, pct, fmt } from "./lib/stats.js";
 import { Plot, autoResize } from "./lib/plot.js";
@@ -20,7 +20,7 @@ const cov = new Plot(document.getElementById("cov"), {
 
 const setRO = readouts(document.getElementById("readouts"),
   ["subgroup floor δ", "distribution-free level 1−αδ", "flat band half-width",
-   "worst-subgroup coverage: flat", "avg width: flat ÷ oracle"]);
+   "worst observed bin: flat | scaled", "avg width ÷ oracle: flat | scaled"]);
 
 const ctrls = document.getElementById("controls");
 let seed = 23;
@@ -31,12 +31,15 @@ const state = {
   n: 1200,
   showOracle: true,
   showFlat: true,
+  showScaled: true,
 };
 
 const NBINS = 8;
 
 const truth = (x) => Math.sin(x * 1.3) * 2 + 3;
 const sigmaX = (x) => 0.15 + 0.7 * x;
+// a scale fixed before calibration; deliberately not the true sigma(x)
+const guessScale = (x) => 1 + Math.max(x, 0);
 
 function simulate() {
   const rng = mulberry32(seed);
@@ -60,9 +63,12 @@ function simulate() {
   const scores = calI.map(i => Math.abs(ys[i] - muHat(xs[i])));
   // ordinary marginal band (delta = 1): target 1 - alpha
   const qMarginal = conformalQuantile(scores, state.alpha);
-  // inflated flat band: target 1 - alpha*delta (the Thm 3.1 trivial solution)
+  // inflated flat band: target 1 - alpha*delta
   const alphaInfl = state.alpha * state.delta;
   const qInflated = conformalQuantile(scores, alphaInfl);
+  // same level, residuals divided by the guessed scale: same guarantee, varying width
+  const qScaled = conformalQuantile(calI.map(i => Math.abs(ys[i] - muHat(xs[i])) / guessScale(xs[i])), alphaInfl);
+  const scaledHalf = (x) => qScaled * guessScale(x);
 
   // --- (A) ORACLE adaptive band: uses the TRUE sigma(x) (a distributional assumption) ---
   const z = normInv(1 - state.alpha / 2);
@@ -71,20 +77,22 @@ function simulate() {
   // membership / coverage helpers on the test set
   const inMarg = teX.map((x, k) => Math.abs(teY[k] - muHat(x)) <= qMarginal);
   const inFlat = teX.map((x, k) => Math.abs(teY[k] - muHat(x)) <= qInflated);
+  const inScaled = teX.map((x, k) => Math.abs(teY[k] - muHat(x)) <= scaledHalf(x));
   const inOracle = teX.map((x, k) => Math.abs(teY[k] - muHat(x)) <= oracleHalf(x));
 
   // per-bin (subgroup) coverage
   const edges = linspace(0, 4, NBINS + 1);
   const w = 4 / NBINS;
-  const binCenters = [], covMarg = [], covFlat = [], covOracle = [], binCount = [];
+  const binCenters = [], covMarg = [], covFlat = [], covScaled = [], covOracle = [], binCount = [];
   for (let b = 0; b < NBINS; b++) {
     const c0 = edges[b], c1 = edges[b + 1];
-    let n = 0, cm = 0, cf = 0, co = 0;
+    let n = 0, cm = 0, cf = 0, cs = 0, co = 0;
     for (let k = 0; k < teX.length; k++) {
       if (teX[k] >= c0 && (b === NBINS - 1 ? teX[k] <= c1 : teX[k] < c1)) {
         n++;
         if (inMarg[k]) cm++;
         if (inFlat[k]) cf++;
+        if (inScaled[k]) cs++;
         if (inOracle[k]) co++;
       }
     }
@@ -92,24 +100,26 @@ function simulate() {
     binCount.push(n);
     covMarg.push(n > 0 ? cm / n : NaN);
     covFlat.push(n > 0 ? cf / n : NaN);
+    covScaled.push(n > 0 ? cs / n : NaN);
     covOracle.push(n > 0 ? co / n : NaN);
   }
 
   // worst-subgroup coverage (over bins with points)
   const worst = (arr) => Math.min(...arr.filter(isFinite));
   const worstMarg = worst(covMarg);
-  const worstFlat = worst(covFlat);
+  const worstFlat = worst(covFlat), worstScaled = worst(covScaled);
 
   // average band widths over test points: flat is constant 2q; oracle varies
   const avgFlat = 2 * qInflated;
-  let sOracle = 0;
-  for (let k = 0; k < teX.length; k++) sOracle += 2 * oracleHalf(teX[k]);
+  let sOracle = 0, sScaled = 0;
+  for (const x of teX) { sOracle += 2 * oracleHalf(x); sScaled += 2 * scaledHalf(x); }
+  const avgScaled = sScaled / teX.length;
   const avgOracle = sOracle / teX.length;
 
   return { xs, ys, calI, muHat, teX, teY, inFlat, inOracle,
-    qMarginal, qInflated, oracleHalf, z, alphaInfl,
-    binCenters, covMarg, covFlat, covOracle, binCount, w,
-    worstMarg, worstFlat, avgFlat, avgOracle };
+    qMarginal, qInflated, qScaled, scaledHalf, oracleHalf, z, alphaInfl,
+    binCenters, covMarg, covFlat, covScaled, covOracle, binCount, w,
+    worstMarg, worstFlat, worstScaled, avgFlat, avgScaled, avgOracle };
 }
 
 function covClass(c) {
@@ -136,6 +146,11 @@ function draw() {
     main.band(gx, flo, fhi, { color: "rgba(234,88,12,0.12)",
       stroke: "rgba(234,88,12,0.55)", strokeWidth: 1.2 });
   }
+  // scaled band (green): same level, width varies with the guessed scale
+  if (state.showScaled) {
+    main.band(gx, gx.map(x => S.muHat(x) - S.scaledHalf(x)), gx.map(x => S.muHat(x) + S.scaledHalf(x)),
+      { color: "rgba(21,128,61,0.10)", stroke: "rgba(21,128,61,0.65)", strokeWidth: 1.2 });
+  }
   // oracle adaptive band (blue, varying width)
   if (state.showOracle) {
     const olo = gx.map(x => S.muHat(x) - S.oracleHalf(x));
@@ -153,15 +168,16 @@ function draw() {
 
   const leg = [{ label: "μ̂(x)", color: "#111" }];
   if (state.showOracle) leg.push({ label: "oracle adaptive (uses σ(x))", color: "rgba(31,78,216,0.7)" });
-  if (state.showFlat) leg.push({ label: "distribution-free flat (1−αδ)", color: "rgba(234,88,12,0.8)" });
+  if (state.showFlat) leg.push({ label: "calibrated, flat (1−αδ)", color: "rgba(234,88,12,0.8)" });
+  if (state.showScaled) leg.push({ label: "calibrated, scaled by 1+x (1−αδ)", color: "rgba(21,128,61,0.8)" });
   main.legend(leg, { x: main.X(0) + 8, y: main.Y(10) + 8 });
 
   // ---- per-subgroup coverage panel ----
   cov.clear("#fff");
   cov.axes({ grid: true });
-  const bw = S.w * 0.26;
-  // grouped bars: ordinary marginal | flat inflated | oracle
-  const offM = -bw, offF = 0, offO = bw;
+  const bw = S.w * 0.21;
+  // grouped bars: ordinary marginal | flat inflated | scaled | oracle
+  const offM = -1.5 * bw, offF = -0.5 * bw, offS = 0.5 * bw, offO = 1.5 * bw;
   const centersM = S.binCenters.map(c => c + offM);
   const centersF = S.binCenters.map(c => c + offF);
   const centersO = S.binCenters.map(c => c + offO);
@@ -169,6 +185,8 @@ function draw() {
     { color: "rgba(120,120,120,0.55)", base: 0 });
   cov.bars(centersF, S.covFlat.map(c => isFinite(c) ? c : 0), bw,
     { color: "rgba(234,88,12,0.6)", base: 0 });
+  cov.bars(S.binCenters.map(c => c + offS), S.covScaled.map(c => isFinite(c) ? c : 0), bw,
+    { color: "rgba(21,128,61,0.6)", base: 0 });
   cov.bars(centersO, S.covOracle.map(c => isFinite(c) ? c : 0), bw,
     { color: "rgba(31,78,216,0.6)", base: 0 });
   // target reference
@@ -177,6 +195,7 @@ function draw() {
   cov.legend([
     { label: "ordinary marginal (δ=1)", color: "rgba(120,120,120,0.7)" },
     { label: "flat inflated (1−αδ)", color: "rgba(234,88,12,0.75)" },
+    { label: "scaled (1−αδ)", color: "rgba(21,128,61,0.75)" },
     { label: "oracle adaptive", color: "rgba(31,78,216,0.75)" },
     { label: "target 1−α", color: "#b91c1c", dash: [6, 4] },
   ], { x: cov.X(0) + 8, y: cov.Y(1.05) + 8 });
@@ -187,10 +206,11 @@ function draw() {
   setRO("distribution-free level 1−αδ", pct(1 - S.alphaInfl, 2));
   setRO("flat band half-width", isFinite(S.qInflated) ? fmt(S.qInflated, 2) : "∞",
     isFinite(S.qInflated) ? "" : "bad");
-  setRO("worst-subgroup coverage: flat",
-    isFinite(S.worstFlat) ? pct(S.worstFlat, 1) : "–", covClass(S.worstFlat));
-  const ratio = S.avgOracle > 0 ? S.avgFlat / S.avgOracle : Infinity;
-  setRO("avg width: flat ÷ oracle", isFinite(ratio) ? fmt(ratio, 2) + "×" : "∞×",
+  setRO("worst observed bin: flat | scaled",
+    `${pct(S.worstFlat, 1)} | ${pct(S.worstScaled, 1)}`, covClass(Math.min(S.worstFlat, S.worstScaled)));
+  const ratio = S.avgFlat / S.avgOracle;
+  const times = r => isFinite(r) ? fmt(r, 2) + "×" : "∞×";
+  setRO("avg width ÷ oracle: flat | scaled", `${times(ratio)} | ${times(S.avgScaled / S.avgOracle)}`,
     ratio > 1.5 ? "bad" : ratio > 1.1 ? "warn" : "good");
 }
 
@@ -205,6 +225,8 @@ checkbox(ctrls, { label: "show oracle band", checked: state.showOracle },
   v => { state.showOracle = v; draw(); });
 checkbox(ctrls, { label: "show flat band", checked: state.showFlat },
   v => { state.showFlat = v; draw(); });
+checkbox(ctrls, { label: "show scaled band", checked: state.showScaled },
+  v => { state.showScaled = v; draw(); });
 button(ctrls, "↻ new sample", () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; draw(); });
 
 autoResize(main, draw);

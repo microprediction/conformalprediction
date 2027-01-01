@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<title>Subgroup coverage buys only a wider band — Conformal Prediction</title>
+<title>The cost of protecting every large subgroup — Conformal Prediction</title>
 <meta property="og:image" content="https://conformalprediction.net/og.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://conformalprediction.net/og.png" />
@@ -83,14 +83,14 @@
 <div class="wrap">
 
   <p class="tag">Demonstration</p>
-  <h1>Subgroup coverage buys only a wider band</h1>
-  <p class="subtitle">You can protect every subgroup distribution-free, but the only way to do it is a uniformly wider slab, not an adaptive one.</p>
+  <h1>The cost of protecting every large subgroup</h1>
+  <p class="subtitle">You can protect every subgroup above a given size, distribution-free. The price is a much higher calibration level, and so a wider band on average.</p>
 
-  <p>Demo&nbsp;02 showed that a marginally valid band under-covers the hard regions and over-covers the easy ones. The obvious fix is to ask for more: coverage \(\ge 1-\alpha\) on <em>every</em> subgroup, not just on average. Foygel Barber, Cand&egrave;s, Ramdas &amp; Tibshirani (<a href="/papers/marginally-useful/">2021</a>, Thm&nbsp;3.1) settle what that costs. If you demand distribution-free coverage on every subgroup of probability mass at least \(\delta\), the demand &ldquo;is impossible to attain beyond the trivial solution&rdquo;, and the trivial solution is simply to inflate the marginal level to \(1-\alpha\delta\):
+  <p>Demo&nbsp;02 showed that a marginally valid band under-covers the hard regions and over-covers the easy ones. The obvious fix is to ask for more: coverage \(\ge 1-\alpha\) on <em>every</em> subgroup, not just on average. Foygel Barber, Cand&egrave;s, Ramdas &amp; Tibshirani (<a href="https://arxiv.org/abs/1903.04684">2021</a>, &sect;3) settle what that costs. If you demand distribution-free coverage on every subgroup of probability mass at least \(\delta\), it is enough to inflate the marginal level to \(1-\alpha\delta\), since a subgroup of mass \(\delta\) can then miss at most \(\alpha\delta/\delta=\alpha\) of the time. Their lower bound says you cannot do essentially better in expected length. With absolute residuals as the score, the result is
   $$C(x) = [\,\hat\mu(x) - q_{1-\alpha\delta},\ \hat\mu(x) + q_{1-\alpha\delta}\,].$$
-  That is a single flat band, wider than the ordinary one, identical for every \(x\). It gains no adaptivity. As \(\delta\to 0\), protecting ever-smaller subgroups, the level \(1-\alpha\delta\to 1\) and the band&rsquo;s width diverges.</p>
+  That is a flat band, wider than the ordinary one, identical for every \(x\). The flatness comes from the score. Fix any positive scale \(s(x)\) before calibrating, calibrate \(|Y-\hat\mu(X)|/s(X)\) at the same level, and the band \(\hat\mu(x)\pm q\,s(x)\) has the same guarantee with a width that varies. The green band uses \(s(x)=1+x\), a guess that is not the true noise scale. Either way, as \(\delta\to 0\), protecting ever-smaller subgroups, the level \(1-\alpha\delta\to 1\) and the band&rsquo;s width diverges.</p>
 
-  <p>Contrast that with the oracle adaptive band \(\hat\mu(x)\pm z_{1-\alpha/2}\,\sigma(x)\), which is narrow where the noise is small and wide where it is large, reaching the target in every subgroup with minimal average width. But it <em>uses the true</em> \(\sigma(x)\), a distributional assumption. That is exactly the trade the theorem makes precise: genuine adaptivity is not free, and you cannot buy it distribution-free. Slide \(\delta\) down and watch the orange slab swallow the plot while the blue oracle keeps hugging the data.</p>
+  <p>Contrast that with the oracle adaptive band \(\hat\mu(x)\pm z_{1-\alpha/2}\,\sigma(x)\), which is narrow where the noise is small and wide where it is large, reaching the target in every subgroup with minimal average width. But it <em>uses the true</em> \(\sigma(x)\), a distributional assumption. A guessed scale can recover some of that width and keeps the guarantee even when the guess is poor; what it cannot escape is the inflated level. Slide \(\delta\) down and watch both calibrated bands spread while the blue oracle keeps hugging the data.</p>
 
   <div class="demo">
     <div class="canvas-box tall"><canvas id="main"></canvas></div>
@@ -99,10 +99,10 @@
   </div>
 
   <div class="canvas-box med demo"><canvas id="cov"></canvas></div>
-  <p class="note">Above: empirical coverage in each \(x\)-bin (each bin a subgroup) under three bands. The ordinary marginal band (grey, \(\delta=1\)) clears the target on the easy low-\(x\) bins but falls below it on the hard high-\(x\) bins. The flat inflated band (orange) reaches the target on the worst bin only once \(\delta\) is small enough that the slab is huge, over-insuring every easy bin to do so. The oracle (blue) sits near the target everywhere at a fraction of the width.</p>
+  <p class="note">Above: empirical coverage in each \(x\)-bin (each bin a subgroup) under four bands. The ordinary marginal band (grey, \(\delta=1\)) clears the target on the easy low-\(x\) bins but falls below it on the hard high-\(x\) bins. The flat inflated band (orange) reaches the target on the worst bin only once \(\delta\) is small enough that the slab is huge, over-insuring every easy bin to do so. The scaled band (green) spreads its misses more evenly. Each bin holds an eighth of the population, so the guarantee applies to a single bin only when \(\delta\le 1/8\); above that the bars show what happened, not what was promised. The oracle (blue) sits near the target everywhere at a fraction of the width.</p>
 
   <div class="takeaway">
-    <p>Takeaway. Barber et&nbsp;al. (2021), Thm&nbsp;3.1: distribution-free coverage on all subgroups of mass \(\ge\delta\) is attainable only by inflating the marginal level to \(1-\alpha\delta\), a wider <em>flat</em> band. It buys no adaptivity, and as you protect smaller subgroups the width diverges; the &ldquo;avg width: flat &divide; oracle&rdquo; readout is the multiplicative efficiency loss. Real adaptivity (the oracle) requires a distributional assumption. So subgroup-conditional coverage cannot be had for free, the &sect;3 companion to Demo&nbsp;07&rsquo;s infinite-length result.</p>
+    <p>Takeaway. Calibrating at \(1-\alpha\delta\) protects every subgroup of mass \(\ge\delta\), and Barber et&nbsp;al. (2021) show that no distribution-free method does essentially better in expected length. The theorem constrains average width, not shape: the band can still vary with \(x\) if the score does. As you protect smaller subgroups the width diverges. The two width readouts are the cost in this example, for these scores, not the bound in the theorem. So subgroup-conditional coverage cannot be had for free, the &sect;3 companion to Demo&nbsp;07&rsquo;s infinite-length result.</p>
   </div>
 
   <div class="prevnext">

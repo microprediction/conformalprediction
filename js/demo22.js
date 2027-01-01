@@ -5,9 +5,11 @@
 // marginals are exactly Uniform(0,1) and phi controls only serial dependence.
 // Each Monte Carlo trial draws one segment and records the realized coverage
 // c = U_(k) against the stationary law. The histogram is the dependent fan,
-// overlaid on the iid Beta(k, n-k+1) fan. Readouts: mean shift (the vanishing
-// tax) and the sd inflation factor (the permanent long-run-variance charge).
-import { mulberry32, randn, normCdf, fmt, pct } from "./lib/stats.js";
+// overlaid on the iid Beta(k, n-k+1) fan. Readouts: mean shift (vanishing
+// in n) and the sd inflation factor (the permanent long-run-variance charge). The next
+// observation is coupled to the segment through its last state, so its coverage is
+// Phi((Phi^{-1}(c) - phi X_n)/sqrt(1-phi^2)); its mean is a separate readout.
+import { mulberry32, randn, normCdf, normInv, fmt, pct } from "./lib/stats.js";
 import { Plot, autoResize } from "./lib/plot.js";
 import { slider, button, readouts } from "./lib/ui.js";
 
@@ -20,7 +22,7 @@ const fan = new Plot(document.getElementById("fan"), {
   margin: { l: 56, r: 16, t: 14, b: 42 },
 });
 const setRO = readouts(document.getElementById("readouts"),
-  ["target 1−α", "mean(c): dependent | iid", "sd(c): dependent | iid", "fan inflation  sd ratio", "segments"]);
+  ["target 1−α", "mean(c): dependent | iid", "sd(c): dependent | iid", "mean coverage of the next step", "fan inflation  sd ratio", "segments"]);
 
 const COL = { iid: "#1f4ed8", dep: "#c2410c" };
 function softFill(hex, a) {
@@ -50,6 +52,7 @@ function simulate() {
   const cs = new Float64Array(M);
   const innov = Math.sqrt(1 - phi * phi);
   const u = new Float64Array(n);
+  let sNext = 0;
   for (let m = 0; m < M; m++) {
     let x = randn(rng);                              // stationary start, sd 1
     for (let t = 0; t < n; t++) {
@@ -57,14 +60,15 @@ function simulate() {
       u[t] = normCdf(x);
     }
     const sorted = Float64Array.from(u).sort();
-    cs[m] = sorted[k - 1];
+    cs[m] = k > n ? 1 : sorted[k - 1];
+    sNext += k > n ? 1 : normCdf((normInv(cs[m]) - phi * x) / innov);  // x is X_n here
   }
   let s1 = 0, s2 = 0;
   for (const c of cs) { s1 += c; s2 += c * c; }
   const mean = s1 / M, sd = Math.sqrt(Math.max(s2 / M - mean * mean, 0));
   const betaMean = k / (n + 1);
   const betaSd = Math.sqrt(k * (n - k + 1) / ((n + 1) * (n + 1) * (n + 2)));
-  return { cs, k, mean, sd, betaMean, betaSd };
+  return { cs, k, mean, sd, meanNext: sNext / M, betaMean, betaSd };
 }
 
 function draw() {
@@ -106,6 +110,7 @@ function draw() {
   setRO("mean(c): dependent | iid", `${fmt(S.mean, 4)} | ${fmt(S.betaMean, 4)}`,
     Math.abs(S.mean - S.betaMean) < 0.005 ? "good" : "warn");
   setRO("sd(c): dependent | iid", `${fmt(S.sd, 4)} | ${fmt(S.betaSd, 4)}`);
+  setRO("mean coverage of the next step", fmt(S.meanNext, 4));
   const ratio = S.sd / S.betaSd;
   setRO("fan inflation  sd ratio", `${fmt(ratio, 2)}×`, ratio > 1.15 ? "bad" : "good");
   setRO("segments", fmt(M, 0));

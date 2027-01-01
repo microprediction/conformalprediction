@@ -10,9 +10,9 @@
 //
 // Overlays: the nominal level 1-alpha (dotted), a reference line of slope alpha
 // per unit t/n (grey dashed, the empirical law), and — in zoom-out mode — the
-// switch-coefficient worst-case floor 1 - alpha - (t+1)/(n+1) (blue dashed),
+// switch-coefficient worst-case floor 1 - alpha - t/(n+1) (blue dashed),
 // which for MA(t) is the bound min_tau { tau/(n+1) + 2 beta(tau) } with
-// beta(tau) = 0 beyond lag t.
+// beta(tau) = 0 for tau >= t. At t = 0 it is the i.i.d. bound 1 - alpha.
 import { mulberry32, randn, fmt, pct } from "./lib/stats.js";
 import { Plot, autoResize } from "./lib/plot.js";
 import { slider, button, checkbox, readouts } from "./lib/ui.js";
@@ -106,7 +106,7 @@ function fittedSlope() {
 
 function draw() {
   const a = state.alpha, target = 1 - a;
-  const floorAt = r => target - (Math.round(r * acc.ns[1]) + 1) / (acc.ns[1] + 1);
+  const floorAt = r => target - Math.round(r * acc.ns[1]) / (acc.ns[1] + 1);
 
   // y-limits: zoomed to the data, or out to the worst-case floor.
   let lo, hi;
@@ -127,7 +127,7 @@ function draw() {
   if (state.zoom) {
     const xs = acc.ratios, ys = xs.map(floorAt);
     plot.line(xs, ys, { color: BOUND, width: 1.6, dash: [3, 4] });
-    plot.text(RMAX * 0.45, floorAt(RMAX * 0.55), "worst-case floor  1−α−(t+1)/(n+1)", { color: BOUND, baseline: "top" });
+    plot.text(RMAX * 0.45, floorAt(RMAX * 0.55), "worst-case floor  1−α−t/(n+1)", { color: BOUND, baseline: "top" });
   }
 
   // the three Monte Carlo curves with ±2se ribbons
@@ -156,7 +156,7 @@ function draw() {
   setRO("trials per point", mmin >= MMAX ? `${fmt(MMAX / 1000, 0)}k (done)` : `${fmt(mmin / 1000, 1)}k…`);
   const jl = NPTS - 1, Ml = acc.trials[2][jl];
   setRO("coverage at t/n = 0.35", Ml > 500 ? fmt(acc.cover[2][jl] / Ml, 4) : "–");
-  setRO("worst-case floor there", fmt(target - (acc.ts[2][jl] + 1) / (acc.ns[2] + 1), 3));
+  setRO("worst-case floor there", fmt(target - acc.ts[2][jl] / (acc.ns[2] + 1), 3));
   const sl = fittedSlope();
   setRO("fitted tax slope ÷ α", Number.isFinite(sl) ? fmt(sl / a, 2) : "–", Number.isFinite(sl) && sl / a < 2 ? "good" : "");
 }

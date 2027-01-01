@@ -95,9 +95,11 @@ function draw() {
   const ts = Array.from({ length: N + 1 }, (_, t) => t);
   const nmax = Math.max(...shown, 1) * 1.15;
   norm.setLimits([0, N], [0, nmax]); norm.clear("#fff"); norm.axes({ grid: true });
-  const sq = ts.map(t => Math.sqrt(t) * 0.55);
+  // exact RMS prefix norm of a uniform shuffle of this zero-sum population
+  const msq = z.reduce((a, [x, y]) => a + x * x + y * y, 0) / N;
+  const sq = ts.map(t => Math.sqrt((t * (N - t)) / (N - 1) * msq));
   norm.line(ts, sq, { color: "rgba(0,0,0,0.35)", width: 1.2, dash: [5, 4] });
-  norm.text(N * 0.98, Math.min(Math.sqrt(N) * 0.55, nmax) , "√t guide ", { color: "rgba(0,0,0,0.5)", align: "right", baseline: "bottom" });
+  norm.text(N * 0.98, Math.min(sq[Math.round(N * 0.8)], nmax), "RMS of a random order ", { color: "rgba(0,0,0,0.5)", align: "right", baseline: "bottom" });
   if (state.showAdv) norm.line(ts, A.ns, { color: COL.adv, width: 1.4 });
   norm.line(ts, R.ns, { color: COL.rand, width: 1.6 });
   norm.line(ts, B.ns, { color: COL.bal, width: 2 });

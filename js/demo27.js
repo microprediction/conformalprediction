@@ -78,10 +78,11 @@ function fitHist(d, h) {
     cells.get(k).push(d.ys[i]);
   }
   for (const arr of cells.values()) arr.sort((a, b) => a - b);
-  return (y, x) => {
+  // tau = 1/2 draws the curves; an independent tau ~ U(0,1) makes Q(Y|X) exactly uniform
+  return (y, x, tau = 0.5) => {
     const arr = cells.get(Math.floor(x / h));
-    if (!arr || arr.length === 0) return y >= 0 ? 1 : 0; // WP18's empty-cell convention
-    return ecdfArr(arr, y, arr.length + 1);              // rank/(N+1), tie-smoothed in spirit
+    if (!arr || arr.length === 0) return tau;            // rank 0 of N = 0: (0 + tau)/1
+    return ecdfArr(arr, y, arr.length + 1, tau);         // (rank + tau)/(N + 1)
   };
 }
 
@@ -98,10 +99,10 @@ function fitParam(d) {
 }
 
 function ecdf(sorted, v) { return ecdfArr(sorted, v, sorted.length + 1); }
-function ecdfArr(sorted, v, denom) {
+function ecdfArr(sorted, v, denom, tau = 0.5) {
   let lo = 0, hi = sorted.length;
   while (lo < hi) { const mid = (lo + hi) >> 1; if (sorted[mid] <= v) lo = mid + 1; else hi = mid; }
-  return (lo + 0.5) / denom;
+  return (lo + tau) / denom;
 }
 
 // ---- W1 distance of Q(.|x) to the true conditional law, averaged over x ----
@@ -120,12 +121,12 @@ function avgW1(Q) {
   return a / XTEST.length;
 }
 
-// coverage of the histogram CPS's central 90% band on fresh data
+// coverage of the randomized histogram CPS's central 90% band on fresh data
 function covHist(Q, rng, m) {
   let c = 0;
   for (let i = 0; i < m; i++) {
     const x = rng(), y = mfun(x) + sfun(x) * sampleNormal(rng);
-    const u = Q(y, x);
+    const u = Q(y, x, rng());
     if (u > 0.05 && u < 0.95) c++;
   }
   return c / m;
