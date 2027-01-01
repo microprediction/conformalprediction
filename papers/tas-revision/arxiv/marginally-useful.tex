@@ -607,13 +607,11 @@ Strength is only a tendency. The test is whether the miscalibration exceeds the 
 
 \section{Conclusion}\label{sec:discussion}
 
-In theory, and here in practice, split conformal prediction helps a badly calibrated model and hurts a good one. The repair is worth the miscalibration it removes, and it costs the
-calibration noise, which is known before any data are seen. A model with a large coverage error gains more than it pays. A model that is already
-close to calibrated pays and gets little back, and the foundation models we tested are of that kind. That in itself does not detract from split conformal prediction where coverage is the objective. Coverage answers the question \emph{is the truth in this
-region?} Screening with a guaranteed error rate, returning a shortlist that contains the answer 95\% of the time, and testing for anomalies ask
-exactly that, and there the finite-sample guarantee is what is wanted. In forecasting, to name one use, that is frequently not the question anyone
-was asking. Even there a split conformal set can be reported beside any density as a certificate, and by Section~\ref{sec:coverage} this costs the
-density nothing. The cost arises when the certificate replaces or reshapes the forecast.
+In theory, and here in practice, split conformal prediction helps a badly calibrated model and hurts a good one. The foundation models we tested are
+close to calibrated as issued, and recalibration made them worse. That in itself does not detract from split conformal prediction where coverage is
+the objective. Coverage answers the question \emph{is the truth in this region?} A screening rule with a guaranteed error rate asks exactly that, and
+there the finite-sample guarantee is what is wanted. In forecasting, to name one use, that is frequently not the question anyone was asking. Even
+there a split conformal set can be reported beside any density as a certificate, and by Section~\ref{sec:coverage} this costs the density nothing.
 
 The simple idea inherent in conformal prediction comes with costs, and we have made them explicit. The calibration noise is the cost of estimating a
 repair from past errors, and it fades as more of them are used. The conformal information gap is the cost of an unconditional guarantee. It is what the
