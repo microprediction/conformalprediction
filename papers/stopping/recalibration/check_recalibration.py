@@ -94,4 +94,24 @@ fm = [r for r in roll if r["base"] not in ("laplace", "AutoARIMA")]
 other = [f(r, "gain_mean") for r in fm if r["panel"] != "weekly-econ"]
 assert (round(-max(other), 2), round(-min(other), 2)) == (.03, .08), (min(other), max(other))
 assert max(abs(f(r, "gain_mean")) for r in fm if r["panel"] == "weekly-econ") < .02
+crps = {r["base"]: f(r, "crps_vs_laplace") for r in roll if r["panel"] == "daily-econ"}
+assert max(crps, key=crps.get) == "laplace" and 1 / min(crps.values()) < 1.05, crps
+
+# Chronos releases
+G = list(csv.DictReader(open(os.path.join(HERE, "chronos_generations.csv"))))
+level = {}
+for key, label, date in (("bolt", "Chronos-Bolt", "11/2024"), ("chronos2", "Chronos-2", "10/2025"), ("chronos3", "Chronos-3", "11/2026")):
+    col = lambda k: np.array([float(r[k]) for r in G if r["model"] == key])
+    level[key] = np.median(col("scaled_loss"))
+    a, b = col("change_128"), col("change_500")
+    assert len(a) == 207
+    pm = lambda x: f"${x.mean():+.2f}\\pm{2 * x.std(ddof=1) / len(x) ** .5:.2f}$\\%"
+    line = (f"{label} & {date} & {100 * col('below_q10').mean():.1f}\\% & {100 * col('above_q90').mean():.1f}\\% & "
+            f"{pm(a)} & {pm(b)} & {100 * (b < 0).mean():.0f}\\% \\\\")
+    print(line)
+    need(line)
+    if key == "chronos3":
+        need(f"{100 * (col('below_q10') + col('above_q90')).mean():.1f}\\% of outcomes outside")
+print({k: round(float(v), 4) for k, v in level.items()})
+assert all(round(1 - level[k] / level["bolt"], 2) == .17 for k in ("chronos2", "chronos3"))
 print("all numbers agree with stopping.tex")

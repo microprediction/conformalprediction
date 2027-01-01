@@ -86,7 +86,8 @@ calibration sample, the part of the expected log regret that no calibration choi
 reach. We then measure what stopping costs on economic series, and how much of that
 cost composing a model past the pooled law recovers (Section~\ref{sec:price}).
 The part that calibration can reach has a price too. Section~\ref{sec:recal} gives it in closed
-form and shows that recalibration repairs weak forecasters and costs strong ones.
+form: recalibration repairs a forecaster's miscalibration and charges for calibration noise, so it tends to help
+weak forecasters and cost strong ones.
 
 \section{Conformal prediction as a univariate transform}\label{sec:transform}
 
@@ -590,14 +591,14 @@ outcome in the predictive, and the floor tracks conditional information the froz
 score discarded. The two move independently, so monitoring coverage alone does not
 reveal the loss.
 
-\section{Recalibration helps weak forecasters and costs strong ones}\label{sec:recal}
+\section{Recalibration repairs miscalibration and charges for noise}\label{sec:recal}
 
 The floor is what calibration cannot reach. This section prices what it can. Take a
 forecaster that already issues a full predictive density and recalibrate it with a
 conformal map, as has been proposed for pretrained time-series models
 \citep{achour2025}. The gain is the miscalibration the map repairs, less the noise of
 estimating the map from a finite calibration sample. The noise is the same for every
-forecaster. A strong forecaster leaves little to repair, so it pays the noise and gets
+forecaster. Strong forecasters usually leave little to repair, so they pay the noise and get
 little back.
 
 \subsection{Miscalibration recovered, less calibration noise}\label{sec:noise}
@@ -700,7 +701,9 @@ the weakest entry and gains 0.89 nats. The five pretrained models lose 0.03 to 0
 
 The cleanest comparison holds the forecaster fixed. \texttt{laplace} was built for daily economic series, and
 it has the best log score there. Table~\ref{tab:laplace} follows it across the panels. Recalibration costs
-it on the two panels where it is strong and helps it on the three where it is weak.
+it on the two panels where it is strong and helps it on the three where it is weak. Strength here means log score,
+the measure the gain is in. By median CRPS \texttt{laplace} is last of the seven on daily economic series, though within 5\% of
+the best.
 
 \begin{table}[t]
 \centering
@@ -745,10 +748,35 @@ wrapper uses, since $N\tau_j$ is not an integer here. The loss falls from 0.114 
 miscalibration recovered stays near 0.025 nats throughout. Recalibrating this model needs about 500 past errors
 to break even.
 
-A pretrained model is trained on a proper score, and a wrapper's correction is a function of past
-data the model can also be given. Whatever such a correction is worth, the model can learn. As it does,
-$\KLop(p\,\|\,1)$ falls, the noise stays, and recalibration is left with only its cost. What remains is the
-information gap, which no wrapper reaches.
+\subsection{Strength is not the mechanism}\label{sec:releases}
+
+What recalibration recovers depends on the forecaster's miscalibration, and a strong forecaster can be miscalibrated.
+Three releases of one model family show it. We recalibrated each on 207 of the M4 hourly series. Only
+deciles are common to the three, so the score is their mean quantile loss.
+
+\begin{center}
+\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llccrrc}
+\toprule
+ & & \multicolumn{2}{c}{outcomes} & \multicolumn{2}{c}{change in loss} & series helped \\
+model & released & below 10\% & above 90\% & window 128 & window 500 & at 500 \\
+\midrule
+Chronos-Bolt & 11/2024 & 8.7\% & 8.6\% & $-0.00\pm0.20$\% & $-0.59\pm0.18$\% & 59\% \\
+Chronos-2 & 10/2025 & 12.9\% & 9.6\% & $+0.44\pm0.16$\% & $-0.15\pm0.13$\% & 45\% \\
+Chronos-3 & 11/2026 & 6.7\% & 7.2\% & $-0.08\pm0.16$\% & $-0.67\pm0.15$\% & 71\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Chronos-2 and Chronos-3 have nearly the same loss, each about 17\% below that of Chronos-Bolt. Chronos-2 gains almost nothing
+from recalibration and Chronos-3 gains the most of the three. Chronos-3's forecasts are too wide, with 13.9\% of outcomes outside an
+interval meant to miss 20\%, and a long enough calibration window repairs that. At 128 steps the noise
+takes the gain back.
+
+A wrapper's correction is a function of past data that the model can also be given, so a model trained on a proper score
+can learn it. A model that has learned it has $\KLop(p\,\|\,1)=0$, and recalibration is then pure cost. These three releases do not
+approach that limit steadily. Whether a given model is there is an empirical question, and
+\eqref{eq:breakeven} is the test. What no wrapper reaches, in any of them, is the information gap.
 
 \section{Discussion}\label{sec:discussion}
 
@@ -799,7 +827,7 @@ Bayesian posterior predictive included.
 
 \paragraph{Limitations.} The prices of Section~\ref{sec:price} are measured on one base
 forecaster and one economic corpus. Proposition~\ref{prop:noise} assumes i.i.d.\ transforms, which a
-drifting series violates, and the window comparison of Section~\ref{sec:window} covers one model on one panel. The floor proposition covers invertible signed
+drifting series violates, and the comparisons of Sections~\ref{sec:window} and~\ref{sec:releases} cover one model family on one panel. The floor proposition covers invertible signed
 scores, and the absolute residual only in the symmetric reading of
 Remark~\ref{rem:conditional}. Quantile scores need their own treatment.
 
