@@ -44,7 +44,7 @@ if __name__ == '__main__':
                     g = np.zeros(len(U)); c = np.zeros(len(U))
                     for t in range(n - T, n):
                         e = recalibrated_edges(np.sort(U[:, t-w:t], 1), L); x = U[:, t]; j = np.clip((e <= x[:, None]).sum(1) - 1, 0, len(L))
-                        h = np.log((K[j+1] - K[j]) / np.maximum(e[r, j+1] - e[r, j], 1e-300)); g += np.maximum(P[:, t] + h, -20) - np.maximum(P[:, t], -20)
+                        h = np.log((K[j+1] - K[j]) / np.maximum(e[r, j+1] - e[r, j], 1e-300)); g += h   # the base log density cancels from the gain
                         if k == 21: c += (x > e[:, 2]) & (x <= e[:, 20])
                     for i in range(len(U)): A.writerow([m, ids[i], k, w, f'{g[i]/T:.5f}'])
                     if k == 21 and w in (128, 500): cov[w] = c / T

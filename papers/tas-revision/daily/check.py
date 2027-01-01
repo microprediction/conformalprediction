@@ -23,8 +23,8 @@ for w in WINDOWS: want(f'{w} & ' .replace('64 &', '64  &') + f3(C[21, w]) + ' & 
 S = {m: slope(m, [(21, w) for w in WINDOWS]) for m in NAMES}; A = {m: slope(m, list(C)) for m in NAMES}; v = list(S.values())
 want(' & '.join(f'{s[0]:.2f}' for s in v)); want(' & '.join(f'({s[1]:.2f}, {s[2]:.2f})' for s in v))
 assert all(s[1] < 1 < s[2] for s in v); want('slopes are {:.2f} to {:.2f}, and each interval contains one'.format(min(s[0] for s in v), max(s[0] for s in v)))
-a = list(A.values()); want('slopes are {:.2f} to {:.2f}'.format(min(s[0] for s in a), max(s[0] for s in a))); assert min(s[4] for s in a) >= .965; want('squared correlation is at least 0.97')
-assert [m for m in NAMES if A[m][2] < 1] == ['laplace', 't0'], [(m, A[m][1:3]) for m in NAMES]
+a = list(A.values()); want('slopes are {:.2f} to {:.2f}'.format(min(s[0] for s in a), max(s[0] for s in a))); want(f'squared correlation is at least {np.floor(min(s[4] for s in a)*100)/100:.2f} for every forecaster')
+assert [m for m in NAMES if A[m][2] < 1] == ['laplace', 'chronos2', 't0'], [(m, A[m][1:3]) for m in NAMES]; want('For \\texttt{laplace}, Chronos-2 and t0-gamma the interval excludes one')
 W = [(LOSS[m, 21, 128] > 0).mean() for m in NAMES]; want(f'{100*min(W):.0f}\\% to {100*max(W):.0f}\\% of series are made worse'); assert all(abs(LOSS[m, 21, 500].mean()) < se2(LOSS[m, 21, 500]) for m in NAMES)
 want(f'from {f3(C[21,128])} to {f3(C[3,128])}, and it falls from {f3(LOSS["laplace",21,128].mean())} to {f3(LOSS["laplace",3,128].mean())}')
 # Table: coverage
@@ -76,11 +76,11 @@ want(f"{sum(abs(p['w128'][0] - 80) > abs(p['raw'][0] - 80) for p in PL.values())
 SR = rows('sensitivity'); SG = {}
 for r in SR: SG.setdefault((r['model'], int(r['window'])), []).append(r)
 smean = lambda c, key, sel=lambda r: True: np.mean([float(r[c]) for r in SG[key] if sel(r)])
-sdf = max(abs(smean('loss', q) - smean('loss_no_floor', q)) for q in SG); sdp = max(abs(smean('loss', q) - smean('loss', q, lambda r: r['passes_prefix_rule'] == '1')) for q in SG)
-shit = max(sum(int(r['floor_raw']) for r in SG[q]) / (64 * len(SG[q])) for q in SG); sid = {r['series']: r['passes_prefix_rule'] for r in SR}; sfail = sum(v == '0' for v in sid.values())
-want(f'fewer than {np.ceil(shit*1000)/10:.1f}\\% of the scored changes'); want(f'by more than {np.ceil(sdf*1000)/1000:.3f} nats.'); want(f"differ for {SR[0]['transform_differs_total']} series of {len(sid)}")
+sdp = max(abs(smean('loss_no_floor', q) - smean('loss_no_floor', q, lambda r: r['passes_prefix_rule'] == '1')) for q in SG)
+sid = {r['series']: r['passes_prefix_rule'] for r in SR}; sfail = sum(v == '0' for v in sid.values())
+want(f"differ for {SR[0]['transform_differs_total']} series of {len(sid)}")
 want(f'{sfail} would fail the distinct-values rule'); want(f'Without those {sfail}, no mean loss moves by more than {np.ceil(sdp*1000)/1000:.3f} nats')
-assert all(abs(smean('loss', (m, w)) - LOSS[m, 21, w].mean()) < 1e-4 for m in NAMES for w in WINDOWS)
+assert all(abs(smean('loss_no_floor', (m, w)) - LOSS[m, 21, w].mean()) < 1e-4 for m in NAMES for w in WINDOWS)
 PC = {}
 for r in rows('plane'):
     if r['kind'] == 'deciles' and r['state'] == 'raw': PC[r['model'], r['series']] = float(r['coverage'])

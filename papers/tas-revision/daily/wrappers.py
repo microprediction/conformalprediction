@@ -34,7 +34,7 @@ def gains(U, P, method, w):
         if t >= n - T:
             e = recalibrated_edges(np.sort(U[:, t-w:t], 1), L) if method == 'roll' else issue(nexcp_levels(U[:, t-w:t]) if method == 'nexcp' else a)
             j = np.clip((e <= U[:, t, None]).sum(1) - 1, 0, len(L))
-            h = np.log((K[j+1] - K[j]) / np.maximum(e[r, j+1] - e[r, j], 1e-300)); g += np.maximum(P[:, t] + h, -20) - np.maximum(P[:, t], -20)
+            h = np.log((K[j+1] - K[j]) / np.maximum(e[r, j+1] - e[r, j], 1e-300)); g += h   # the base log density cancels from the gain
         if method in ('aci', 'pid'):
             err = (U[:, t, None] <= a).astype(float); a = a + GAMMA * (L - err)
             if method == 'pid':

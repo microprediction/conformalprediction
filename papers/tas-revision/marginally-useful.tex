@@ -414,7 +414,11 @@ The loss of a series is the mean of
 \[
 \log f_t(y_t)-\log\widehat f_t(y_t)
 \]
-over its last 64 changes, in nats. We use windows of 64, 128, 256 and 500, and every window is scored on the same 64 changes. Log densities are floored at $-20$. The floor binds on fewer than 0.3\% of the scored changes, and without it no mean loss reported below moves by more than 0.008 nats.
+over its last 64 changes, in nats. We use windows of 64, 128, 256 and 500, and every window is scored on the same 64 changes. The base density cancels from this difference, which leaves
+\[
+\log f_t(y_t)-\log\widehat f_t(y_t)=-\log h_t(u_t),
+\]
+so the loss is finite however small $f_t(y_t)$ is.
 
 Both selection rules look at the whole series, so the panel is chosen in retrospect. Judged only on values before the stored forecasts, the transformation would differ for 1 series of 200 and
 5 would fail the distinct-values rule. Without those 5, no mean loss moves by more than 0.006 nats.
@@ -445,13 +449,13 @@ repaired.}
 \toprule
 window & predicted noise & \texttt{laplace} & Chronos-2 & Timestral & t0-gamma \\
 \midrule
-64  & 0.140 & $0.118\pm0.013$ & $0.122\pm0.012$ & $0.130\pm0.012$ & $0.126\pm0.013$ \\
-128 & 0.073 & $0.070\pm0.014$ & $0.056\pm0.010$ & $0.066\pm0.011$ & $0.060\pm0.010$ \\
-256 & 0.039 & $0.031\pm0.017$ & $0.018\pm0.011$ & $0.023\pm0.010$ & $0.023\pm0.011$ \\
-500 & 0.020 & $0.008\pm0.010$ & $0.001\pm0.009$ & $0.006\pm0.008$ & $-0.001\pm0.009$ \\
+64  & 0.140 & $0.118\pm0.013$ & $0.119\pm0.012$ & $0.129\pm0.013$ & $0.124\pm0.014$ \\
+128 & 0.073 & $0.069\pm0.014$ & $0.054\pm0.011$ & $0.062\pm0.012$ & $0.057\pm0.012$ \\
+256 & 0.039 & $0.031\pm0.017$ & $0.016\pm0.011$ & $0.019\pm0.011$ & $0.018\pm0.012$ \\
+500 & 0.020 & $0.008\pm0.010$ & $-0.001\pm0.009$ & $0.002\pm0.012$ & $-0.008\pm0.010$ \\
 \midrule
-\multicolumn{2}{l}{slope}     & 0.91 & 1.02 & 1.05 & 1.05 \\
-\multicolumn{2}{l}{95\% interval} & (0.80, 1.01) & (0.95, 1.09) & (0.94, 1.16) & (0.95, 1.15) \\
+\multicolumn{2}{l}{slope}     & 0.91 & 1.01 & 1.08 & 1.08 \\
+\multicolumn{2}{l}{95\% interval} & (0.80, 1.01) & (0.94, 1.08) & (0.96, 1.20) & (0.98, 1.19) \\
 \bottomrule
 \end{tabular}
 \caption{Loss in log score from rolling recalibration at 21 levels, in nats per observation. The slope is that of measured loss on predicted noise
@@ -459,13 +463,13 @@ over the four windows. The theory says one.}
 \label{tab:loss}
 \end{table}
 
-Figure~\ref{fig:noise} plots measured loss against predicted noise. In Table~\ref{tab:loss} the slopes are 0.91 to 1.05, and each interval contains one. At 128 past errors 88\% to 90\%
+Figure~\ref{fig:noise} plots measured loss against predicted noise. In Table~\ref{tab:loss} the slopes are 0.91 to 1.08, and each interval contains one. At 128 past errors 87\% to 88\%
 of series are made worse. At 500 the average change is indistinguishable from zero.
 
 The number of levels gives a second test. For \texttt{laplace} at 128 past errors, going from 21 levels to 3 should cut the loss from 0.073 to
-0.011, and it falls from 0.070 to 0.009. Over all sixteen combinations of window and level the squared correlation is at least 0.97 for every forecaster,
-and the slopes are 0.89 to 0.98. They fall a little below one. We expect this, because finer levels also repair a little more
-miscalibration. For \texttt{laplace} and t0-gamma the interval excludes one. In practice, fewer levels are cheaper.
+0.011, and it falls from 0.069 to 0.009. Over all sixteen combinations of window and level the squared correlation is at least 0.94 for every forecaster,
+and the slopes are 0.89 to 0.97. They fall a little below one. We expect this, because finer levels also repair a little more
+miscalibration. For \texttt{laplace}, Chronos-2 and t0-gamma the interval excludes one. In practice, fewer levels are cheaper.
 
 \subsection{NexCP, adaptive conformal inference and conformal PID control}\label{sec:wrappers}
 
@@ -482,17 +486,17 @@ Proposition~\ref{prop:noise} covers rolling split. For the other wrappers we com
 \toprule
 wrapper & window & predicted noise & \texttt{laplace} & Chronos-2 & Timestral & t0-gamma \\
 \midrule
-rolling split & 128 & 0.072 & 0.070 & 0.056 & 0.066 & 0.060 \\
- & 500 & 0.020 & 0.008 & 0.001 & 0.006 & -0.001 \\
+rolling split & 128 & 0.072 & 0.069 & 0.054 & 0.062 & 0.057 \\
+ & 500 & 0.020 & 0.008 & -0.001 & 0.002 & -0.008 \\
 \addlinespace
-NexCP & 128 & 0.086 & 0.078 & 0.067 & 0.074 & 0.071 \\
- & 500 & 0.052 & 0.037 & 0.031 & 0.038 & 0.036 \\
+NexCP & 128 & 0.086 & 0.078 & 0.067 & 0.072 & 0.068 \\
+ & 500 & 0.052 & 0.037 & 0.029 & 0.036 & 0.032 \\
 \addlinespace
-ACI & 128 & 0.110 & 0.090 & 0.094 & 0.103 & 0.091 \\
- & 500 & 0.111 & 0.089 & 0.098 & 0.107 & 0.100 \\
+ACI & 128 & 0.110 & 0.090 & 0.094 & 0.101 & 0.089 \\
+ & 500 & 0.111 & 0.088 & 0.098 & 0.106 & 0.100 \\
 \addlinespace
-PID & 128 & 0.213 & 0.194 & 0.196 & 0.201 & 0.198 \\
- & 500 & 0.168 & 0.153 & 0.155 & 0.160 & 0.156 \\
+PID & 128 & 0.213 & 0.194 & 0.195 & 0.198 & 0.195 \\
+ & 500 & 0.168 & 0.154 & 0.155 & 0.159 & 0.151 \\
 \bottomrule
 \end{tabular}
 \caption{Loss in log score under four wrappers, in nats per observation, with the noise each wrapper pays on uniform transforms.}
@@ -500,7 +504,7 @@ PID & 128 & 0.213 & 0.194 & 0.196 & 0.201 & 0.198 \\
 \end{table}
 
 Table~\ref{tab:wrappers} shows that the losses again follow the noise. Over the sixteen combinations of wrapper and window, the slopes of measured loss on predicted noise are
-0.96, 1.05, 1.02 and 1.03 for the four forecasters, and the squared correlation is at least 0.98. The interval contains one for three of them. For Chronos-2 it is (1.01, 1.08).
+0.97, 1.05, 1.03 and 1.05 for the four forecasters, and the squared correlation is at least 0.98. The interval contains one for three of them. For Chronos-2 it is (1.01, 1.09).
 
 It is worth separating three distinct guarantees that the word conformal now spans. Split conformal prediction under exchangeability gives
 finite-sample marginal coverage. Adaptive conformal inference gives long-run, time-average coverage control under distribution shift. Online conformal
@@ -563,10 +567,10 @@ model trained on a proper score can learn it. Once it has, $\KLop(p\,\|\,1)=0$ a
  & \multicolumn{3}{c}{coverage of the 90\% interval} & \multicolumn{2}{c}{change in log score} \\
  & raw & 128 & 500 & 128 & 500 \\
 \midrule
-\texttt{laplace} & 89.4\% & 88.6\% & 89.3\% & $-0.070$ & $-0.008$ \\
-Chronos-2 & 87.2\% & 88.7\% & 89.3\% & $-0.056$ & $-0.001$ \\
-Timestral & 87.8\% & 88.0\% & 88.6\% & $-0.066$ & $-0.006$ \\
-t0-gamma  & 88.0\% & 88.6\% & 88.8\% & $-0.060$ & $+0.001$ \\
+\texttt{laplace} & 89.4\% & 88.6\% & 89.3\% & $-0.069$ & $-0.008$ \\
+Chronos-2 & 87.2\% & 88.7\% & 89.3\% & $-0.054$ & $+0.001$ \\
+Timestral & 87.8\% & 88.0\% & 88.6\% & $-0.062$ & $-0.002$ \\
+t0-gamma  & 88.0\% & 88.6\% & 88.8\% & $-0.057$ & $+0.008$ \\
 \bottomrule
 \end{tabular}
 \caption{Coverage and log score before and after recalibrating from 128 and 500 past errors.}
@@ -575,7 +579,7 @@ t0-gamma  & 88.0\% & 88.6\% & 88.8\% & $-0.060$ & $+0.001$ \\
 
 Table~\ref{tab:cov} gives coverage and log score before and after recalibrating. Recalibration moves the coverage of the three foundation models toward 90\%, and at 128 past
 errors it lowers the log score of all four forecasters. The same holds within series. At 128 past errors, among the
-series whose coverage came closer to 90\%, the log score still fell in 86\% to 89\%. A user who monitored coverage would
+series whose coverage came closer to 90\%, the log score still fell in 83\% to 87\%. A user who monitored coverage would
 conclude that split conformal prediction had worked.
 
 \subsection{Recalibration helps badly calibrated forecasters}\label{sec:pays}
