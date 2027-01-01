@@ -36,12 +36,12 @@
 \maketitle
 
 \begin{abstract}
-Conformal calibration is now proposed for the forecasts of time-series foundation models. It can improve coverage, and we show what
-it does to the logarithmic score. One part of a forecaster's shortfall, the conformal information gap, is beyond the
-reach of any calibration. On the rest, recalibrating gains the miscalibration it repairs and pays a calibration noise that
-is the same for every forecaster and has a closed form. On daily economic series the loss of four forecasters, three of them
-foundation models, rises one for one with the predicted noise, to within sampling error. Seven foundation models all get worse when
-recalibrated from 128 past errors, and none is clearly helped by 500.
+Conformal calibration cannot recover the information that a forecaster's errors still carry about its inputs. We call this the
+conformal information gap, and show that it is exactly the shortfall in log score of a conformal predictive distribution whose pooled law
+of errors is known. What calibration can recover is miscalibration, and it charges for the repair a noise that has a closed form and is the same
+for every forecaster. On daily economic series the losses of four forecasters rise one for one with that noise, to within
+sampling error. Seven time-series foundation models all get worse when recalibrated from 128 past errors, and none is clearly
+helped by 500.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
