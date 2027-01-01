@@ -21,8 +21,9 @@ python run_tabular.py        # -> results/tabular_results.csv, figures/tabular_*
 ```
 
 Files: `common.py` (synthetic generators + proper-scoring metrics), `ts_methods.py`
-(reference implementations of fixed-split, ACI, a Hedge ensemble of ACI radii, conformal-PID, NexCP/weighted, and
-the probabilistic baselines), `run_timeseries.py`, `run_tabular.py`.
+(reference implementations of fixed-split, ACI, AgACI, a Hedge ensemble of ACI radii, conformal-PID, NexCP/weighted, and
+the probabilistic baselines), `run_timeseries.py`, `run_tabular.py`. `test_agaci.py` checks the AgACI aggregation against
+reference output from the OPERA R source.
 
 ## Headline results
 
@@ -39,6 +40,7 @@ scripts; your CSVs may differ in the last digit by seed.
 | EWMA-vol Gaussian | prob | 0.89 | 0.81 | 0.03 | 6.92 | 0.92 |
 | conformal PID | cp | 0.90 | 0.82 | **0.01** | 7.00 | – |
 | ACI | cp | 0.90 | 0.83 | 0.01 | 7.00 | – |
+| AgACI | cp | 0.91 | 0.84 | 0.01 | 7.01 | – |
 | true σ on *biased* μ̂ | oracle | 0.82 | 0.70 | 0.12 | 7.02 | 0.92 |
 | NexCP (weighted) | cp | 0.90 | 0.72 | 0.03 | 7.06 | – |
 | Hedge over ACI radii (not AgACI) | cp | 0.86 | 0.78 | 0.06 | 7.15 | – |
