@@ -28,7 +28,11 @@ def deciles(m):
     f = {'bolt': 'r_bolt', 'chronos3': 'r_c3', 'chronos2': 'c2'}.get(m, f'f_{m}')
     if not os.path.exists(f'{S}/{f}.npz'): return None
     z = np.load(f'{S}/{f}.npz')
-    if m in ('bolt', 'chronos3'): return z['y'].reshape(-1, 564)[:100], z['q'].reshape(-1, 564, 9)[:100]
+    if m in ('bolt', 'chronos3'):   # stored flat, one id per forecast: check every block is one series, in the panel's order, with the panel's targets
+        y = z['y'].reshape(-1, 564)[:100]; b = z['ids'].reshape(-1, 564)[:100]
+        assert (b == b[:, :1]).all() and [str(i) for i in b[:, 0]] == ids[:100], f'{m}: series out of order'
+        assert np.array_equal(y, np.load(f'{S}/c2.npz')['y'][:100, -564:]), f'{m}: targets differ from the panel'
+        return y, z['q'].reshape(-1, 564, 9)[:100]
     assert [str(i) for i in z['ids'][:100]] == ids[:100]; q = z['q'][:100, -564:]
     return z['y'][:100, -564:], q[:, :, DEC] if q.shape[2] == 21 else q
 

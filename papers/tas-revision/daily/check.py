@@ -31,17 +31,17 @@ want(f'from {f3(C[21,128])} to {f3(C[3,128])}, and it falls from {f3(LOSS["lapla
 fell = []
 for m, name in NAMES.items():
     c = [r for r in rows('coverage') if r['model'] == m]; r0, r1, r5 = (np.array([float(r[k]) for r in c]) for k in ('raw', 'w128', 'w500'))
-    want(' & '.join(f'{100*z.mean():.1f}\\%' for z in (r0, r1, r5)) + ' & ' + ' & '.join(sg(-LOSS[m, 21, w].mean(), 3) + '$' for w in (128, 500)))
+    want(('\\texttt{laplace}' if m == 'laplace' else name) + ' & ' + ' & '.join(f'{100*z.mean():.1f}\\%' for z in (r0, r1, r5)) + ' & ' + ' & '.join(sg(-LOSS[m, 21, w].mean(), 3) + '$' for w in (128, 500)))
     i = abs(r1 - .9) < abs(r0 - .9); fell.append((LOSS[m, 21, 128][i] > 0).mean())
 want(f'fell in {100*min(fell):.0f}\\% to {100*max(fell):.0f}\\%')
 # Table: pretrained models
 T = {'bolt': 'Chronos-Bolt', 'chronos2': 'Chronos-2', 'chronos3': 'Chronos-3', 'timestral': 'Timestral', 'moirai2': 'Moirai 2', 't0': 't0-gamma', 'tirex2': 'TiRex-2', 'toto2': 'Toto 2'}
-D = {}
+D = {}; FMROWS = []
 for r in rows('deciles'): D.setdefault(r['model'], []).append(r)
 ref = np.array([float(r['loss']) for r in D['chronos2']])
 for m, d in D.items():
     g = lambda k: np.array([float(r[k]) for r in d]); w1, w5 = g('w128'), g('w500')
-    want(f"& {100*g('below10').mean():.1f}\\% & {100*g('above90').mean():.1f}\\% & {sg(w1.mean(),2)}\\pm{se2(w1):.2f}$\\% & {sg(w5.mean(),2)}\\pm{se2(w5):.2f}$\\% & {100*(w5<0).mean():.0f}\\% \\\\"); want(T[m])
+    want(f"& {100*g('below10').mean():.1f}\\% & {100*g('above90').mean():.1f}\\% & {sg(w1.mean(),2)}\\pm{se2(w1):.2f}$\\% & {sg(w5.mean(),2)}\\pm{se2(w5):.2f}$\\% & {100*(w5<0).mean():.0f}\\% \\\\".replace('& ', T[m] + ' & ', 1)); FMROWS.append((T[m], D[m]))
     assert w1.mean() > se2(w1) and w5.mean() > -se2(w5), m
 m128 = [np.mean([float(r['w128']) for r in d]) for d in D.values()]; want(f'{min(m128):.1f}\\% to {max(m128):.1f}\\%')
 # benchmark panels
@@ -56,7 +56,8 @@ WN = {(r['wrapper'], int(r['window'])): float(r['noise']) for r in rows('wrapper
 for r in rows('wrappers'): WG.setdefault((r['model'], r['wrapper'], int(r['window'])), []).append(-float(r['gain']))
 WG = {k: np.array(v) for k, v in WG.items()}
 for m in ('roll', 'nexcp', 'aci', 'pid'):
-    for w in (128, 500): want(f'& {w} & {WN[m, w]:.3f} & ' + ' & '.join(f'{WG[d, m, w].mean():.3f}' for d in NAMES) + ' \\\\')
+    wr = lambda w: f'& {w} & {WN[m, w]:.3f} & ' + ' & '.join(f'{WG[d, m, w].mean():.3f}' for d in NAMES) + ' \\\\'
+    want({'roll': 'rolling split', 'nexcp': 'NexCP', 'aci': 'ACI', 'pid': 'PID'}[m] + ' ' + wr(128) + ' ' + wr(500))
     assert all(abs(WG[d, 'roll', w].mean() - LOSS[d, 21, w].mean()) < 1e-4 for d in NAMES for w in WINDOWS)
 kk = list(WN); xx = np.array([WN[k] for k in kk]); rg = np.random.default_rng(0); sl = []; r2 = []; ci = []
 for d in NAMES:
@@ -85,6 +86,13 @@ PC = {}
 for r in rows('plane'):
     if r['kind'] == 'deciles' and r['state'] == 'raw': PC[r['model'], r['series']] = float(r['coverage'])
 assert all(abs(float(r['below10']) + float(r['above90']) + PC[r['model'], r['series']] - 1) < 1e-4 for r in rows('deciles')), 'tails and central coverage use different windows'
+# column order of the tables with one column per forecaster, and a label-swap test of this check
+for h in ('window & predicted noise & \\texttt{laplace} & Chronos-2 & Timestral & t0-gamma', 'wrapper & window & predicted noise & \\texttt{laplace} & Chronos-2 & Timestral & t0-gamma'): want(h)
+assert len(FMROWS) == 8 and all(len(d) == 100 and len({r['series'] for r in d}) == 100 for _, d in FMROWS)
+_keep, _n, _bad = TEX, n, list(bad); TEX = TEX.replace('Chronos-Bolt &', '@@ &').replace('Chronos-2 & 1', 'Chronos-Bolt & 1').replace('@@ &', 'Chronos-2 &')
+g0 = lambda m, c: np.array([float(r[c]) for r in D[m]])
+want(f"Chronos-2 & {100*g0('chronos2','below10').mean():.1f}\\% & {100*g0('chronos2','above90').mean():.1f}\\% & {sg(g0('chronos2','w128').mean(),2)}")
+assert len(bad) == len(_bad) + 1, 'the check does not catch swapped model labels'; TEX, n, bad = _keep, _n, _bad
 # quoted values of coverage errors, and the thresholds
 kl = lambda c, t=.9: c * np.log(c / t) + (1 - c) * np.log((1 - c) / (1 - t))
 for c in (.88, .85, .8): want(f'{kl(c):.3f}')
