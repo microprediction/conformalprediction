@@ -1,4 +1,4 @@
-# TAS revision: Marginally Useful
+# TAS revision: Marginally Useful: The Information Gap in Conformal Prediction, with Evidence from Foundation Models
 
 Revision of TAS-26-231, due 28 March 2027. It returns to the submitted paper's argument and adds the calibration-noise result.
 The early-stopping material stays in `papers/stopping` for a separate paper.

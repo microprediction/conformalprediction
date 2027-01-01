@@ -24,7 +24,7 @@
 \newif\ifanon
 \ifnum\anonflag=1 \anontrue \fi
 
-\title{Marginally Useful:\\ Formalizing the Information Gap in Conformal Prediction}
+\title{Marginally Useful:\\ The Information Gap in Conformal Prediction,\\ with Evidence from Foundation Models}
 \ifanon
 \author{}
 \else
@@ -36,12 +36,12 @@
 \maketitle
 
 \begin{abstract}
-Conformal prediction improves coverage, and better coverage is easily mistaken for a better forecast. We show what
-it does to the logarithmic score. One part of a forecaster's shortfall, the information its errors still carry about
-the inputs, is beyond the reach of any calibration. On the rest, recalibrating gains the miscalibration it repairs and
-pays a calibration noise that is the same for every forecaster and has a closed form. On daily economic series, four
-forecasters, three of them pretrained models, lose close to the predicted noise, while their coverage moves toward nominal or
-stays near it.
+Conformal calibration is now proposed for the forecasts of time-series foundation models. It can improve coverage, and we show what
+it does to the logarithmic score. One part of a forecaster's shortfall, the conformal information gap, is beyond the
+reach of any calibration. On the rest, recalibrating gains the miscalibration it repairs and pays a calibration noise that
+is the same for every forecaster and has a closed form. On daily economic series the loss of four forecasters, three of them
+foundation models, rises one for one with the predicted noise, to within sampling error. Seven foundation models all get worse when
+recalibrated from 128 past errors, and none is clearly helped by 500.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -50,7 +50,7 @@ A forecaster who issues a predictive distribution is often advised to add a conf
 score for each of $n$ held-out outcomes, for instance the absolute error, and quote the prediction plus or minus the
 $\lceil(n+1)\,0.9\rceil$-th smallest. If the held-out and future points are exchangeable, the interval covers the
 next outcome with probability at least 90\%, at any sample size and for any model \citep{vovk2005algorithmic,lei2018distribution}.
-The step is now proposed for pretrained time-series models too \citep{achour2025}.
+The step is now proposed for time-series foundation models too \citep{achour2025}.
 
 The guarantee concerns a set, and averages over inputs. A forecast is usually judged by something else, a proper
 score of the whole distribution \citep{gneiting2007strictly}. This paper works out what the conformal step does to the
@@ -60,7 +60,7 @@ most common one, the logarithmic score. Everything depends on which of three thi
 \item \emph{A set beside the forecast.} The density is untouched, so its score does not change at all.
 \item \emph{The pooled law of past errors}, centred on the prediction. This is the conformal predictive
 distribution of \citet{vovk2019nonparametric}. Its shortfall against the best possible forecast is the mutual
-information between the error and the input, plus an estimation term. Calibration reaches only the second
+information between the error and the input, which we call the conformal information gap, plus an estimation term. Calibration reaches only the second
 (Proposition~\ref{prop:gap}).
 \item \emph{The forecast, recalibrated.} The gain is the miscalibration repaired less a calibration noise
 (Proposition~\ref{prop:noise}). The noise is about $(K-1)/2n$ nats for $K$ bins and $n$ past errors, whatever the
@@ -75,7 +75,7 @@ of the calibration sample's own coverage (Corollary~\ref{cor:onese}).
 Section~\ref{sec:evidence} tests this on daily economic series. Plotted against the predicted noise, the measured
 loss from recalibrating should rise with slope one. Across four windows the slopes for four forecasters are
 0.91, 1.02, 1.05 and 1.05.
-With 128 past errors, seven pretrained models all get worse on average. With 500, none is clearly helped.
+With 128 past errors, seven foundation models all get worse on average. With 500, none is clearly helped.
 
 The ingredients are classical, and we credit them as they arise. New here, as far as we know, are the exact identity
 for the whole class of frozen conformal schemes, the distribution-free noise and the break-even rule, and the evidence that
@@ -128,7 +128,7 @@ has expectation $\KLop(P_V\,\|\,Q)$.
 The lemma is standard \citep{cover2006elements}. In universal coding it splits redundancy into dependence and mismatch
 \citep{clarke1990,grunwald2007}. Applied to a conformal scheme it gives the following.
 
-\begin{proposition}[Information gap]\label{prop:gap}
+\begin{proposition}[Conformal information gap]\label{prop:gap}
 Fix the training data and the calibration sample, and let $(X,Y)$ be an independent test pair. Suppose
 $\log p_W(W\given X)$, $\log g_{\kappa(X)}(W)$ and $\log\widehat g_{\kappa(X)}(W)$ are integrable. Then
 \begin{equation}\label{eq:gap}
@@ -146,13 +146,13 @@ each stratum and average.
 \end{proof}
 
 With one stratum and the signed residual $R=Y-\widehat\mu(X)$ the first term is $\I(R;X)$: what the input still says about
-the error once the prediction is made. We call it the \emph{information gap}. It is zero if and only if the score is independent of the input
+the error once the prediction is made. We call it the \emph{conformal information gap}. It is zero if and only if the score is independent of the input
 within strata. The identity is exact at a fixed calibration sample and involves no limit.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/fig_gap.pdf}
-\caption{The information gap when the error spread grows with the input. The pooled law (dashed) is used
+\caption{The conformal information gap when the error spread grows with the input. The pooled law (dashed) is used
 for every input. It is too wide where the noise is low and too narrow where it is high. Here $X$ is uniform on $[0,4]$, the error
 is Gaussian with standard deviation $0.15+0.7x$, and $\I(R;X)=0.243$ nats per observation.}
 \label{fig:gap}
@@ -205,7 +205,7 @@ At a fixed calibration sample, and with every term finite,
 \[
 \E\log\frac{\widehat f_X(Y)}{f_X(Y)}=\KLop(p\,\|\,1)-\KLop(p\,\|\,h).
 \]
-The information gap $\I(U;X)$ is the same before and after.
+The conformal information gap $\I(U;X)$ is the same before and after.
 \end{corollary}
 
 \begin{proof}
@@ -275,7 +275,7 @@ distance, scaled by $N$, less its $K-1$ degrees of freedom.
 This is why coverage and score part company. A forecaster whose 90\% intervals cover 88\% can be brought to 90\%, and the improvement is real, but
 it is worth only 0.002 nats. Coverage of 85\% is worth 0.012 nats, and 80\% is worth 0.044.
 
-The two costs are different in kind. The information gap is set by the score, and no calibration sample reduces it. The noise is set by the sample size and
+The two costs are different in kind. The conformal information gap is set by the score, and no calibration sample reduces it. The noise is set by the sample size and
 the number of levels, and fades as the sample grows.
 
 \section{Evidence from daily economic series}\label{sec:evidence}
@@ -284,7 +284,7 @@ the number of levels, and fades as the sample grows.
 and at least 20 distinct values among the last 64. We forecast each one-step change (of logs, where the series is positive) from
 the history before it. Recalibration uses the last 64, 128, 256 or 500 transforms, rolling forward, and every version is scored on the same last 64
 changes of each series. The forecasters are \texttt{laplace}, an online mixture of classical time-series models \citep{cotton2026transforms}, and
-pretrained models run without tuning on the preceding 128 changes. Three of these issue the 21 quantiles needed for a log score: Chronos-2 \citep{ansari2025}, on all 200 series, and Timestral and t0-gamma, on the first 100.
+foundation models run without tuning on the preceding 128 changes. Three of these issue the 21 quantiles needed for a log score: Chronos-2 \citep{ansari2025}, on all 200 series, and Timestral and t0-gamma, on the first 100.
 Their quantiles become densities by one fixed kernel rule, the same before and after recalibration.
 Intervals are two standard errors, or 95\% bootstrap intervals, over series.
 
@@ -331,6 +331,37 @@ The number of levels gives a second test. For \texttt{laplace} at 128 past error
 and the slopes are 0.89 to 0.98. They fall a little below one, as they should, because finer levels also repair a little more
 miscalibration. For \texttt{laplace} and t0-gamma the interval excludes one. In practice, fewer levels are cheaper.
 
+\subsection{Foundation models}\label{sec:fm}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{2}{c}{outcomes} & \multicolumn{2}{c}{change in quantile loss} & series helped \\
+model & below 10\% & above 90\% & 128 & 500 & at 500 \\
+\midrule
+Chronos-Bolt & 11.2\% & 10.9\% & $+0.77\pm0.26$\% & $+0.10\pm0.14$\% & 42\% \\
+Chronos-2    & 11.0\% & 11.2\% & $+0.92\pm0.17$\% & $+0.22\pm0.10$\% & 32\% \\
+Chronos-3    & 7.4\% & 7.8\% & $+0.54\pm0.16$\% & $-0.10\pm0.17$\% & 52\% \\
+Timestral    & 10.0\% & 10.0\% & $+0.83\pm0.16$\% & $+0.08\pm0.11$\% & 30\% \\
+Moirai 2     & 9.9\% & 9.6\% & $+0.75\pm0.15$\% & $+0.13\pm0.07$\% & 31\% \\
+t0-gamma     & 9.6\% & 10.1\% & $+0.83\pm0.15$\% & $+0.23\pm0.14$\% & 26\% \\
+Toto 2       & 9.4\% & 10.1\% & $+0.84\pm0.18$\% & $+0.19\pm0.11$\% & 26\% \\
+\bottomrule
+\end{tabular}
+\caption{Seven foundation models on the same 100 daily series. The loss is the mean quantile loss over the nine deciles, which all seven issue.
+Positive changes are worse.}
+\label{tab:fm}
+\end{table}
+
+Several foundation models issue only deciles, so Table~\ref{tab:fm} compares them by quantile loss. The theory above is for the log score, but the
+pattern carries over. With 128 past errors every model gets worse, by 0.5\% to 0.9\%. With 500, none is clearly helped. Chronos-3, whose forecasts are
+too wide, comes closest. The seven have nearly the same loss, within 2\% of Chronos-2.
+
+There is a reason to expect this of good models. The correction a wrapper learns is a function of past data that the model can also be given. A
+model trained on a proper score can learn it, and once it has, $\KLop(p\,\|\,1)=0$ and recalibration is pure cost.
+
 \subsection{Coverage improves, the score does not}\label{sec:covscore}
 
 \begin{table}[t]
@@ -350,41 +381,10 @@ t0-gamma  & 88.0\% & 88.6\% & 88.8\% & $-0.060$ & $+0.001$ \\
 \label{tab:cov}
 \end{table}
 
-Table~\ref{tab:cov} puts the two measures side by side. Recalibration moves the coverage of the three pretrained models toward 90\%, and at 128 past
+Table~\ref{tab:cov} puts the two measures side by side. Recalibration moves the coverage of the three foundation models toward 90\%, and at 128 past
 errors it lowers the log score of all four forecasters. The same holds within series. At 128 past errors, among the
 series whose coverage came closer to 90\%, the log score still fell in 86\% to 89\%. A user who monitored coverage would
 conclude that the conformal step had worked.
-
-\subsection{Pretrained models}\label{sec:fm}
-
-\begin{table}[t]
-\centering
-\small
-\begin{tabular}{lccccc}
-\toprule
- & \multicolumn{2}{c}{outcomes} & \multicolumn{2}{c}{change in quantile loss} & series helped \\
-model & below 10\% & above 90\% & 128 & 500 & at 500 \\
-\midrule
-Chronos-Bolt & 11.2\% & 10.9\% & $+0.77\pm0.26$\% & $+0.10\pm0.14$\% & 42\% \\
-Chronos-2    & 11.0\% & 11.2\% & $+0.92\pm0.17$\% & $+0.22\pm0.10$\% & 32\% \\
-Chronos-3    & 7.4\% & 7.8\% & $+0.54\pm0.16$\% & $-0.10\pm0.17$\% & 52\% \\
-Timestral    & 10.0\% & 10.0\% & $+0.83\pm0.16$\% & $+0.08\pm0.11$\% & 30\% \\
-Moirai 2     & 9.9\% & 9.6\% & $+0.75\pm0.15$\% & $+0.13\pm0.07$\% & 31\% \\
-t0-gamma     & 9.6\% & 10.1\% & $+0.83\pm0.15$\% & $+0.23\pm0.14$\% & 26\% \\
-Toto 2       & 9.4\% & 10.1\% & $+0.84\pm0.18$\% & $+0.19\pm0.11$\% & 26\% \\
-\bottomrule
-\end{tabular}
-\caption{Seven pretrained models on the same 100 daily series. The loss is the mean quantile loss over the nine deciles, which all seven issue.
-Positive changes are worse.}
-\label{tab:fm}
-\end{table}
-
-Several pretrained models issue only deciles, so Table~\ref{tab:fm} compares them by quantile loss. The theory above is for the log score, but the
-pattern carries over. With 128 past errors every model gets worse, by 0.5\% to 0.9\%. With 500, none is clearly helped. Chronos-3, whose forecasts are
-too wide, comes closest. The seven have nearly the same loss, within 2\% of Chronos-2.
-
-There is a reason to expect this of good models. The correction a wrapper learns is a function of past data that the model can also be given. A
-model trained on a proper score can learn it, and once it has, $\KLop(p\,\|\,1)=0$ and recalibration is pure cost.
 
 \subsection{Where recalibration pays}\label{sec:pays}
 
@@ -421,13 +421,13 @@ the inputs.
 \section{Discussion}\label{sec:discussion}
 
 Exact conditional coverage is impossible without distributional assumptions \citep{lei2014distribution,barber2021limits}, which is one reason
-conformal methods pool. The information gap says what pooling costs when the pooled law is used as a forecast. The calibration noise says what
+conformal methods pool. The conformal information gap says what pooling costs when the pooled law is used as a forecast. The calibration noise says what
 repairing a forecast costs when only past errors are used. Between them they account for the whole difference in log score
 between a forecaster, its recalibrated version and the best possible forecast.
 
 \paragraph{Limitations.} Proposition~\ref{prop:noise} assumes i.i.d.\ transforms, and real errors drift. A long window then repairs the wrong miscalibration,
 which the noise does not count. The daily evidence covers one-step forecasts of series with many distinct values. Series in one database are related, so intervals over series
-may be too narrow. The densities of the pretrained models depend on the rule that fills in between their quantiles. The information gap itself is not measured here, because it requires the true conditional
+may be too narrow. The densities of the foundation models depend on the rule that fills in between their quantiles. The conformal information gap itself is not measured here, because it requires the true conditional
 law.
 
 \paragraph{Data availability.} The per-series results behind every number, the scripts that produced them, and a check that fails if the manuscript disagrees with them are
