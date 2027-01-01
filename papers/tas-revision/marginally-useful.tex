@@ -609,19 +609,14 @@ assurance without assumptions.
 The two aims also combine. Any model, a Bayesian posterior predictive included, can supply the density, and a split conformal set can be reported beside it
 as a certificate. By Section~\ref{sec:coverage} this costs the density nothing. The cost arises when the certificate replaces or reshapes the forecast.
 
-We suggest four practical rules. In the post-hoc setting considered here one should conformalize \emph{last}. Report a proper score as well as coverage, because coverage does not register the loss. Before recalibrating a forecast, compare its
-miscalibration with $(K-1)/2N$, or at one level compare the coverage error with one standard error. To go beyond what calibration can repair, model how the errors depend on
-the inputs.
+\section{Conclusion}\label{sec:discussion}
 
-\section{Discussion}\label{sec:discussion}
+Split conformal prediction helps a badly calibrated model and hurts a good one. The repair is worth the miscalibration it removes, and it costs the
+calibration noise, which is known before any data are seen. A model with a large coverage error gains more than it pays. A model that is already
+close to calibrated pays and gets little back, and the foundation models we tested are of that kind.
 
-Exact conditional coverage is impossible without distributional assumptions \citep{lei2014distribution,barber2021limits}, which is one reason
-split conformal prediction pools. The conformal information gap is what pooling costs when the pooled law is used as a forecast. The calibration noise is what
-repairing a forecast costs when only past errors are used. Together they account for the whole difference in log score
-between a forecaster, its recalibrated version and the best possible forecast.
-
-Nothing comes without a price. For a pooled split conformal forecast the price is the conformal information gap, and for a recalibrated forecast it is
-the calibration noise.
+Neither outcome touches the conformal information gap. Nothing comes without a price, and the price of an unconditional guarantee is what the inputs
+say about the errors.
 
 \paragraph{Limitations.} Proposition~\ref{prop:noise} assumes i.i.d.\ transforms, and real errors drift. A long window then repairs the wrong miscalibration,
 which the noise does not count. The daily evidence covers one-step forecasts of series with many distinct values. Series in one database are related, so intervals over series
