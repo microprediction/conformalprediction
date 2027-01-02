@@ -597,7 +597,8 @@ Positive changes are worse. Every column is computed on the last 64 changes of e
 \label{tab:fm}
 \end{table}
 
-Several foundation models issue only deciles, so Table~\ref{tab:fm} compares them by quantile loss. The theory above is for the log score, and the
+Several foundation models issue only deciles, so Table~\ref{tab:fm} compares them by quantile loss. The theory above is for the log score. For the quantile loss, \citet{collet2018} bound the
+degradation from estimating such a correction by a term in the variance of the estimated quantile. The
 same pattern appears. With 128 past errors every model gets worse, by 0.5\% to 0.9\%. With 500, Chronos-3, whose forecasts are
 too wide, is helped by 0.17\%, and no other model is helped. The mean for Moirai 2 at 500 is carried by one Treasury-bill index on which its loss
 more than triples. Without that series it is $+0.08\pm0.07$\%.
@@ -726,6 +727,9 @@ information in a forecast. \emph{Quarterly Journal of the Royal Meteorological S
 \bibitem[Clarke and Barron(1990)]{clarke1990} Clarke, B.~S. and Barron, A.~R.
   (1990). Information-theoretic asymptotics of Bayes methods. \emph{IEEE
   Transactions on Information Theory} 36(3), 453--471.
+\bibitem[Collet and Richard(2018)]{collet2018} Collet, J. and Richard, M. (2018). A generic method for density forecasts recalibration.
+  In \emph{Renewable Energy: Forecasting and Risk Management}, Springer Proceedings in Mathematics \& Statistics, 147--166.
+
 \bibitem[Cotton(2026)]{cotton2026transforms} Cotton, P. (2026). Transforms all
   the way down: automatic online distributional forecasting by conjugation.
   Working paper, \url{https://skaters.microprediction.org}.
