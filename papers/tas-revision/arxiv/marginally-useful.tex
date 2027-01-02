@@ -155,7 +155,7 @@ The first expectation is $\I(U;V)$ by definition. The integrand of the second de
 \]
 \end{proof}
 
-The lemma is in \citet{cover2006elements}. Applied to a split conformal scheme it gives the following identity.
+The lemma is in \citet{cover2006elements}. \citet{allen2023} give a related decomposition of proper scores conditional on auxiliary information. Applied to a split conformal scheme it gives the following identity.
 
 \begin{proposition}[Conformal information gap]\label{prop:gap}
 Fix the training data and the calibration sample, and let $(X,Y)$ be an independent test pair. Suppose
@@ -285,6 +285,8 @@ Subtract the second from the first:
 
 Recalibrating can therefore improve the log score of a miscalibrated forecaster. The most it can gain is $\KLop(p\,\|\,1)$, which
 \citet{rumack2022} identified as the negative entropy of the transforms. The other term is the price of not knowing $p$.
+\citet{graziani2021} recalibrate with the same multiplier, estimated by a Gaussian process, and write the gain as this difference of two divergences.
+They note that the realized gain can be negative, and they give an approximate estimation cost of $B/2N$ for $B$ bins and $N$ points.
 
 Split conformal prediction estimates the correction from order statistics, and the price can then be computed. Take levels
 $0=\tau_0<\tau_1<\dots<\tau_K=1$, let $\delta_j=\tau_j-\tau_{j-1}$ and $N=n+1$, and suppose each $N\tau_j$ is an integer. Let $b_j$ be
@@ -350,6 +352,8 @@ C_n=\sum_{j=1}^K\delta_j\Big[\frac1{2N\delta_j}-\frac1{2N}\Big]+O(N^{-2})=\frac 
 The noise is distribution-free for the same reason that coverage is: the ranks of the transforms have the same law for every forecaster. The Beta law of $P_j$ is the one that
 governs the coverage of a split conformal set given its calibration sample \citep{vovk2012conditional}. The leading term $(K-1)/2N$ matches the log-score cost of estimating
 $K-1$ parameters in a regular model \citep{akaike1974,clarke1990}. Here \eqref{eq:noise} holds at every sample size and for every $p$.
+The expected divergence of a Dirichlet vector from a fixed one is known \citep{wolpert1995,montufar2014}, and \eqref{eq:noise} is that formula at
+parameters $N\delta_j$. What we add is that split conformal recalibration produces exactly this Dirichlet vector whatever the forecaster, so the formula is its cost.
 
 Recalibration pays on average exactly when $M_n>C_n$, and it cannot pay unless $\KLop(p\,\|\,1)>C_n$. At 21 levels and 128 past errors, a common
 setting, $C_n$ is close to $0.08$ nats. At a single level the condition is simple.
@@ -636,6 +640,9 @@ tradeoffs. It is unlikely that relatively crude post-hoc adjustments will contin
 \bibitem[Angelopoulos et al.(2023)]{angelopoulos2023pid} Angelopoulos, A.~N., Cand\`es, E.~J.,
   and Tibshirani, R.~J. (2023). Conformal PID control for time series prediction.
   \emph{NeurIPS} 36.
+\bibitem[Allen et al.(2023)]{allen2023} Allen, S., Ferro, C.~A.~T., and Kwasniok, F. (2023). A conditional decomposition of proper scores: quantifying the sources of
+information in a forecast. \emph{Quarterly Journal of the Royal Meteorological Society}, 149(754). \url{https://doi.org/10.1002/qj.4478}.
+
 \bibitem[Angelopoulos and Bates(2023)]{angelopoulos2023gentle} Angelopoulos, A.~N. and Bates, S. (2023). Conformal prediction: a gentle introduction.
 \emph{Foundations and Trends in Machine Learning}, 16(4):494--591.
 
@@ -672,6 +679,9 @@ tradeoffs. It is unlikely that relatively crude post-hoc adjustments will contin
 \bibitem[Gneiting and Raftery(2007)]{gneiting2007strictly} Gneiting, T. and Raftery, A.~E. (2007).
   Strictly proper scoring rules, prediction, and estimation. \emph{Journal of the American
   Statistical Association} 102(477), 359--378.
+\bibitem[Graziani et al.(2021)]{graziani2021} Graziani, C., Rosner, R., Adams, J.~M., and Machete, R.~L. (2021). Probabilistic recalibration of forecasts.
+\emph{International Journal of Forecasting}, 37(1):1--27.
+
 \bibitem[Gr\"unwald(2007)]{grunwald2007} Gr\"unwald, P.~D. (2007). \emph{The
   Minimum Description Length Principle}. MIT Press.
 \bibitem[Guan(2023)]{guan2023localized} Guan, L. (2023). Localized conformal
@@ -692,6 +702,9 @@ tradeoffs. It is unlikely that relatively crude post-hoc adjustments will contin
   Tibshirani, R.~J., and Wasserman, L. (2018). Distribution-free predictive inference
   for regression. \emph{Journal of the American Statistical Association} 113(523),
   1094--1111.
+\bibitem[Mont\'ufar and Rauh(2014)]{montufar2014} Mont\'ufar, G.~F. and Rauh, J. (2014). Scaling of model approximation errors and expected entropy distances.
+\emph{Kybernetika}, 50(2):234--245.
+
 \bibitem[Recht(2024)]{recht2024cover} Recht, B. (2024). Cover songs. \emph{arg min} blog,
   \url{https://www.argmin.net/}.
 \bibitem[Romano et al.(2019)]{romano2019conformalized} Romano, Y., Patterson, E.,
@@ -708,6 +721,9 @@ tradeoffs. It is unlikely that relatively crude post-hoc adjustments will contin
 \bibitem[Vovk et al.(2019)]{vovk2019nonparametric} Vovk, V., Shen, J., Manokhin, V.,
   and Xie, M. (2019). Nonparametric predictive distributions based on conformal
   prediction. \emph{Machine Learning} 108(3), 445--474.
+\bibitem[Wolpert and Wolf(1995)]{wolpert1995} Wolpert, D.~H. and Wolf, D.~R. (1995). Estimating functions of probability distributions from a finite set of samples.
+\emph{Physical Review E}, 52(6):6841--6854.
+
 \end{thebibliography}
 
 \end{document}
