@@ -88,7 +88,9 @@ In the third case the forecaster reports its own forecast, recalibrated. The gai
 (Proposition~\ref{prop:noise}). The noise is about $(K-1)/2n$ nats for $K$ bins and $n$ past errors, whatever the forecaster and whatever the
 data. At a single level, recalibrating pays only if the coverage error exceeds one standard error (Corollary~\ref{cor:onese}).
 
-To our knowledge the conformal information gap identity, the calibration noise and the one-standard-error rule have not been stated before.
+To our knowledge the conformal information gap identity, the calibration noise and the one-standard-error rule are new to the conformal prediction
+literature. The first has a counterpart in forecast verification \citep{allen2023}, and the formula behind the second is a known expectation
+\citep{wolpert1995,montufar2014}.
 
 \section{Coverage does not depend on the issued density}\label{sec:coverage}
 
@@ -155,7 +157,8 @@ The first expectation is $\I(U;V)$ by definition. The integrand of the second de
 \]
 \end{proof}
 
-The lemma is in \citet{cover2006elements}. \citet{allen2023} give a related decomposition of proper scores conditional on auxiliary information. Applied to a split conformal scheme it gives the following identity.
+The lemma is in \citet{cover2006elements}. In forecast verification, \citet{allen2023} obtain the corresponding decomposition of any proper score for a finite outcome and a discrete state. For the logarithmic
+score, the reliability of a forecast given the state exceeds its reliability by a conditional mutual information. Applied to a split conformal scheme it gives the following identity.
 
 \begin{proposition}[Conformal information gap]\label{prop:gap}
 Fix the training data and the calibration sample, and let $(X,Y)$ be an independent test pair. Suppose
@@ -641,7 +644,7 @@ tradeoffs. It is unlikely that relatively crude post-hoc adjustments will contin
   and Tibshirani, R.~J. (2023). Conformal PID control for time series prediction.
   \emph{NeurIPS} 36.
 \bibitem[Allen et al.(2023)]{allen2023} Allen, S., Ferro, C.~A.~T., and Kwasniok, F. (2023). A conditional decomposition of proper scores: quantifying the sources of
-information in a forecast. \emph{Quarterly Journal of the Royal Meteorological Society}, 149(754). \url{https://doi.org/10.1002/qj.4478}.
+information in a forecast. \emph{Quarterly Journal of the Royal Meteorological Society}, 149(754):1704--1725.
 
 \bibitem[Angelopoulos and Bates(2023)]{angelopoulos2023gentle} Angelopoulos, A.~N. and Bates, S. (2023). Conformal prediction: a gentle introduction.
 \emph{Foundations and Trends in Machine Learning}, 16(4):494--591.
