@@ -138,7 +138,7 @@ the calibration scores. The scheme issues $\widehat G_\kappa$ pulled back throug
 \widehat f_x(y)=\widehat g_{\kappa(x)}\big(A(x,y)\big)\,\partial_yA(x,y).
 \]
 An empirical law has no density and would score $-\infty$, so $\widehat G_\kappa$ is a smoothed or interpolated
-version. This is a requirement of the log score. Finite-sample coverage needs no density.
+version \citep{marx2022modular,tudor2026}. This is a requirement of the log score. Finite-sample coverage needs no density.
 
 \begin{lemma}[Chain rule]\label{lem:chain}
 Let $U$ be any random element and let $V$ be real with conditional density $p(\cdot\given U)$, so that the law $P_V$ of $V$ has a density $p_V$.
@@ -299,7 +299,9 @@ They note that the realized gain can be negative, and they give an approximate e
 
 Within the conformal literature, \citet{vovk2020calibrators} calibrate a predictive distribution by ranking its past transforms, and ask how much worse an
 ideal forecaster becomes when it is calibrated this way. Their answer is for the distribution function, which moves by order $n^{-1/2}$, and their experiments
-report the continuous ranked probability score. The result below is the counterpart for the density and the log score.
+report the continuous ranked probability score. \citet{marx2022modular} interpolate linearly between the ranked transforms, which gives a density, and
+compare interpolation rules by log score in experiments. They bound the calibration error and do not give the expected cost. The result below is the
+counterpart for the density and the log score.
 
 Split conformal prediction estimates the correction from order statistics, and the price can then be computed. Take levels
 $0=\tau_0<\tau_1<\dots<\tau_K=1$, let $\delta_j=\tau_j-\tau_{j-1}$ and $N=n+1$, and suppose each $N\tau_j$ is an integer. Let $b_j$ be
@@ -742,6 +744,9 @@ information in a forecast. \emph{Quarterly Journal of the Royal Meteorological S
 \bibitem[Manokhin(2026)]{manokhin2026} Manokhin, V. (2026). When does conformal recalibration improve proper scores? Exact MCB--DSC decomposition, break-even
 thresholds, score-guided conformalization, and cross-modality regimes. arXiv:2612.43267.
 
+\bibitem[Marx et al.(2022)]{marx2022modular} Marx, C., Zhao, S., Neiswanger, W., and Ermon, S. (2022). Modular conformal calibration.
+  \emph{Proceedings of the 39th International Conference on Machine Learning}, PMLR 162:15180--15195.
+
 \bibitem[Mont\'ufar and Rauh(2014)]{montufar2014} Mont\'ufar, G.~F. and Rauh, J. (2014). Scaling of model approximation errors and expected entropy distances.
 \emph{Kybernetika}, 50(2):234--245.
 
@@ -754,6 +759,9 @@ thresholds, score-guided conformalization, and cross-modality regimes. arXiv:261
   Biology} 18(12), e1010771.
 \bibitem[Sesia and Romano(2021)]{sesia2021} Sesia, M. and Romano, Y. (2021).
   Conformal prediction using conditional histograms. \emph{NeurIPS} 34.
+\bibitem[Tudor et al.(2026)]{tudor2026} Tudor, D.~A., Kurowicka, D., Negyesi, B., and Zoller, V. (2026). Retrieving predictive densities from conformal
+  predictive distributions. arXiv:2609.23350.
+
 \bibitem[Vovk et al.(2020)]{vovk2020calibrators} Vovk, V., Petej, I., Toccaceli, P., Gammerman, A., Ahlberg, E., and Carlsson, L. (2020). Conformal calibrators.
 \emph{Proceedings of the Ninth Symposium on Conformal and Probabilistic Prediction and Applications}, PMLR 128:84--99.
 
