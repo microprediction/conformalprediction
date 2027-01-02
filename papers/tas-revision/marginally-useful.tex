@@ -296,6 +296,8 @@ Recalibrating can therefore improve the log score of a miscalibrated forecaster.
 \citet{rumack2022} identified as the negative entropy of the transforms. The other term is the price of not knowing $p$.
 \citet{graziani2021} recalibrate with the same multiplier, estimated by a Gaussian process, and write the gain as this difference of two divergences.
 They note that the realized gain can be negative, and they give an approximate estimation cost of $B/2N$ for $B$ bins and $N$ points.
+In neural network regression, \citet{dheur2023} find over many data sets that recalibrating with a linearly interpolated map raises the negative log likelihood, and that a smooth map raises it
+little. \citet{dheur2024} write the log score of the recalibrated forecast as that of the base forecast and a term that depends only on the law of its transforms. Neither gives the cost.
 
 Within the conformal literature, \citet{vovk2020calibrators} calibrate a predictive distribution by ranking its past transforms, and ask how much worse an
 ideal forecaster becomes when it is calibrated this way. Their answer is for the distribution function, which moves by order $n^{-1/2}$, and their experiments
@@ -733,6 +735,12 @@ information in a forecast. \emph{Quarterly Journal of the Royal Meteorological S
   \emph{Journal of the American Statistical Association} 77(379), 605--610.
 \bibitem[Decker and Tresp(2026)]{decker2026} Decker, T. and Tresp, V. (2026). Evaluating uncertainty calibration in probabilistic time series foundation
   models. \emph{Advances in Neural Information Processing Systems 39}, Track on Evaluations and Datasets. arXiv:2611.03592.
+
+\bibitem[Dheur and Ben Taieb(2023)]{dheur2023} Dheur, V. and Ben Taieb, S. (2023). A large-scale study of probabilistic calibration in neural network regression.
+  \emph{Proceedings of the 40th International Conference on Machine Learning}, PMLR 202:7813--7836.
+
+\bibitem[Dheur and Ben Taieb(2024)]{dheur2024} Dheur, V. and Ben Taieb, S. (2024). Probabilistic calibration by design for neural network regression.
+  \emph{Proceedings of the 27th International Conference on Artificial Intelligence and Statistics}, PMLR 238:3133--3141.
 
 \bibitem[Foster and Vohra(1998)]{fostervohra1998} Foster, D.~P. and Vohra, R.~V. (1998).
   Asymptotic calibration. \emph{Biometrika} 85(2), 379--390.
