@@ -1,0 +1,557 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,booktabs}
+\usepackage[letterpaper,textwidth=6.25in,textheight=9.05in,top=1in,headheight=15pt,headsep=19pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[hidelinks,pdfauthor={Highly preliminary research draft},pdftitle={Disclosing Calibration Data Without Losing Coverage}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Disclosing calibration data without losing coverage}
+\fancyhead[R]{\small\itshape Highly preliminary\quad\upshape\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1em}
+\linespread{1.012}
+\widowpenalty=10000 \clubpenalty=10000
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\bbP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\given}{\mid}
+\newcommand{\Dord}[1]{D_{(#1)}}
+\newcommand{\logb}{\log_2}
+\newcommand{\R}{\mathbb R}
+
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+  {2.1ex \@plus.5ex \@minus.2ex}{-0.85em}%
+  {\normalfont\normalsize\itshape}}
+\makeatother
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Disclosing Calibration Data Without Losing Coverage\par}
+\vspace{6pt}
+{\normalsize\itshape Highly preliminary draft \quad January 2027}
+\end{center}
+
+\begin{abstract}
+We characterize what a forecaster can disclose about past errors before an analyst decides whether to issue a prediction interval. For an equal-tailed rank interval with an odd number of calibration errors, the analyst may see the exact median. Every permissible report can be generated from the median and independent randomness. A one-sided rank bound permits no informative report. We require the advertised coverage among the intervals issued for every decision based on the report and every exchangeable distribution without ties.
+\end{abstract}
+
+\section{The choice of what to disclose}
+
+A forecasting team has a method for producing a 90\% prediction interval. It wants an analyst to be able to review past forecast errors and decide whether to issue the interval or refer the case for manual review. The team would like to promise 90\% coverage on the cases the analyst accepts.
+
+\emph{Which facts about the past errors can the team disclose if that promise must hold for every decision the analyst might make using those facts?}
+
+In split conformal prediction we fit a model and use its errors on a separate sample to set the interval limits. This is calibration. We keep the fitted model and the calibration rule fixed. What we vary is the information available for the subsequent decision.
+
+\paragraph{Why a supervisor might want to see the median.}
+A maintenance team raises an alarm when a machine's temperature falls outside its forecast interval. It calibrates on healthy machines. If the median error (actual minus forecast) is positive, the model has tended to predict temperatures that were too low. The supervisor might refer those machines for manual review. The false alarm rate on the remaining healthy machines is the quantity of interest.
+
+\paragraph{The main result.}
+We will show that the supervisor may see the exact median if the calibration sample has odd size and the interval leaves equally many ranks of the signed errors uncovered at each end. Any decision based on the median preserves coverage. Moreover, if a report distinguishes even two samples with the same median, some decision based on it reduces coverage under some exchangeable distribution. This last assertion rules out more informative reports, including randomized ones.
+
+For a single upper limit, every informative report permits some loss of coverage. We obtain the same result when the analyst must choose between two intervals calibrated at the same rank of strictly positive absolute errors. Choosing the narrower of two 95\% intervals can give less than 95\% coverage. That familiar example rules out one use of one comparison. The theorem covers every possible summary of the unordered pairs of calibration errors.
+
+\paragraph{What counts as disclosure.}
+The report includes everything about the calibration errors the analyst is free to use in making the decision. If the analyst may use the interval width, it counts too. If the analyst sees the entire record but is committed to a decision based only on the median, the guarantee for that decision requires only the median.
+
+\section{A test for a proposed disclosure}\label{sec:test}
+
+Fix a report and allow the analyst to choose any rule based on it. We first give a test that works for any distribution of the data. We will then use it to find all the reports that pass for \emph{every} exchangeable distribution. Finding that list is the main mathematical problem.
+
+Write $D$ for the unordered calibration errors. When comparing two models, keep the errors on the same observation together as a pair. A report $T$ can be any measurable function of $D$ and independent randomness. All decisions use only $T$ and, if desired, separate independent randomness. A report is \emph{informative} if its distribution differs for at least two possible records. A deterministic report is informative if its answer can change with the data.
+
+\subsection{Issuing or withholding one interval}
+
+Let $M$ be one if the interval would miss and zero otherwise. Suppose the probability of a miss is exactly $\alpha$ if the interval is always issued. An analyst sees $T$ and may issue the interval or withhold it. For every such decision to have miss rate at most $\alpha$ among intervals issued, we need exactly
+\begin{equation}
+ \EE[M\mid T]=\alpha\quad\text{almost surely}.\label{eq:withhold}
+\end{equation}
+Indeed, if the conditional rate ever exceeds $\alpha$ on a set of positive probability, the analyst could issue only on that set. If it never exceeds $\alpha$, averaging gives equality since the original miss rate was exactly $\alpha$. Conversely, equality persists on every group selected using the report, provided the group has positive probability.
+
+\subsection{Choosing between procedures}
+
+Suppose instead that the analyst must choose a procedure on every trial. In this case a report can be useful even if it reveals that \emph{both} procedures are more likely to fail than usual. What matters is whether it reveals a difference between them.
+
+\begin{theorem}[Coverage for every choice based on a report]\label{thm:decision}
+Let $M_1,\ldots,M_k$ be failure indicators with common mean $\alpha$. Every choice of one procedure using $T$ has failure probability at most $\alpha$ if and only if
+\[
+ \EE[M_1\mid T]=\cdots=\EE[M_k\mid T]\quad\text{almost surely}.
+\]
+\end{theorem}
+\begin{proof}
+If the conditional probabilities agree, choosing any one of them and averaging gives $\alpha$. Conversely, among all rules the highest failure rate is the expectation of the largest conditional probability. This maximum is at least as large as each of the individual probabilities. Its expectation can be at most their common mean only if they agree almost surely.
+\end{proof}
+
+For two procedures, let $E$ be the event that we switch from A to B. Relative to always using A, the change in failure probability is
+\begin{equation}
+ \bbP(E,M_B=1)-\bbP(E,M_A=1).
+ \label{eq:choice}
+\end{equation}
+For a particular switch, it is enough that B fail no more often than A on the cases where we switch. For every switch to be safe, the difference must vanish for every $E$, since switching on the complementary event reverses its sign. Thus for $\alpha>0$ the report must have the same distribution among A's failures as among B's. The largest increase is $\alpha$ times the total variation distance between these two distributions.
+
+\section{The most informative report for one interval}\label{sec:one}
+
+We now determine exactly what can go into the report when the analyst may withhold a forecast. For the central interval below, the supervisor can check for underprediction using the median. Adding the range of the errors to the report can invalidate the guarantee.
+
+\paragraph{The prediction rule.}
+Let $D$ contain $n$ past real scores, and let $Y$ be the next score. A score could be the observed temperature minus its forecast. Assume the $N=n+1$ scores are distinct and exchangeable, meaning their joint distribution is unchanged by rearranging them. The rank $R$ of $Y$ is then uniform from 1 to $N$.
+
+The rule misses the lowest $a$ ranks and the highest $b$ ranks, where $a,b$ are nonnegative integers with $0<a+b<N$. For example, if $a=b=1$, the forecast covers when the new error falls between the smallest and largest past errors. Write $\Dord{i}$ for the $i$th smallest calibration score. With $\Dord{0}=-\infty$ and $\Dord{N}=+\infty$, the hit indicator and coverage are
+\begin{equation}
+ H=\ind\{\Dord{a}\leq Y\leq\Dord{N-b}\},\qquad c=1-\frac{a+b}{N}.
+ \label{eq:hit}
+\end{equation}
+Call a report \emph{admissible} if every decision to issue based only on it preserves coverage of at least $c$ among the intervals issued, for every such distribution.
+
+\begin{theorem}[The full list of admissible reports]\label{thm:blackwell}
+Put $j=Na/(a+b)$. If $j$ is an integer between 1 and $n$, a report is admissible exactly when it can be generated from $\Dord{j}$ and independent randomness. Otherwise an admissible report must have the same distribution for every calibration record.
+\end{theorem}
+
+For equally many misses in the two tails, $j=N/2$. With an odd number of past errors this is the median. With an even number, no informative report qualifies. A one-sided upper bound gives $j=0$, so again no informative report qualifies. These conclusions concern reports of the unordered scores used for calibration.
+
+\paragraph{Why the median works.}
+We will compare two rules with 90\% coverage on the same 19 signed errors. The central interval covers ranks 2 through 19 of 20. An upper bound at the second largest past error covers ranks 1 through 18. The median is safe only for the first rule.
+
+Fix the sorted list $x_1<\cdots<x_{20}$ of all 20 errors, including the new one. Each position is equally likely to be the new error. Leave it out and look at the tenth of the remaining 19 errors. The reported median is $x_{11}$ if one of the first ten positions was left out and $x_{10}$ otherwise.
+
+\begin{table}[ht]
+\centering
+\caption{Coverage conditional on the reported median. Each row contains ten equally likely possibilities for the new error.}
+\label{tab:median}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Rank of new error & Reported median & Central interval & Upper bound\\
+\midrule
+1 through 10 & $x_{11}$ & 9 of 10 & 10 of 10\\
+11 through 20 & $x_{10}$ & 9 of 10 & 8 of 10\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The central interval covers 90\% in each row, whatever the list. Any decision using only the median therefore preserves 90\% coverage. For the upper bound, take a fixed list with $x_{10}<0<x_{11}$ and put it in random order. Issue only when the median is negative. Coverage on those occasions is 80\%.
+
+\paragraph{Why nothing more can be added.}
+The calculation proves that the median suffices. It does not tell us whether we can safely disclose other facts as well. The converse in Theorem~\ref{thm:blackwell} rules out any additional distinction between samples that share the same median. Appendix~\ref{app:one} proves this by comparing what the report would say as we vary the scores on either side of that median.
+
+The familiar interval formed by adding and subtracting a quantile of \emph{absolute} errors uses a single upper bound on the absolute error. Although symmetric around the forecast, it excludes ranks only at the top. The median result applies to equal tails in the ranks of the calibration scores.
+
+\section{The most informative report for choosing a model}\label{sec:two}
+
+Now the analyst must issue one of two calibrated intervals. Both methods use the same observations. They generally make different errors, so they can have different widths. A natural request is to see which interval is narrower. Selection by width is a known source of bias (Yang and Kuchibhotla, 2025). Liang, Zhu and Barber (2026) account for selection by modifying the prediction procedure.
+
+We keep both intervals unchanged. Could the analyst use some other comparison of the calibration errors and retain a guarantee for every choice? We will show that even adding random noise cannot make an informative comparison safe for every choice.
+
+Take $N=n+1$ exchangeable pairs of real scores, with no ties within either column. In each column the method misses if the new score is among the largest $r$, where $1\leq r<N$. Thus each model chosen in advance misses with probability $r/N$. The report uses only the unordered set $D$ of the $n$ calibration pairs and fresh randomness.
+
+\begin{theorem}[Disclosure before choosing a model]\label{thm:two}
+Every choice based on the report has miss probability at most $r/N$ for every such law if and only if the report has the same distribution for every calibration record $D$.
+\end{theorem}
+
+\paragraph{Proof when each model misses only the largest score.}
+Fix a pool of $N$ pairs and present them in random order. When $r=1$, each model would miss on precisely one of the $N$ possible test cases. If those two cases differ, the report must have the same distribution when either one is held out, by Theorem~\ref{thm:decision}.
+
+Start with any calibration sample $D$. Add a pair $y$ with an A score below all the others and a B score above them all. Write $x$ for the original pair with the highest A score. Holding out $y$ causes B to miss. Holding out $x$ causes A to miss. Thus replacing $x$ by $y$ cannot change the distribution of the report.
+
+To compare two samples, make the same $n$ replacements in both. At each step choose the new A score below both current samples and the new B score above both. Each replacement removes an original pair, so the samples end up identical. Their reports must have had the same distribution from the start. Conversely, a report with a fixed distribution simply randomizes between the two methods independently of the errors. Appendix~\ref{app:two} gives the proof for general $r$.
+
+\paragraph{Scope.}
+Taking logarithms preserves ranks, so the theorem applies to strictly positive absolute errors. Appendix~\ref{app:two} explains why zeros matter. For each informative report there is \emph{some} exchangeable distribution and \emph{some} use of that report that loses coverage. Appendix~\ref{app:bounds} computes the loss for one particular choice, issuing the narrower interval.
+
+\section{The information cost of a coverage guarantee}\label{sec:cost}
+
+There are two ways to ask what disclosure costs. We might want to know how much the undisclosed data would help us predict something else. Or we might want to know how many of the actual calibration errors we can inspect if we accept a small loss of coverage.
+
+\paragraph{The value of the undisclosed errors.}
+Take the equal-tailed interval with an odd calibration sample. Suppose we also want to predict which machines need servicing. Whatever a permissible report might tell us about the need for service, we could get the same advice by seeing the median and simulating the report ourselves. This is the sense in which the median is the most informative report (Blackwell, 1953).
+
+Write $Z$ for the quantity we want to predict and $M$ for the most informative report in Theorem~\ref{thm:blackwell}, taking $M$ to be constant if no information can be disclosed. For a joint distribution $Q$ with $I_Q(Z;D)<\infty$, the minimum loss in bits under logarithmic scoring is
+\[
+ I_Q(Z;D)-I_Q(Z;M).
+\]
+This is the information about $Z$ in the full record less the information about it in the best permissible report. A numeric cost requires a choice of $Z$ and $Q$. Appendix~\ref{app:one} gives two examples and Appendix~\ref{app:value} describes the calculation for general finite problems.
+
+\paragraph{Accepting slightly less coverage.}
+Consider a one-sided rule using the 90th smallest of 99 errors. At its exact 90\% level, we cannot disclose even a single informative bit if the supervisor is free to decide whether to issue. Lower the requirement to 89\% and we can disclose nine randomly chosen errors. Even if all nine occupy covered ranks, 81 of the 91 remaining positions still give a hit.
+
+Appendix~\ref{app:slack} proves an optimality result that also allows coded and randomized reports. If scores are sampled uniformly without replacement from $m$ values, no report satisfying the distribution-free 89\% requirement can carry more than $9\logb m+O(1)$ bits about the calibration record. Disclosing nine randomly chosen errors attains this leading term.
+
+\paragraph{Limits of the guarantee.}
+The report in these results is the only information used for selection. A supervisor who also uses a machine's age or its current temperature is making a different decision. A guarantee for that decision would require a model or a symmetry assumption that also accounts for those observations.
+
+The requirement to protect every choice is demanding. Whether a useful report can be designed for a smaller family of decisions, such as a range of cutoffs chosen by supervisors, remains a separate problem.
+
+\paragraph{Selection in practice.}
+If a team needs the full calibration record for model selection, it can compare the models, commit to the winner and calibrate it on fresh independent data from the same distribution. If it reuses the record, it can evaluate the complete procedure by repeating calibration, selection and testing on fresh cases. The theorems here concern the stronger promise that every use of the chosen report will preserve coverage without changing the prediction rule.
+
+\clearpage
+\appendix
+\section{Proof for a single interval}\label{app:one}
+
+Write $K(E\mid D)$ for the probability that a report generated from $D$ lies in a measurable set $E$. We use standard Borel report spaces. By \eqref{eq:withhold}, a report is admissible for \eqref{eq:hit} precisely when
+\begin{equation}
+ \bbP_P(H=1\mid T)=c
+ \quad P\text{-almost surely for every exchangeable law }P\text{ without ties}.
+ \label{eq:req}
+\end{equation}
+Compare Vovk (2012) on conditional validity and Jin and Ren (2025) on constructing sets for a specified selection rule. Here the prediction rule is fixed and the choice of report must accommodate all selection rules.
+
+When $j$ in Theorem~\ref{thm:blackwell} is an interior integer, we must show that for every admissible $K$ there is a probability kernel $L$ satisfying
+\[
+ K(\cdot\mid D)=L(\cdot\mid \Dord{j})\quad\text{for every tie-free sample }D.
+\]
+Otherwise we will show that $K$ is constant in $D$.
+
+\subsection{The effect of leaving out one score}
+
+Fix $x_1<\cdots<x_N$ and write $x_{-i}$ for the set left after removing $x_i$. In a random ordering of this pool, $Y=x_i$ with probability $1/N$. The corresponding calibration sample is $x_{-i}$. Every exchangeable law has this property conditional on its unordered pool.
+
+Allow for now any set of covered ranks. Let $b_i$ equal one if rank $i$ is covered and zero otherwise, let $c$ be their average, and put
+\[
+ w_i=b_i-c,\qquad W_s=\sum_{i=1}^s w_i,\qquad W_0=W_N=0.
+\]
+For any event $E$ in the report space set $f(D)=K(E\mid D)$. Computing $\EE[(H-c)\ind\{T\in E\}]$ for the random ordering and multiplying by $N$ gives the following equivalent condition for admissibility,
+\begin{equation}
+ \sum_{i=1}^N w_i f(x_{-i})=0
+ \qquad\text{for every }x_1<\cdots<x_N\text{ and every }E.
+ \label{eq:del}
+\end{equation}
+Necessity follows by considering each fixed pool in turn. Sufficiency follows by averaging over the pool.
+
+If $W_j=0$ for $1\leq j\leq n$, the first $j$ ranks and the remaining ranks both have hit fraction $c$. Removing any of the first $j$ scores leaves $\Dord{j}=x_{j+1}$. Removing any of the others leaves $\Dord{j}=x_j$. Hence revealing $\Dord{j}$ preserves coverage, as does any report drawn using that score alone.
+
+For \eqref{eq:hit} the sums $W_s$ decrease on each excluded tail and increase on the covered ranks, where $W_s=(a+b)s/N-a$. The only possible zero strictly between $0$ and $N$ occurs at $j=Na/(a+b)$. When this is an interior integer, $W_s<0$ for $0<s<j$ and $W_s>0$ for $j<s<N$. We will show that these signs force the restriction in Theorem~\ref{thm:blackwell}.
+
+\subsection{Filling out a sample with auxiliary points}
+
+We will compare samples by keeping a few points fixed and varying the rest. The following consequence of the infinite Ramsey theorem (Ramsey, 1930) lets us do this even for a report that changes abruptly with a score. It also applies when each point is a pair of scores.
+
+\begin{lemma}\label{lem:pad}
+In any space, let $F$ be a finite set and $G$ an infinite set disjoint from $F$. Suppose $f$ maps the $n$-element subsets of $F\cup G$ into a compact subset of a finite-dimensional Euclidean space. There is a sequence of infinite sets $V_m\subseteq G$ and, for every $A\subseteq F$ with $|A|\leq n$, a value $f_A$ such that
+\[
+ \sup_{U\subseteq V_m,\ |U|=n-|A|}\|f(A\cup U)-f_A\|\longrightarrow 0.
+\]
+When $|A|=n$, $f_A=f(A)$.
+\end{lemma}
+\begin{proof}
+Start with a countably infinite subset of $G$. For a fixed precision, partition the range into finitely many cells of that diameter or smaller. Color each $(n-|A|)$-subset $U$ by the cell containing $f(A\cup U)$. Pass to an infinite homogeneous subset successively for all the finitely many $A$, omitting the trivial case $|A|=n$. Let the precision tend to zero and pass to a common subsequence along which representative values converge for every $A$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:blackwell}]
+Fix an event $E$ and use $f(D)=K(E\mid D)$ as above. First suppose $W_s\ne0$ for $1\leq s\leq n$. Take $F$ to contain any two samples we wish to compare. Choose all points of $G$ above $F$. Form a pool from $A=\{u_1<\cdots<u_s\}\subseteq F$ and $N-s$ points of $V_m$. In \eqref{eq:del} the terms from deleting auxiliary points have weights summing to $-W_s$. Lemma~\ref{lem:pad} gives, on taking limits,
+\[
+ W_s f_A=\sum_{i=1}^s w_i f_{A\setminus\{u_i\}}.
+\]
+If all the smaller sets on the right have value $f_\varnothing$, the right side is $W_s f_\varnothing$. Dividing by $W_s$ proves by induction that $f_A=f_\varnothing$ for every $A$ of size at most $n$. The two original samples therefore agree. Together with the construction above, this proves for any pattern of covered ranks that an informative report exists exactly when some interior $W_s$ vanishes.
+
+Now suppose \eqref{eq:hit} has an interior zero at $j$. Split $F$ into a lower and an upper group and choose $G$ in the gap between them. Write $f_{A,B}$ for the limit in the lemma with $l$ fixed lower points $A$ and $h$ fixed upper points $B$. In a pool filled out to size $N$ with auxiliary points, those points occupy positions $l+1$ through $N-h$. Deleting any of them gives the same limiting value $f_{A,B}$, with combined coefficient
+\[
+ W_{N-h}-W_l.
+\]
+When $l<j$ and $h<N-j$, this coefficient is positive except at $(l,h)=(0,0)$. All other deletions reduce $l+h$. Since the weights sum to zero, induction starting at $(0,0)$ gives $f_{A,B}=f_{\varnothing,\varnothing}$ in this region.
+
+Consider next $h=N-j$ and $0<l<j$. Deleting any upper point takes us into the region just treated. Those terms cancel because their weights sum to $-W_j=0$. Writing $A=\{u_1<\cdots<u_l\}$ leaves
+\[
+ W_l f_{A,B}=\sum_{i=1}^l w_i f_{A\setminus\{u_i\},B}.
+\]
+Since $W_l\ne0$, induction on $l$ yields $f_{A,B}=f_{\varnothing,B}$.
+
+Take two samples agreeing from position $j$ upwards. Put the gap immediately below their common $j$th score and above all smaller scores in either sample. The upper group $B$ contains $N-j$ points, so the last identity shows that the samples have the same report probability. Reversing the order gives the same conclusion for samples agreeing through position $j$. For two samples sharing only their $j$th score, form an intermediate sample using the lower scores of one and the upper scores of the other. Applying the two comparisons proves equality.
+
+This argument holds for every event $E$. To define $L(\cdot\mid t)$ measurably, evaluate $K$ on the sample with entries $t+i-j$, $1\leq i\leq n$. Its $j$th score is $t$. The earlier calculation with the two groups of ranks proves sufficiency.
+\end{proof}
+
+\subsection{Independent observations}
+
+If we require the guarantee for every continuous i.i.d. law, the same characterization holds almost surely under each such law. Fix an atomless distribution $\mu$ and a report event $E$. Write $g$ for the left side of \eqref{eq:del} after sorting the $N$ arguments. This symmetric function integrates to zero under the $N$th product of every atomless distribution.
+
+To see what this implies, choose arbitrary sets $A_1,\ldots,A_N$ of positive $\mu$-probability and let $\mu_i$ be $\mu$ conditioned on $A_i$. Substitute the mixture $\sum_i t_i\mu_i/\sum_i t_i$ for positive $t_i$ and multiply through by $(\sum_i t_i)^N$. The resulting polynomial vanishes for all positive weights. By symmetry its coefficient of $t_1\cdots t_N$ is $N!$ times the integral of $g$ under $\mu_1\otimes\cdots\otimes\mu_N$. Hence the integral of $g$ over every rectangle under $\mu^N$ vanishes, giving $g=0$ almost everywhere.
+
+We can now repeat the sample comparisons almost surely. With no interior zero, draw two independent samples. With an interior zero, draw a common $j$th score from its order statistic distribution. For each sample independently draw $j-1$ scores below it and $n-j$ above it from the respective conditional laws. The list of distinct values, counting the shared score once, has a density relative to the corresponding product of $\mu$. Add a countable independent sequence drawn from $\mu$. Almost surely every $N$-subset of this collection satisfies \eqref{eq:del}. All the gaps used in the proof contain infinitely many auxiliary scores almost surely, since on the uniform probability scale they have positive length. The two samples therefore give equal report probabilities. Two independent copies of a random variable can agree almost surely only if it is constant, and the same argument applies conditionally on the shared score. A countable generating class of report events suffices to identify the report distribution.
+
+Finally, a single kernel $L$ works across all these laws. Fix a standard normal law $\lambda$. For any $t$, average $K$ over samples formed from $t$, $j-1$ independent draws from $\lambda$ conditioned to be below $t$ and $n-j$ conditioned to be above it. Use this average for $L(\cdot\mid t)$. Apply the preceding comparison to $(\mu+\lambda)/2$. Its $j$th order statistic distribution dominates that of $\mu$ in the sense of absolute continuity. Its conditional laws above and below $t$ likewise dominate those of both $\mu$ and $\lambda$ wherever defined. Thus for almost every $t$ under the order statistic law of $\mu$, the two ways of filling out the sample give the same report distribution. This proves the claim for $\mu^n$-almost every sample. The constant case follows by mixing the two laws in the same way. The polynomial argument used equality throughout, so it gives no corresponding conclusion for relaxed coverage inequalities.
+
+\subsection{The information lost under logarithmic scoring}
+
+Write $M=\Dord{j}$ when the theorem permits it and take $M$ constant otherwise. A forecaster who sees $M$ can generate any admissible report by drawing from its prescribed distribution given $M$. This makes $M$ the most informative admissible report in the sense of Blackwell (1953).
+
+Suppose we care about predicting a quantity $Z$ and value the information under a particular joint law $Q$ with $I_Q(Z;D)<\infty$. Under logarithmic scoring the minimum loss from seeing an admissible report in place of $D$, in bits, is
+\begin{equation}
+ \inf_{K\ \mathrm{admissible}} I_Q(Z;D\mid T)
+    =I_Q(Z;D)-I_Q(Z;M).
+ \label{eq:loss}
+\end{equation}
+Indeed, the report uses only $D$ and fresh randomness, so the chain rule gives $I_Q(Z;D\mid T)=I_Q(Z;D)-I_Q(Z;T)$. Any report generated from $M$ contains at most $I_Q(Z;M)$ bits about $Z$, and reporting $M$ attains the bound.
+
+For example, suppose $Q$ puts $N$ known distinct values in random order. The past scores identify the missing value $Y$, giving $I_Q(Y;D)=\logb N$. When $M=\Dord{j}$, it tells us precisely whether $R\leq j$. This is $h_2(j/N)$ bits, where $h_2$ denotes binary entropy. With $N=100$ a one-sided rule loses all $\logb 100$ bits and an equal-tailed rule retains one bit. If instead the scores are independent draws from a fixed known continuous distribution, $D$ contains zero bits about $Y$ to begin with. The same coverage requirement applies in both examples.
+
+A single report may have to serve two purposes. With $N=100$, excluding two ranks below and eight above permits $\Dord{20}$. Excluding five at each end permits $\Dord{50}$. A report that must work for both has a constant distribution. Indeed, for any two possible 20th scores we can construct samples with those values and the same 50th score above both. The two report distributions must then agree.
+
+\section{Proof for the choice between two models}\label{app:two}
+
+\begin{proof}[Proof of Theorem~\ref{thm:two}]
+A report whose law is constant gives a mixture of the two fixed choices. Each misses with probability $r/N$.
+
+For the converse, randomly permute a fixed pool $C$ of $N$ rows. Each row $x$ has probability $1/N$ of being last. Write $f(D)=K(E\mid D)$. To match \eqref{eq:choice}, take $E$ to be the event that the team switches to B. Writing $w_x$ for the B miss indicator minus the A miss indicator, the change in miss probability relative to always using A is
+\begin{equation}
+ \frac{1}{N}\sum_{x\in C} w_x f(C\setminus\{x\}).\label{eq:switch}
+\end{equation}
+The weights sum to zero, so reversing the choices reverses the sign. The guarantee therefore forces \eqref{eq:switch} to vanish for every pool and every $E$.
+
+For general $r$, fix two samples $D,D'$ and infinitely many auxiliary rows with A scores below both samples and B scores above both, without ties. Apply Lemma~\ref{lem:pad} to $D\cup D'$ and these auxiliary rows. We may assign arbitrary values to $f$ on samples with ties, since we will use only subsets $S$ of $D$ or of $D'$. Write $f_S$ for the limiting value when we fill out $S$ to $n$ rows with auxiliary rows from the lemma.
+
+Form a pool with $s=|S|$ original rows and $N-s$ auxiliary rows. Among the original rows A misses on $\min(s,r)$ and B on $\max(0,r+s-N)$. Their total weight is therefore $-c_s$, where
+\[
+ c_s=\min(s,r)-\max(0,r+s-N)>0\qquad(1\le s\le n).
+\]
+Changing the auxiliary rows leaves each original weight unchanged. The auxiliary rows have total weight $c_s$. Deleting any of them gives limiting value $f_S$. Deleting an original row $x$ gives $f_{S\setminus\{x\}}$. Taking limits in \eqref{eq:switch} gives
+\[
+ c_s f_S=-\sum_{x\in S}w_x f_{S\setminus\{x\}}.
+\]
+Induction on $s$ gives $f_S=f_\varnothing$. In particular $f(D)=f(D')$. This holds for every $E$.
+\end{proof}
+
+\begin{cor}\label{cor:two}
+Among nonconstant deterministic reports, the smallest possible worst-case increase in miss probability over $r/N$ is $1/N$, where the worst case ranges over laws and switching rules.
+\end{cor}
+\begin{proof}
+For some pool and some $E$, the sum in \eqref{eq:switch} must be nonzero. For a deterministic report the sum before division by $N$ is an integer. Choosing the sign gives an increase of at least $1/N$.
+
+For equality, report the smallest calibration score in column A. On any fixed pool the report is the same for every deletion except that of the smallest A score. Since the weights sum to zero, the absolute value of the sum is at most one. Averaging over pools and any randomization in the choice preserves the bound.
+\end{proof}
+
+With $N=20$ and $r=1$, every nonconstant deterministic report allows some rule and some exchangeable distribution that raise the miss rate from 5\% to at least 10\%. The rule need not be the same for different reports.
+
+\paragraph{An exception at zero.}
+If we allow all nonnegative absolute errors including zero, there is a common lower endpoint. The report that says whether $D$ contains $(0,0)$ then gives a counterexample to the impossibility result. For a fixed pool containing that row, the report changes only when the row itself is the test case. Neither model misses then, so its weight in \eqref{eq:switch} is zero. On every other pool the report is constant. This explains why we require strict positivity for absolute errors.
+
+\section{The effect of disclosing which interval is narrower}\label{app:bounds}
+
+A single bit suffices to choose the narrower interval. We calculate what that choice can cost when each method alone covers 95\%. With 19 calibration cases the answer is as low as 90\% under exchangeability. With independent pairs and identical continuous error distributions, the sharp lower bound is 92.5\%.
+
+\paragraph{The decision.}
+A team wants to detect abnormal temperatures as early as possible. A narrow interval can trigger an inspection for a smaller departure from the forecast. Each model uses its largest past absolute error as its margin. Under exchangeability with no ties the next error is equally likely to occupy each of 20 ranks. Each model chosen in advance therefore has miss probability $1/20$. The analyst is told whether B has the smaller margin and switches to B only if it does.
+
+Two fitted models predict the temperature of a pump bearing. On a day when the bearing ran at $72^\circ$C, A predicted $68^\circ$C and B predicted $71^\circ$C. Their absolute errors were four degrees and one degree respectively. Suppose that over 19 healthy days A's largest absolute error was four degrees and B's was two.
+
+Each model adds and subtracts its own largest error to form an interval around its next forecast. If A now predicts $70^\circ$C and B predicts $71^\circ$C, A gives $[66,74]$ and B gives $[69,73]$. The analyst switches to B. At $74^\circ$C the team sends a mechanic, whereas with A it would have done nothing. If the pump is healthy, the switch has added a false alarm.
+
+\paragraph{Exchangeable pairs.}
+Put these 20 pairs of absolute errors in random order,
+\[
+ (1,1), (2,2), \ldots, (18,18), (19,20), (20,19).
+\]
+If the test pair is $(19,20)$, B has the smaller calibration maximum and misses. If it is $(20,19)$, A has the smaller maximum and misses. In every other case both cover. The selected method therefore covers 18 times out of 20. This is the worst possible coverage because the chosen interval can miss only if one of the two methods misses.
+
+\paragraph{Independent errors.}
+The temperatures above illustrate one decision. To calculate the average false alarm rate, we need assumptions about the errors. For the calculation suppose that all absolute errors, across cases and across models, are independent draws from the same continuous distribution. Each trial uses 19 new healthy cases for calibration and a twentieth for testing.
+
+It is easiest to calculate the coverage of the \emph{wider} interval first. Its margin is the largest of 38 calibration errors. The selected model's next error is independent of those 38 errors and has the same distribution. The wider interval therefore covers with probability $38/39$.
+
+Each trial produces two intervals. Counting how many cover gives the same answer whether we label them A and B or narrower and wider. Subtracting the wider interval's coverage from the sum for A and B gives the narrower interval's coverage,
+\[
+  \frac{19}{20}+\frac{19}{20}-\frac{38}{39}
+       =\frac{361}{390}\simeq 92.56\%.
+\]
+\begin{table}[ht]
+\centering
+\caption{Expected performance on healthy pumps under the independent error assumption. A false alarm occurs when the next healthy reading falls outside the issued interval.}
+\label{tab:choice}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+How the team chooses & Coverage & False alarms per 100 checks\\
+\midrule
+Commit to either model before calibration & 95.00\% & 5.00\\
+Keep the narrower interval & 92.56\% & 7.44\\
+Keep the wider interval & 97.44\% & 2.56\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These are probabilities for healthy pumps in a model for the errors. Measuring detection rates for actual faults would require data on faulty pumps. For conformal outlier detection see Bates et al.\ (2023).
+
+\paragraph{Dependent errors on the same case.}
+The two forecasting methods need not make independent errors for selection to cost coverage. We can find the full range of costs in the example without specifying how the methods' errors depend on each other.
+
+\begin{prop}\label{prop:two}
+Suppose the $n$ calibration pairs and the future pair of absolute errors are independent draws from one joint distribution. Both coordinates have the same continuous distribution. Each method uses its largest past absolute error as its margin. Resolve width ties using the calibration record alone. The coverage of the narrower interval lies between
+\[
+  1-\frac{3}{2(n+1)}\quad\text{and}\quad 1-\frac1{n+1}.
+\]
+Both endpoints can occur. With $n=19$ they are 92.5\% and 95\%.
+\end{prop}
+
+\begin{proof}
+Replace each absolute error by its percentile under the common distribution. This preserves the ordering almost surely. The transformed pair $(U,V)$ has uniform marginals. Let $C(t)=\bbP(U\leq t,V\leq t)$.
+
+Write $M_A,M_B$ for the two calibration maxima on this scale. Given the calibration pairs, the narrower interval has coverage $\min(M_A,M_B)$. The next pair is independent of the choice and each coordinate is uniform. Integrating the probability that both maxima exceed $t$ gives
+\begin{align*}
+ \EE\min(M_A,M_B)
+  &=\int_0^1 \big[1-2t^n+C(t)^n\big]\,dt\\
+  &=1-\frac{2}{n+1}+\int_0^1 C(t)^n\,dt .
+\end{align*}
+Here $t^n$ is the chance that a specified model's calibration errors are all at most $t$, and $C(t)^n$ is the chance that both models satisfy that condition. By inclusion and exclusion,
+$\max(0,2t-1)\le C(t)\le t$.
+Integrating the $n$th powers of these bounds gives $1/[2(n+1)]$ and $1/(n+1)$. Taking $V=1-U$ attains the lower endpoint. Taking $V=U$ attains the upper endpoint. With independent coordinates $C(t)=t^2$, which gives Table~\ref{tab:choice}.
+\end{proof}
+
+To see how two forecasts of the same quantity could have these errors, take a response $Y=U+V$ and let the forecasts be $U$ and $V$. Their absolute errors are $V$ and $U$, respectively. We can add a common temperature baseline to all three quantities without changing the calculation.
+
+\section{Information retained at a lower coverage target}\label{app:slack}
+
+Consider a forecaster who uses the 90th smallest of 99 past absolute errors as a margin. The interval covers the lowest 90 of 100 possible ranks. A user will accept 89 percent coverage on the cases they select after seeing a report. We can show them nine of the 99 past errors, chosen at random. Even if all nine occupy covered ranks, 81 of the 91 remaining ranks are covered. We will show that no other report can do better in the leading term of a precise measure of information.
+
+Let $D$ contain the $n$ past scores, $N=n+1$, and $H=\ind\{Y\leq \Dord{k}\}$ for $1\leq k\leq n$. Fix $0<p\leq k/N\leq q\leq 1$. We allow any randomized report $T$ drawn from $K(\cdot\mid D)$ satisfying
+\begin{equation}
+ p\leq \bbP_P(H=1\mid T)\leq q
+ \quad P\text{-almost surely for every exchangeable law }P\text{ without ties}.
+ \label{eq:slack}
+\end{equation}
+
+To count bits, fix a set $F$ of $m\geq N$ distinct real numbers and sample $N$ of them in random order without replacement. All $\binom mn$ possible records $D$ are equally likely. The full record thus carries $\logb\binom mn=n\logb m+O(1)$ bits. Only the calculation of information uses $F$. The guarantee must hold for every possible pool of scores. This distinction matters. If the only possible pool consisted of four known scores with two covered ranks, one could pair each hit with a miss and safely report which pair contains the missing score.
+
+\begin{theorem}\label{thm:rate}
+Let
+\[
+ r_- = \left\lfloor\frac{k-pN}{1-p}\right\rfloor,\qquad
+ r_+ = \begin{cases}
+ \left\lfloor(qN-k)/q\right\rfloor & q<1,\\
+ n & q=1,
+ \end{cases}
+ \qquad r=\min\{r_-,r_+\}.
+\]
+Among reports satisfying \eqref{eq:slack}, a random sample of $r$ past scores attains the leading term in
+\begin{equation}
+ \sup_K I(D;T)=r\logb m+O_{n,k,p,q}(1)\qquad(m\to\infty).
+ \label{eq:rate}
+\end{equation}
+The least information sacrificed is $(n-r)\logb m+O(1)$ bits. If $p$ or $q$ equals $k/N$, every admissible report conveys exactly zero bits for every $m$.
+\end{theorem}
+
+\begin{proof}
+Draw the reported subset uniformly from $D$. Given the pool and this subset, each remaining score is equally likely to be $Y$. If the report removes $d$ covered ranks, coverage is $(k-d)/(N-r)$. The choice of $r_-$ ensures $(k-r)/(N-r)\geq p$. When $q<1$, the choice of $r_+$ ensures $k/(N-r)\leq q$. The report is uniform over all $r$-subsets of $F$ before observing $D$, and over all $r$-subsets of $D$ afterwards. The difference in entropies gives
+\begin{equation}
+ I(D;T)=\logb\binom mr-\logb\binom nr.
+ \label{eq:lower}
+\end{equation}
+
+For the upper bound, first impose only the lower limit $p$. Group the possible reports into any finite collection of disjoint categories and let $f(D)$ list their probabilities. Apply Lemma~\ref{lem:pad} with the auxiliary scores above $F$. For $A\subseteq F$ of size $s\leq n$, consider a pool of $A$ and $N-s$ auxiliary scores. On deleting an auxiliary score the report probabilities approach $f_A$. On deleting $u\in A$ they approach $f_{A\setminus\{u\}}$.
+
+For each category the sum of its probabilities over covered deletions must be at least $p$ times the sum over all deletions. Exactly $(k-s)_+=\max\{k-s,0\}$ auxiliary deletions are covered. Taking limits and bounding the contribution of each deletion from $A$ by its value for a hit gives, in every coordinate,
+\begin{equation}
+ [p(N-s)-(k-s)_+]f_A\leq (1-p)\sum_{u\in A} f_{A\setminus\{u\}}.
+ \label{eq:recur}
+\end{equation}
+The bracket is positive for $s>r_-$. Write $d_0=r_-$. Applying \eqref{eq:recur} repeatedly down to size $d_0$, counting the $(n-d_0)!$ possible orders of deletion, gives
+\[
+ f(D)\leq C\sum_{A\subseteq D,\,|A|=d_0} f_A,\qquad
+ C=(n-d_0)!\prod_{s=d_0+1}^n
+ \frac{1-p}{p(N-s)-(k-s)_+}.
+\]
+Let $\nu$ average $f_A$ over all $\binom m{d_0}$ subsets of $F$ of size $d_0$. Each category probability given $D$ is at most $C\binom m{d_0}$ times its probability under $\nu$. The expected log ratio to $\nu$ therefore cannot exceed $\logb(C\binom m{d_0})$. This bounds mutual information, since using the actual marginal probabilities in place of $\nu$ minimizes that expectation. Taking the supremum over finite partitions gives the bound for arbitrary reports.
+
+For $q<1$, reversing the scores turns misses into the lowest $N-k$ ranks with required coverage $1-q$. This gives the second bound with $r_+$. The tighter bound and \eqref{eq:lower} give \eqref{eq:rate}. Equality at either limit forces exact conditional coverage by averaging, so Theorem~\ref{thm:blackwell} applies.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{The lower and upper coverage limits allow $r_-$ and $r_+$ randomly chosen errors respectively. With no upper restriction we set $r_+=99$. The smaller number $r$ gives the optimal coefficient of $\logb m$.}
+\label{tab:frontier}
+\smallskip
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Conditional coverage & $r_-$ & $r_+$ & $r$ \\
+\midrule
+At least 90\% & 0 & 99 & 0 \\
+At least 89.9\% & 0 & 99 & 0 \\
+At least $89/99$ & 1 & 99 & 1 \\
+At least 89\% & 9 & 99 & 9 \\
+Between 89\% and 91\% & 9 & 1 & 1 \\
+At least 85\% & 33 & 99 & 33 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The nine reported errors could all occupy ranks that the rule would miss. Coverage would then be $90/91$, well above 91 percent. Imposing that ceiling reduces the sample size to one (Table~\ref{tab:frontier}). At 89.9 percent the information remains bounded as $m$ grows. Some information can still pass through. Flip a diagnostic bit independently with probability $1/2-\delta$, where $0<\delta<1/2$. Either answer multiplies the prior odds of a hit by a factor between $(1-2\delta)/(1+2\delta)$ and its reciprocal. Sufficiently small $\delta$ preserves the 89.9 percent floor. Exact 90 percent coverage rules out even this noisy disclosure.
+
+Finally, let $Z$ be the unordered pool of $N$ scores. Given $Z$, specifying $D$ takes just $\logb N$ bits to identify the omitted score. Hence
+$0\leq I(D;T)-I(Z;T)=I(D;T\mid Z)\leq\logb N$,
+so \eqref{eq:rate} also gives the leading term for learning $Z$. The next score $Y$ is uniform over $m$ values initially and over $m-n$ given $D$. Even the entire record conveys only $\logb(m/(m-n))$ bits about $Y$, tending to zero.
+
+\section{The value of the missing information}\label{app:value}
+
+A report might help a supervisor decide which pumps need servicing even when it gives no clues about which forecast will miss. To ask what a coverage guarantee costs, we must say what else the supervisor wants to learn.
+
+Let $D$ be the data and $Z$ the quantity of interest. Both take finitely many values. A law $Q$ represents the setting in which we assess predictive performance, with $Q(D=d)>0$ for every $d$. A separate family of laws $\mathcal P$ specifies where the guarantee must hold. This distinction lets us ask how much a promise made across many possible settings costs in one particular setting.
+
+\subsection{Retaining all the predictive information}
+
+For each $d$, write $S(d)$ for the conditional distribution of $Z$ given $D=d$ under $Q$. A report is admissible if it satisfies the specified guarantee. In the switching problem this means that every choice based on the report preserves the target. For abstention it means that the forecast covers at the required rate among cases selected from the report.
+
+\begin{prop}
+An admissible report can retain all the information about $Z$ in the data if and only if $S(D)$ itself is admissible.
+\end{prop}
+\begin{proof}
+If the conditional distribution can be reported, the supervisor can use it to make any prediction about $Z$ just as well as with the full record. Conversely, a report $T$ losing no information satisfies $I_Q(Z;D\mid T)=0$. Since $T$ uses only $D$ and independent randomness, this implies $Q(Z\in\cdot\mid T)=S(D)$ almost surely. Every data value has positive probability under $Q$, so the same recovery works for each data value under the reporting rule. Any decision based on that distribution can therefore be made from the original report.
+\end{proof}
+
+\subsection{A calculation for finite data}
+
+For the single forecast, let $H$ indicate a hit and let $c$ be its success probability for every law in $\mathcal P$. Form a matrix with a row for each law and a column for each data value,
+\[
+ B_{P,d}=P(D=d,H=1)-cP(D=d).
+\]
+For switching between models, replace the entry by $P(D=d,\text{B misses})-P(D=d,\text{A misses})$.
+In either case a finite reporting rule is a matrix $K$ of probabilities. Each row sums to one. The report is admissible exactly when $BK=0$. Each column must therefore be a nonnegative vector in the null space of $B$. Even if the family of laws is infinite, a basis of the row space gives all the necessary equations.
+
+The all-ones vector is in this null space. If it spans the space, no column can depend on the data. Otherwise shift and scale a nonconstant vector in the space until its entries are between zero and one. Those entries give the probabilities of a yes answer in an informative, admissible binary report.
+
+For the exact information cost, let $v_i$ generate the extreme rays of the cone of eligible columns $\{v\geq0:Bv=0\}$. These are the building blocks from which every eligible column can be formed by taking nonnegative linear combinations. Put $s_i=\sum_d Q(d)v_i(d)$. Let $Q_i$ be the distribution of $Z$ when each pair $(d,z)$ has probability $Q(d,z)v_i(d)/s_i$. With $\mathsf H$ denoting entropy in bits, the minimum information lost is
+\begin{equation}
+ \min_{\lambda_i\geq0,\ \sum_i\lambda_i v_i=\mathbf1}
+ \sum_i \lambda_i s_i \mathsf H(Q_i)-\mathsf H_Q(Z\mid D).
+ \label{eq:LP}
+\end{equation}
+Indeed, choosing weights in this program defines a report with columns $\lambda_i v_i$. Conversely, separating a column into its building blocks lets the recipient recover the old report by ignoring the extra detail. This can only improve prediction. The formula follows by subtracting the uncertainty that remains even with full data. Approximating a general report by finite categories gives the same infimum. For finitely many laws, conditional bands replace the equations by pairs of inequalities. Other choices of loss replace entropy by the minimum expected loss given the report.
+
+This formulation is closely related to perfect privacy (Rassouli and Gündüz, 2021) and to the design of signals that preserve specified probabilities (Strack and Yang, 2024). Here the sender observes only $D$, and the report must work under all the stated laws.
+
+\subsection{Why there may be no single best report}
+
+The median in Theorem~\ref{thm:blackwell} has a remarkable property. Once you know it, you can reproduce every other admissible report for the equal-tailed rule with an odd sample. We will show by example why this need not be possible when the covered ranks do not form an interval.
+
+Take three calibration scores $x<y<z$ and cover the next score if it ranks first or third among the four. Reporting $y$ is admissible, since each half of the list contains one hit. A second admissible report answers yes with probability
+\[
+ f(x,y,z)=\tfrac12+\tfrac14\{g(y,z)-g(x,z)+g(x,y)\},
+ \qquad g(u,v)=\ind\{v-u>1\}.
+\]
+In the alternating sum in \eqref{eq:del}, each pair appears twice with opposite signs. This verifies admissibility. For $(-.4,0,.4)$ the yes probability is $1/2$. For $(-.8,0,.8)$ it is $1/4$, although the median is the same.
+
+Suppose one admissible report could reproduce both. We could then recover the median exactly and generate the yes-or-no answer alongside it. For any list $x_1<x_2<x_3<x_4$, the median identifies whether the omitted rank is in the first pair or the second. Within each pair the answer must be equally likely on the hit and the miss. The first pair therefore requires
+$f(x_2,x_3,x_4)=f(x_1,x_3,x_4)$.
+The second requires $f(x_1,x_2,x_4)=f(x_1,x_2,x_3)$. Together these identities make $f$ depend only on the median, contradicting the two examples. Thus which report is more useful can depend on what we want to predict.
+
+\clearpage
+\section*{References}
+\begingroup\small\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\def\refitem{\par\hangindent=1.4em\hangafter=1}
+\refitem Bates, S., Candès, E., Lei, L., Romano, Y. and Sesia, M. (2023). \href{https://arxiv.org/abs/2104.08279}{Testing for outliers with conformal $p$-values}. \emph{Annals of Statistics} \textbf{51}, 149--178.
+\refitem Blackwell, D. (1953). \href{https://doi.org/10.1214/aoms/1177729032}{Equivalent comparisons of experiments}. \emph{Annals of Mathematical Statistics} \textbf{24}, 265--272.
+\refitem Jin, Y. and Ren, Z. (2025). \href{https://doi.org/10.1093/jrsssb/qkaf016}{Confidence on the focal: conformal prediction with selection-conditional coverage}. \emph{Journal of the Royal Statistical Society, Series B} \textbf{87}, 1239--1259.
+\refitem Liang, R., Zhu, W. and Barber, R. F. (2026). \href{https://doi.org/10.1080/01621459.2026.2663588}{Conformal prediction after data-dependent model selection}. \emph{Journal of the American Statistical Association}, online June 29.
+\refitem Ramsey, F. P. (1930). \href{https://doi.org/10.1112/plms/s2-30.1.264}{On a problem of formal logic}. \emph{Proceedings of the London Mathematical Society} \textbf{30}, 264--286.
+\refitem Rassouli, B. and G\"und\"uz, D. (2021). \href{https://doi.org/10.1109/JSAIT.2021.3053432}{On perfect privacy}. \emph{IEEE Journal on Selected Areas in Information Theory} \textbf{2}, 177--191.
+\refitem Strack, P. and Yang, K. H. (2024). \href{https://doi.org/10.3982/ECTA22017}{Privacy-preserving signals}. \emph{Econometrica} \textbf{92}, 1907--1938.
+\refitem Vovk, V. (2012). \href{https://proceedings.mlr.press/v25/vovk12.html}{Conditional validity of inductive conformal predictors}. \emph{Proceedings of Machine Learning Research} \textbf{25}, 475--490.
+\refitem Yang, Y. and Kuchibhotla, A. K. (2025). \href{https://doi.org/10.1080/01621459.2024.2344700}{Selection and aggregation of conformal prediction sets}. \emph{Journal of the American Statistical Association} \textbf{120}, 435--447.
+\par\endgroup
+\end{document}
