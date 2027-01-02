@@ -19,4 +19,9 @@ Timestral 209M, Moirai 2 small, t0-gamma and Toto 2 313m (`tx.py` runs TiRex-2).
 `chronos_generations.py`. They need the skaters repository at commit 28365ac (branch `study/nn-orbit`), whose `benchmarks/arm_adapters.py` pins
 the checkpoint revisions. The stored forecasts (about 100 MB) are not in the repository; `build_daily.py` turns them into the csv files.
 
+The csv files and the paper's numbers currently come from that first run: 200 series, selected with rules that looked at the whole series.
+`panel.py`, `forecast.py`, `run_all.sh`, `series_ids.json` and `panel_manifest.csv` are a second pipeline that selects 800 series on data before the
+evaluation block, in a different order. Its manifest does not describe the committed csv files. The paper will move to the second panel once all nine
+forecasters have run on it, and the csv files will be regenerated then.
+
 `arxiv/` is the packet for the arXiv replacement of 2608.07479: the tex (inline bibliography, so no bbl) and the four figures.
