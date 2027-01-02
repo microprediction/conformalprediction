@@ -617,7 +617,7 @@ conclude that split conformal prediction had worked.
 \centering
 \includegraphics[width=0.8\textwidth]{figures/fig_strength.pdf}
 \caption{Gain in log score from rolling recalibration against forecaster strength, for seven forecasters on five panels of a public benchmark. Strength is the
-median log score relative to the panel's best. Forecasters above the zero line are helped by split conformal prediction and those below are harmed. AutoARIMA on weekly series is off the scale.}
+median over series of the log score less that of \texttt{laplace} on the same series, measured from the panel's best. Gain is the mean over series. Forecasters above the zero line are helped by split conformal prediction and those below are harmed. AutoARIMA on weekly series is off the scale.}
 \label{fig:strength}
 \end{figure}
 
@@ -627,7 +627,7 @@ hourly set. Over the 35 pairs the rank correlation between strength and gain is 
 on weekly series, its weakest showing.
 
 \texttt{laplace} was built for daily economic series. It ranks first of seven there by log score, and it is made worse on 84\% of
-2{,}042 series. On weekly economic series it ranks sixth and gains $0.197\pm0.044$ nats on average.
+2{,}042 series. On weekly economic series it ranks sixth and gains $0.197\pm0.044$ nats on average. That gain is a mean. The median weekly series loses 0.041 nats, and 64\% of them are made worse.
 
 This is not special to forecasting. There are many well-used algorithms in classification, to pick one area, where the off-the-shelf outputs tend to be very
 poorly calibrated, and in those settings adding a conformal wrapper has real utility.
