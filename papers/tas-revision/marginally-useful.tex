@@ -414,7 +414,8 @@ fixing. The rule is a leading-order one. At the 90\% level the exact break-even 
 distance, scaled by $N$, less its $K-1$ degrees of freedom.
 
 This explains why coverage can improve while the log score does not. A forecaster whose 90\% intervals cover 88\% can be brought to 90\%. The improvement is real, and
-it is worth only 0.002 nats. Coverage of 85\% is worth 0.012 nats, and 80\% is worth 0.044.
+it is worth only 0.002 nats. Coverage of 85\% is worth 0.012 nats, and 80\% is worth 0.044. These figures are for a single level. For a central interval the split between
+the two tails counts as well, and the same 88\% is worth more when the misses fall mostly on one side.
 
 The two costs are different in kind. The conformal information gap is set by the score, and no calibration sample reduces it. The noise is set by the sample size and
 the number of levels, and fades as the sample grows.
