@@ -294,6 +294,10 @@ Recalibrating can therefore improve the log score of a miscalibrated forecaster.
 \citet{graziani2021} recalibrate with the same multiplier, estimated by a Gaussian process, and write the gain as this difference of two divergences.
 They note that the realized gain can be negative, and they give an approximate estimation cost of $B/2N$ for $B$ bins and $N$ points.
 
+Within the conformal literature, \citet{vovk2020calibrators} calibrate a predictive distribution by ranking its past transforms, and ask how much worse an
+ideal forecaster becomes when it is calibrated this way. Their answer is for the distribution function, which moves by order $n^{-1/2}$, and their experiments
+report the continuous ranked probability score. The result below is the counterpart for the density and the log score.
+
 Split conformal prediction estimates the correction from order statistics, and the price can then be computed. Take levels
 $0=\tau_0<\tau_1<\dots<\tau_K=1$, let $\delta_j=\tau_j-\tau_{j-1}$ and $N=n+1$, and suppose each $N\tau_j$ is an integer. Let $b_j$ be
 the $N\tau_j$-th smallest of $U_1,\dots,U_n$, with $b_0=0$ and $b_K=1$. The correction sends $b_j$ to $\tau_j$ and is linear in between,
@@ -740,6 +744,9 @@ thresholds, score-guided conformalization, and cross-modality regimes. arXiv:261
   Biology} 18(12), e1010771.
 \bibitem[Sesia and Romano(2021)]{sesia2021} Sesia, M. and Romano, Y. (2021).
   Conformal prediction using conditional histograms. \emph{NeurIPS} 34.
+\bibitem[Vovk et al.(2020)]{vovk2020calibrators} Vovk, V., Petej, I., Toccaceli, P., Gammerman, A., Ahlberg, E., and Carlsson, L. (2020). Conformal calibrators.
+\emph{Proceedings of the Ninth Symposium on Conformal and Probabilistic Prediction and Applications}, PMLR 128:84--99.
+
 \bibitem[Vovk et al.(2005)]{vovk2005algorithmic} Vovk, V., Gammerman, A., and
   Shafer, G. (2005). \emph{Algorithmic Learning in a Random World}. Springer.
 \bibitem[Vovk(2012)]{vovk2012conditional} Vovk, V. (2012). Conditional validity of inductive
