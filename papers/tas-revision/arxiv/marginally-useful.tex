@@ -391,6 +391,9 @@ M_n-C_n=\frac{(c-\tau)^2}{2\tau(1-\tau)}-\frac1{2N}=\frac1{2N}\left[\frac{(c-\ta
 to leading order.
 \end{proof}
 
+\citet{manokhin2026} gives the matching rule for the interval score of conformalized quantile regression under a uniform model: the expected score improves
+exactly when the coverage error exceeds $\sqrt{\tau(1-\tau)/(n+2)}$.
+
 The threshold is the standard error of the coverage seen in the calibration sample itself. An error too small to detect there is too small to be worth
 fixing. For a 90\% level it is 2.6 points of coverage with 128 past errors and 1.3 with 500. With more levels the bracket becomes Pearson's chi-squared
 distance, scaled by $N$, less its $K-1$ degrees of freedom.
@@ -705,6 +708,9 @@ information in a forecast. \emph{Quarterly Journal of the Royal Meteorological S
   Tibshirani, R.~J., and Wasserman, L. (2018). Distribution-free predictive inference
   for regression. \emph{Journal of the American Statistical Association} 113(523),
   1094--1111.
+\bibitem[Manokhin(2026)]{manokhin2026} Manokhin, V. (2026). When does conformal recalibration improve proper scores? Exact MCB--DSC decomposition, break-even
+thresholds, score-guided conformalization, and cross-modality regimes. arXiv:2612.43267.
+
 \bibitem[Mont\'ufar and Rauh(2014)]{montufar2014} Mont\'ufar, G.~F. and Rauh, J. (2014). Scaling of model approximation errors and expected entropy distances.
 \emph{Kybernetika}, 50(2):234--245.
 
