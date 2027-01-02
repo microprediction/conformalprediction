@@ -117,4 +117,13 @@ for t in (.9, .5):
     for k in (0, 1, 2):
         c = t + k * np.sqrt(t * (1 - t) / N); q = rng.beta(t * N, N - t * N, 4000000); e = np.where(q <= c, q * t / c, t + (q - c) * (1 - t) / (1 - c)); out.append(2 * N * (q * np.log(t / e) + (1 - q) * np.log((1 - t) / (1 - e))).mean())
     print(f'level {t}: 2N x gain at 0, 1, 2 standard errors', np.round(out, 2), 'theory -1, 0, 3'); assert np.allclose(out, [-1, 0, 3], atol=.25)
+# Exact break-even coverage error at the 90% level, in standard errors (text: 1.10 to 1.23 at N=130, 1.03 to 1.05 at N=2000)
+from scipy import stats as _st, integrate as _in, optimize as _op
+def _gain(c, N, t=.9):
+    B = _st.beta(N * t, N - N * t)
+    f = lambda P: B.pdf(P) * (P * np.log(t / (t * P / c if P <= c else 1 - (1 - t) * (1 - P) / (1 - c))) + (1 - P) * np.log((1 - t) / (1 - (t * P / c if P <= c else 1 - (1 - t) * (1 - P) / (1 - c)))))
+    return _in.quad(f, 0, c, limit=200)[0] + _in.quad(f, c, 1, limit=200)[0]
+for N, want in ((130, ('1.10', '1.23')), (2000, ('1.03', '1.05'))):
+    se = np.sqrt(.09 / N); got = sorted(((_op.brentq(_gain, .9 + 1e-4, .99, args=(N,)) - .9) / se, (.9 - _op.brentq(_gain, .7, .9 - 1e-4, args=(N,))) / se))
+    print(f'exact break-even at N={N}: {got[0]:.2f} and {got[1]:.2f} standard errors'); assert (f'{got[0]:.2f}', f'{got[1]:.2f}') == want
 print(f'{n - len(bad)} of {n} quoted numbers agree'); [print('  NOT IN TEXT:', s) for s in bad]; sys.exit(bool(bad))

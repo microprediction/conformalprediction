@@ -315,7 +315,7 @@ C_n=\E\sum_{j=1}^KP_j\log\frac{P_j}{\delta_j}
 =\sum_{j=1}^K\delta_j\big[\psi(N\delta_j+1)-\psi(N+1)-\log\delta_j\big]
 =\frac{K-1}{2N}+O(N^{-2})
 \end{equation}
-is the calibration noise, with $\psi$ the digamma function. $C_n$ does not depend on $p$.
+is the calibration noise, with $\psi$ the digamma function. The digamma expression is exact, and the expansion is for fixed levels as $N$ grows. $C_n$ does not depend on $p$.
 \end{proposition}
 
 \begin{proof}
@@ -370,7 +370,7 @@ To leading order for large $N$ and $c-\tau$ of order $N^{-1/2}$,
 \[
 \text{gain}\;=\;\frac1{2N}\left[\frac{(c-\tau)^2}{\tau(1-\tau)/N}-1\right].
 \]
-It is positive if and only if the coverage error exceeds $\sqrt{\tau(1-\tau)/N}$.
+To this order it is positive when the coverage error exceeds $\sqrt{\tau(1-\tau)/N}$ and negative when it falls short.
 \end{corollary}
 
 \begin{proof}
@@ -382,10 +382,17 @@ The distribution function of $U$ is $G(u)=cu/\tau$ for $u\le\tau$, and $P=G(b)$.
 \[
 P-b=P\,\frac{c-\tau}{c}.
 \]
-Since $P\sim\mathrm{Beta}(N\tau,N-N\tau)$, we have $P=\tau+O_p(N^{-1/2})$, and so $P-b=(c-\tau)+O_p(N^{-1})$. The event $P>c$ is treated the same way. The bracket is the relative entropy between
-the two-point laws $(P,1-P)$ and $(b,1-b)$, and a second-order expansion gives
+On the event $P>c$ the same argument gives $P-b=(1-P)(c-\tau)/(1-c)$. The bracket is the relative entropy between
+the two-point laws $(P,1-P)$ and $(b,1-b)$. Write $d=c-\tau$. For $P$ near $\tau$ a second-order expansion gives
 \[
-P\log\frac Pb+(1-P)\log\frac{1-P}{1-b}=\frac{(P-b)^2}{2b(1-b)}+O\big(|P-b|^3\big)=\frac{(c-\tau)^2}{2\tau(1-\tau)}+O_p(N^{-3/2}).
+P\log\frac Pb+(1-P)\log\frac{1-P}{1-b}=\frac{(P-b)^2}{2b(1-b)}+O\big(|P-b|^3\big)=\frac{d^2}{2\tau(1-\tau)}+O\big(d^2(|P-\tau|+|d|)\big).
+\]
+We need the expectation of the bracket, so the remainder has to be controlled in mean. A relative entropy between two-point laws is at most
+$(P-b)^2/[b(1-b)]$, and the two expressions for $P-b$ make this at most a constant times $d^2$ for every $P$. Since $P\sim\mathrm{Beta}(N\tau,N-N\tau)$ has
+mean $\tau$ and variance below $\tau(1-\tau)/N$, we have $\E|P-\tau|=O(N^{-1/2})$, and $P$ lies outside any fixed neighbourhood of $\tau$ with probability $O(N^{-1})$.
+With $d$ of order $N^{-1/2}$ the remainder therefore has expectation $O(N^{-3/2})$, and
+\[
+M_n=\frac{d^2}{2\tau(1-\tau)}+O(N^{-3/2}).
 \]
 Therefore
 \[
@@ -398,7 +405,7 @@ to leading order.
 exactly when the coverage error exceeds $\sqrt{\tau(1-\tau)/(n+2)}$.
 
 The threshold is the standard error of the coverage seen in the calibration sample itself. An error too small to detect there is too small to be worth
-fixing. For a 90\% level it is 2.6 points of coverage with 128 past errors and 1.3 with 500. With more levels the bracket becomes Pearson's chi-squared
+fixing. The rule is a leading-order one. At the 90\% level the exact break-even error is between 1.10 and 1.23 standard errors at $N=130$, and between 1.03 and 1.05 at $N=2000$. For a 90\% level it is 2.6 points of coverage with 128 past errors and 1.3 with 500. With more levels the bracket becomes Pearson's chi-squared
 distance, scaled by $N$, less its $K-1$ degrees of freedom.
 
 This explains why coverage can improve while the log score does not. A forecaster whose 90\% intervals cover 88\% can be brought to 90\%. The improvement is real, and
