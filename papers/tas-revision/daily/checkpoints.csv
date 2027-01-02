@@ -1,0 +1,9 @@
+model,repository,revision,repository_created,revision_committed
+bolt,amazon/chronos-bolt-small,a910a04544e1,2024-11-25,2026-12-17
+chronos2,amazon/chronos-2,29ec3766d36d,2025-10-30,2026-06-05
+chronos3,amazon/chronos-3-base,82143e8cca06,2026-11-30,2026-12-04
+timestral,mistralai/Timestral-209M,9874d252ab0a,2026-10-14,2026-10-15
+moirai2,Salesforce/moirai-2.0-R-small,30f43ff08c84,2025-08-06,2026-01-29
+t0,theforecastingcompany/t0-gamma,e08aee083778,2026-10-12,2026-10-15
+tirex2,NX-AI/TiRex-2,30788a311699,2026-06-16,2026-10-07
+toto2,Datadog/Toto-2.0-313m,a7bab288f5e9,2026-04-14,2026-06-04

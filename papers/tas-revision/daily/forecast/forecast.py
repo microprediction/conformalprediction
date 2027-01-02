@@ -70,7 +70,7 @@ if __name__ == '__main__':
                 np.save(f'{out}/{s}.tmp.npy', r); os.replace(f'{out}/{s}.tmp.npy', f'{out}/{s}.npy')
                 if k % 10 == 0: print(k, round(time.time() - t0), flush=True)
     elif todo:
-        f = loader(model, skaters, device); G = 4
+        f = loader(model, skaters, device); G = 4 if device == 'mps' else 1      # on the CPU, one series per call is faster and saves sooner
         for k in range(0, len(todo), G):
             grp = todo[k:k + G]; X = np.array([c[t - CTX:t] for _, c in grp for t in range(len(c) - BLOCK, len(c))], dtype=np.float32)
             q = np.sort(np.asarray(f(X), float), 1).reshape(len(grp), BLOCK, -1); assert np.isfinite(q).all(), [s for s, _ in grp]

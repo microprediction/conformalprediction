@@ -7,7 +7,7 @@ import numpy as np
 from scipy.special import digamma
 from scipy.stats import spearmanr
 from calib import LEVELS, WINDOWS, L21
-from stats import C, LOSS, NAMES, HERE, rows, se2, slope
+from stats import C, LOSS, LOSS0, HITS, NAMES, FM, HERE, IDS, FAM, FAMILIES, GROUP, K21, rows, se2, slope, slope_of
 TEX = ' '.join(open(f'{HERE}/../marginally-useful.tex').read().split()); bad = []; n = 0
 
 
@@ -18,77 +18,92 @@ def want(s):
 
 f3 = lambda v: f'{v:.3f}' if round(v, 3) else '0.000'
 sg = lambda v, d: f'${v:+.{d}f}'
+NS = len(IDS); assert NS == 400
+# the panel: manifest counts up to the last series used, and its families
+MAN = list(csv.DictReader(open(f'{HERE}/forecast/panel_manifest.csv'))); sel = [i for i, r in enumerate(MAN) if r['status'] == 'selected']
+assert [MAN[i]['series'] for i in sel[:NS]] == IDS, 'the scored series are not the first of the manifest'
+seen = MAN[:sel[NS - 1] + 1]; cnt = lambda st: sum(r['status'] == st for r in seen); assert cnt('selected') == NS and cnt('download failed') == 0 and cnt('not needed') == 0
+want(f"Of the first {len(seen)} candidates, {NS} qualified, {cnt('short')} were too short, {cnt('fewer than 20 distinct')} failed the distinct-values rule and {cnt('nonpositive in block')} could not be continued in logarithms")
+want(f"{int(GROUP['NASDAQ'].sum())} are Nasdaq indices and {int(GROUP['IHLIDX'].sum())} are Indeed job-postings indices. The other {int(GROUP['other'].sum())} come from {len(FAMILIES) - 2} families")
 # Table: loss by window
 for w in WINDOWS: want(f'{w} & ' .replace('64 &', '64  &') + f3(C[21, w]) + ' & ' + ' & '.join(f'${f3(LOSS[m, 21, w].mean())}\\pm{f3(se2(LOSS[m, 21, w]))}$' for m in NAMES))
-S = {m: slope(m, [(21, w) for w in WINDOWS]) for m in NAMES}; A = {m: slope(m, list(C)) for m in NAMES}; v = list(S.values())
+S = {m: slope(m, K21) for m in NAMES}; A = {m: slope(m, list(C)) for m in NAMES}; v = list(S.values())
 want(' & '.join(f'{s[0]:.2f}' for s in v)); want(' & '.join(f'({s[1]:.2f}, {s[2]:.2f})' for s in v))
 assert all(s[1] < 1 < s[2] for s in v); want('slopes are {:.2f} to {:.2f}, and each interval contains one'.format(min(s[0] for s in v), max(s[0] for s in v)))
-a = list(A.values()); want('slopes are {:.2f} to {:.2f}'.format(min(s[0] for s in a), max(s[0] for s in a))); want(f'squared correlation is at least {np.floor(min(s[4] for s in a)*100)/100:.2f} for every forecaster')
+G = {g: [slope(m, K21, sel=q)[0] for m in NAMES] for g, q in GROUP.items()}; big = G['NASDAQ'] + G['IHLIDX']
+want(f"slopes of {min(big):.2f} to {max(big):.2f}. On the other {int(GROUP['other'].sum())} series the slopes are {min(G['other']):.2f} to {max(G['other']):.2f}")
+a = list(A.values()); want('slopes are {:.2f} to {:.2f}'.format(min(s[0] for s in a), max(s[0] for s in a))); want(f'squared correlation is at least {np.floor(min(s[3] for s in a)*100)/100:.2f} for every forecaster')
 assert [m for m in NAMES if A[m][2] < 1] == ['laplace', 'chronos2', 't0'], [(m, A[m][1:3]) for m in NAMES]; want('For \\texttt{laplace}, Chronos-2 and t0-gamma the interval excludes one')
-W = [(LOSS[m, 21, 128] > 0).mean() for m in NAMES]; want(f'{100*min(W):.0f}\\% to {100*max(W):.0f}\\% of series are made worse'); assert all(abs(LOSS[m, 21, 500].mean()) < se2(LOSS[m, 21, 500]) for m in NAMES)
+W = [(LOSS[m, 21, 128] > 0).mean() for m in NAMES]; want(f'{100*min(W):.0f}\\% to {100*max(W):.0f}\\% of series are made worse')
+far = max(abs(LOSS[m, 21, 500].mean()) for m in NAMES); assert far < .02; want('within 0.02 nats of zero for every forecaster')
 want(f'from {f3(C[21,128])} to {f3(C[3,128])}, and it falls from {f3(LOSS["laplace",21,128].mean())} to {f3(LOSS["laplace",3,128].mean())}')
+# bins of almost no width
+assert all(HITS[m, k, w] == 0 for m in ('laplace',) for k in LEVELS for w in WINDOWS); A0 = slope('t0', list(C), loss=LOSS0)
+want(f"There are {HITS['t0', 21, 128]} such hits among its {NS * 64:,} scored changes".replace(',', '{,}'))
+want(f"its loss at 128 is {f3(LOSS0['t0', 21, 128].mean())} in place of {f3(LOSS['t0', 21, 128].mean())}, and its slope over the sixteen combinations is {A0[0]:.2f} in place of {A['t0'][0]:.2f}")
+oth = max(abs(LOSS0[m, 21, w].mean() - LOSS[m, 21, w].mean()) for m in ('chronos2', 'timestral') for w in WINDOWS); want(f'by at most {np.ceil(oth*1000)/1000:.3f} nats')
 # Table: coverage
-fell = []
+fell = []; toward = {}
 for m, name in NAMES.items():
-    c = [r for r in rows('coverage') if r['model'] == m]; r0, r1, r5 = (np.array([float(r[k]) for r in c]) for k in ('raw', 'w128', 'w500'))
+    c = [r for r in rows('coverage') if r['model'] == m]; assert [r['series'] for r in c] == IDS; r0, r1, r5 = (np.array([float(r[k]) for r in c]) for k in ('raw', 'w128', 'w500'))
     want(('\\texttt{laplace}' if m == 'laplace' else name) + ' & ' + ' & '.join(f'{100*z.mean():.1f}\\%' for z in (r0, r1, r5)) + ' & ' + ' & '.join(sg(-LOSS[m, 21, w].mean(), 3) + '$' for w in (128, 500)))
-    i = abs(r1 - .9) < abs(r0 - .9); fell.append((LOSS[m, 21, 128][i] > 0).mean())
-want(f'fell in {100*min(fell):.0f}\\% to {100*max(fell):.0f}\\%')
+    i = abs(r1 - .9) < abs(r0 - .9); fell.append((LOSS[m, 21, 128][i] > 0).mean()); toward[m] = abs(r5.mean() - .9) < abs(r0.mean() - .9)
+want(f'fell in {100*min(fell):.0f}\\% to {100*max(fell):.0f}\\%'); assert all(toward[m] for m in ('chronos2', 'timestral', 't0')) and all(LOSS[m, 21, 128].mean() > se2(LOSS[m, 21, 128]) for m in NAMES)
 # Table: pretrained models
-T = {'bolt': 'Chronos-Bolt', 'chronos2': 'Chronos-2', 'chronos3': 'Chronos-3', 'timestral': 'Timestral', 'moirai2': 'Moirai 2', 't0': 't0-gamma', 'tirex2': 'TiRex-2', 'toto2': 'Toto 2'}
 D = {}; FMROWS = []
 for r in rows('deciles'): D.setdefault(r['model'], []).append(r)
-ref = np.array([float(r['loss']) for r in D['chronos2']])
+assert list(D) == list(FM)
 for m, d in D.items():
     g = lambda k: np.array([float(r[k]) for r in d]); w1, w5 = g('w128'), g('w500')
-    want(f"& {100*g('below10').mean():.1f}\\% & {100*g('above90').mean():.1f}\\% & {sg(w1.mean(),2)}\\pm{se2(w1):.2f}$\\% & {sg(w5.mean(),2)}\\pm{se2(w5):.2f}$\\% & {100*(w5<0).mean():.0f}\\% \\\\".replace('& ', T[m] + ' & ', 1)); FMROWS.append((T[m], D[m]))
-    assert w1.mean() > se2(w1) and w5.mean() > -se2(w5), m
+    want(f"& {100*g('below10').mean():.1f}\\% & {100*g('above90').mean():.1f}\\% & {sg(w1.mean(),2)}\\pm{se2(w1):.2f}$\\% & {sg(w5.mean(),2)}\\pm{se2(w5):.2f}$\\% & {100*(w5<0).mean():.0f}\\% \\\\".replace('& ', FM[m] + ' & ', 1)); FMROWS.append((m, d))
+    assert w1.mean() > se2(w1), m; assert (w5.mean() < -se2(w5)) == (m == 'chronos3'), m
 m128 = [np.mean([float(r['w128']) for r in d]) for d in D.values()]; want(f'{min(m128):.1f}\\% to {max(m128):.1f}\\%')
+c3 = np.array([float(r['w500']) for r in D['chronos3']]); want(f'is helped by {-c3.mean():.2f}\\%')
+mo = np.array([float(r['w500']) for r in D['moirai2']]); j = int(np.argmax(abs(mo))); assert D['moirai2'][j]['series'] == 'NASDAQOMRXTBILL' and mo[j] > 200
+want(f'Without that series it is {sg(np.delete(mo, j).mean(), 2)}\\pm{se2(np.delete(mo, j)):.2f}$\\%')
+# scored after the checkpoint was committed
+BD = {r['series']: r['first_scored'] for r in rows('block_dates')}; CK = {r['model']: r for r in rows('checkpoints')}; assert set(BD) == set(IDS)
+late = {m: np.array([BD[r['series']] > CK[m]['revision_committed'] for r in d]) for m, d in D.items()}
+assert sorted(m for m in late if late[m].sum() >= 100) == ['chronos2', 'moirai2', 'tirex2', 'toto2'] and all(late[m].sum() <= 3 for m in ('bolt', 'chronos3', 'timestral', 't0'))
+lg = lambda m: np.array([float(r['w128']) for r, q in zip(D[m], late[m]) if q])
+want('on ' + ', '.join(str(int(late[m].sum())) for m in ('chronos2', 'moirai2', 'toto2')) + f" and {int(late['tirex2'].sum())} of the {NS} series")
+want('the losses at 128 past errors are ' + ', '.join(f'{lg(m).mean():.2f}\\%' for m in ('chronos2', 'moirai2', 'toto2')) + f" and {lg('tirex2').mean():.2f}\\%"); assert all(lg(m).mean() > se2(lg(m)) for m in ('chronos2', 'moirai2', 'toto2', 'tirex2'))
 # benchmark panels
 P = [r for r in csv.DictReader(open(f'{HERE}/panels.csv')) if r['wrapper'] == 'roll']; x = lambda R: spearmanr([float(r['strength_median']) for r in R], [float(r['gain_mean']) for r in R])[0]
 want(f'${x(P):.2f}$, and ${x([r for r in P if "hourly" not in r["panel"]]):.2f}$ without the hourly set'); assert len(P) == 35
+xp = lambda p: x([r for r in P if r['panel'] == p]); assert all(len({r['n'] for r in P if r['panel'] == p}) == 1 for p in {r['panel'] for r in P})
+want(f"${xp('monthly-econ'):.2f}$ on monthly series, ${xp('weekly-econ'):.2f}$ on weekly and ${xp('m4-hourly-econ'):.2f}$ on hourly"); want(f"(${xp('daily-econ'):.2f}$ and ${xp('daily-price'):.2f}$)")
 top = max(P, key=lambda r: float(r['gain_mean'])); print('largest gain', top['panel'], top['base'], top['gain_mean']); want(f"{float(top['gain_mean']):.2f} nats, goes to AutoARIMA")
 for r in P:
-    if r['base'] == 'laplace' and r['panel'] == 'daily-econ': want(f"{100*float(r['share_worse']):.0f}\\% of 2{{,}}042"); assert r['n'] == '2042'
-    if r['base'] == 'laplace' and 'weekly' in r['panel']: want(f"${float(r['gain_mean']):.3f}\\pm{2*float(r['gain_se']):.3f}$")
-# four wrappers
+    if r['base'] == 'laplace' and r['panel'] == 'daily-econ': want(f"{100*float(r['share_worse']):.0f}\\% of {int(r['n']):,}".replace(',', '{,}')); assert all(float(q['strength_median']) <= 0 for q in P)
+    if r['base'] == 'laplace' and 'weekly' in r['panel']: want(f"${float(r['gain_mean']):.3f}\\pm{2*float(r['gain_se']):.3f}$"); want(f"loses {-float(r['gain_median']):.3f} nats, and {100*float(r['share_worse']):.0f}\\% of them are made worse")
+# four wrappers and their variants
 WN = {(r['wrapper'], int(r['window'])): float(r['noise']) for r in rows('wrapper_noise')}; WG = {}
 for r in rows('wrappers'): WG.setdefault((r['model'], r['wrapper'], int(r['window'])), []).append(-float(r['gain']))
-WG = {k: np.array(v) for k, v in WG.items()}
-for m in ('roll', 'nexcp', 'aci', 'pid'):
+WG = {k: np.array(v) for k, v in WG.items()}; MAIN = ('roll', 'nexcp', 'aci', 'pid')
+for m in MAIN:
     wr = lambda w: f'& {w} & {WN[m, w]:.3f} & ' + ' & '.join(f'{WG[d, m, w].mean():.3f}' for d in NAMES) + ' \\\\'
     want({'roll': 'rolling split', 'nexcp': 'NexCP', 'aci': 'ACI', 'pid': 'PID'}[m] + ' ' + wr(128) + ' ' + wr(500))
     assert all(abs(WG[d, 'roll', w].mean() - LOSS[d, 21, w].mean()) < 1e-4 for d in NAMES for w in WINDOWS)
-kk = list(WN); xx = np.array([WN[k] for k in kk]); rg = np.random.default_rng(0); sl = []; r2 = []; ci = []
-for d in NAMES:
-    Mx = np.stack([WG[(d,) + k] for k in kk], 1); sl.append(np.polyfit(xx, Mx.mean(0), 1)[0]); r2.append(np.corrcoef(xx, Mx.mean(0))[0, 1] ** 2)
-    ci.append(np.percentile([np.polyfit(xx, Mx[rg.integers(0, len(Mx), len(Mx))].mean(0), 1)[0] for _ in range(4000)], [2.5, 97.5]))
-want('{:.2f}, {:.2f}, {:.2f} and {:.2f} for the four forecasters'.format(*sl)); want(f'at least {np.floor(min(r2)*100)/100:.2f}. The interval contains one for three'); want('For Chronos-2 it is ({:.2f}, {:.2f})'.format(*ci[1]))
-assert [c[0] < 1 < c[1] for c in ci] == [True, False, True, True]
+kk = [(m, w) for m in MAIN for w in WINDOWS]; xx = np.array([WN[k] for k in kk]); WS = [slope_of(xx, np.stack([WG[(d,) + k] for k in kk], 1), FAM) for d in NAMES]
+want('{:.2f}, {:.2f}, {:.2f} and {:.2f} for the four forecasters'.format(*[s[0] for s in WS])); want(f'at least {np.floor(min(s[3] for s in WS)*100)/100:.2f}'); assert all(s[1] < 1 < s[2] for s in WS), [s[1:3] for s in WS]
 want(f"near {WN['nexcp', 500]:.2f} nats"); want(f"about {np.mean([WN['aci', w] for w in WINDOWS]):.2f} nats at every window"); want(f"PID pays {min(WN['pid', w] for w in WINDOWS):.2f} to {max(WN['pid', w] for w in WINDOWS):.2f}")
 want(f"at least {100*min((WG[d, m, w] > 0).mean() for d in NAMES for m in ('nexcp', 'aci', 'pid') for w in WINDOWS):.0f}\\% of series worse")
+dv = lambda a, b: [WG[d, a, 128].mean() - WG[d, b, 128].mean() for d in NAMES]
+want(f"changes the NexCP losses at 128 past errors by at most {np.ceil(max(abs(v) for v in dv('nexcpt', 'nexcp'))*1000)/1000:.3f} nats"); want(f"changes ACI by at most {np.ceil(max(abs(v) for v in dv('acii', 'aci'))*1000)/1000:.3f}")
+assert min(dv('pidi', 'pid')) > 0; want(f"makes PID worse by {min(dv('pidi', 'pid')):.3f} to {max(dv('pidi', 'pid')):.3f}")
+assert min(dv('rollb', 'roll')) > 0; want(f"its noise at 128 past errors is {WN['rollb', 128]:.3f} in place of {WN['roll', 128]:.3f}, and the losses are higher by {min(dv('rollb', 'roll')):.3f} to {max(dv('rollb', 'roll')):.3f} nats")
 # the plane
 from fig_plane import points
 PL = points(); mv = lambda w, i: [p[f'w{w}'][i] - p['raw'][i] for p in PL.values()]; raw = [p['raw'][1] for p in PL.values()]; end = [p['w500'][0] for p in PL.values()]
 want(f'Coverage changes by up to {max(abs(v) for v in mv(500, 0)):.1f} points, and loss by at most {max(abs(v) for v in mv(500, 1)):.2f}\\%, against a spread of {max(raw) - min(raw):.1f}\\% between the models')
 want(f'between {min(end):.1f}\\% and {max(end):.1f}\\% coverage'); assert max(end) < 80 and min(mv(128, 1)) > 0
 want(f"{sum(abs(p['w128'][0] - 80) > abs(p['raw'][0] - 80) for p in PL.values())} of the eight end further"); assert len(PL) == 8
-# sensitivity: floor and retrospective selection; tail rates on the scored block
-SR = rows('sensitivity'); SG = {}
-for r in SR: SG.setdefault((r['model'], int(r['window'])), []).append(r)
-smean = lambda c, key, sel=lambda r: True: np.mean([float(r[c]) for r in SG[key] if sel(r)])
-sdp = max(abs(smean('loss_no_floor', q) - smean('loss_no_floor', q, lambda r: r['passes_prefix_rule'] == '1')) for q in SG)
-sid = {r['series']: r['passes_prefix_rule'] for r in SR}; sfail = sum(v == '0' for v in sid.values())
-want(f"differ for {SR[0]['transform_differs_total']} series of {len(sid)}")
-want(f'{sfail} would fail the distinct-values rule'); want(f'Without those {sfail}, no mean loss moves by more than {np.ceil(sdp*1000)/1000:.3f} nats')
-assert all(abs(smean('loss_no_floor', (m, w)) - LOSS[m, 21, w].mean()) < 1e-4 for m in NAMES for w in WINDOWS)
-PC = {}
-for r in rows('plane'):
-    if r['kind'] == 'deciles' and r['state'] == 'raw': PC[r['model'], r['series']] = float(r['coverage'])
+PC = {(r['model'], r['series']): float(r['coverage']) for r in rows('plane') if r['state'] == 'raw'}
 assert all(abs(float(r['below10']) + float(r['above90']) + PC[r['model'], r['series']] - 1) < 1e-4 for r in rows('deciles')), 'tails and central coverage use different windows'
 # column order of the tables with one column per forecaster, and a label-swap test of this check
 for h in ('window & predicted noise & \\texttt{laplace} & Chronos-2 & Timestral & t0-gamma', 'wrapper & window & predicted noise & \\texttt{laplace} & Chronos-2 & Timestral & t0-gamma'): want(h)
-assert len(FMROWS) == 8 and all(len(d) == 100 and len({r['series'] for r in d}) == 100 for _, d in FMROWS)
+assert len(FMROWS) == 8 and all([r['series'] for r in d] == IDS for _, d in FMROWS)
 _keep, _n, _bad = TEX, n, list(bad); TEX = TEX.replace('Chronos-Bolt &', '@@ &').replace('Chronos-2 & 1', 'Chronos-Bolt & 1').replace('@@ &', 'Chronos-2 &')
 g0 = lambda m, c: np.array([float(r[c]) for r in D[m]])
 want(f"Chronos-2 & {100*g0('chronos2','below10').mean():.1f}\\% & {100*g0('chronos2','above90').mean():.1f}\\% & {sg(g0('chronos2','w128').mean(),2)}")

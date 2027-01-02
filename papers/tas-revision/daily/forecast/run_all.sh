@@ -10,6 +10,7 @@ STORE=$1; SK=$2; ENVS=$3; N=$4; HERE=${0:A:h}; mkdir -p $STORE/log
 run() { m=$1; env=$2; dev=$3; shift 3; [ -f $STORE/out/$m.$N.npz ] && return
         FM_DEVICE=$dev PYTORCH_ENABLE_MPS_FALLBACK=1 OMP_NUM_THREADS=${THREADS:-4} nice $ENVS/$env/bin/python $HERE/forecast.py $STORE $m $SK $N "$@" >> $STORE/log/$m.$N.log 2>&1; echo "$m $N rc $?"; }
 ( run bolt chronos2 mps; run chronos2 chronos2 mps; run t0 t0 mps; run toto2 toto2 mps; run chronos3 chronos3 mps ) &
-( THREADS=2; run tirex2 tirex2 cpu 1 3 & run tirex2 tirex2 cpu 2 3 & run tirex2 tirex2 cpu 0 3; wait ) &
+( while pgrep -f "forecast.py $STORE tirex2" > /dev/null; do sleep 60; done      # an earlier TiRex-2 run on this store finishes first
+  THREADS=2; run tirex2 tirex2 cpu 1 4 & run tirex2 tirex2 cpu 2 4 & run tirex2 tirex2 cpu 3 4 & run tirex2 tirex2 cpu 0 4; wait; run tirex2 tirex2 cpu ) &
 ( THREADS=1 run laplace chronos2 cpu; THREADS=3; run moirai2 moirai2 cpu; run timestral timestral cpu ) &
 wait; echo "all lanes done for $N"

@@ -1,0 +1,5 @@
+model,clipped_transforms,of_which_scored,transforms
+laplace,1,0,225600
+chronos2,509,64,225600
+timestral,504,68,225600
+t0,680,102,225600

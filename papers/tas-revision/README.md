@@ -8,20 +8,20 @@ The early-stopping material stays in `papers/stopping` for a separate paper.
 - `daily/stats.py` prints the tables. `daily/fig_noise.py` and `daily/fig_strength.py` draw Figures 2 and 4; `fig_gap.py` draws Figure 1.
 - `check_gap.py` checks the information-gap identity by grid integration.
 - `daily/wrappers.py` reruns the study under rolling split, NexCP, ACI and PID, and writes `wrappers.csv` and `wrapper_noise.csv`.
-- `daily/plane.py` writes `plane.csv`, and `daily/fig_plane.py` draws Figure 3, the coverage-score plane.
-- `daily/sensitivity.py` writes `sensitivity.csv`: the losses without the floor on log densities, and on the series that pass the selection rules judged before the stored forecasts.
-- `daily/noise.csv`, `coverage.csv`, `deciles.csv` hold per-series results; `panels.csv` summarises the public benchmark.
+- `daily/build_daily.py` writes the per-series files from the stored forecasts: `noise.csv`, `coverage.csv`, `deciles.csv`, `plane.csv` and `clipped.csv`. `daily/fig_plane.py` draws Figure 3, the coverage-score plane.
+- `daily/block_dates.py` writes `block_dates.csv`, the dates of each series' scored changes. `daily/checkpoints.csv` lists each foundation model's repository, the revision used, and the dates of both, read from the model hub on 2 January 2027.
+- `daily/build_panels.py` writes `panels.csv` from the public benchmark at the commit it pins, on the series every forecaster in a panel was run on.
 
 ## Rebuilding the forecasts
 
-`daily/forecast/` has the scripts as run. `get.py` downloads the FRED series, `lap.py` runs laplace, `run.py` runs Chronos-2, and `fmq.py` runs
-Timestral 209M, Moirai 2 small, t0-gamma and Toto 2 313m (`tx.py` runs TiRex-2). Chronos-Bolt and Chronos-3 use the loaders in
-`chronos_generations.py`. They need the skaters repository at commit 28365ac (branch `study/nn-orbit`), whose `benchmarks/arm_adapters.py` pins
-the checkpoint revisions. The stored forecasts (about 100 MB) are not in the repository; `build_daily.py` turns them into the csv files.
+`daily/forecast/` has the pipeline. `panel.py STORE 800` downloads the FRED series and freezes the panel: candidates from `series_ids.json` in a seeded
+random order, each judged on data before its evaluation block, with every decision recorded in `panel_manifest.csv`. A panel of 400 is the first half
+of the panel of 800. `forecast.py STORE MODEL SKATERS N` runs one forecaster and resumes if stopped, and `run_all.sh` runs all nine. `verify.py STORE N`
+checks that the stores were made from the frozen panel. The foundation models need the skaters repository at commit 28365ac (branch
+`study/nn-orbit`), whose `benchmarks/arm_adapters.py` pins the checkpoint revisions. The stored forecasts are not in the repository.
 
-The csv files and the paper's numbers currently come from that first run: 200 series, selected with rules that looked at the whole series.
-`panel.py`, `forecast.py`, `run_all.sh`, `series_ids.json` and `panel_manifest.csv` are a second pipeline that selects 800 series on data before the
-evaluation block, in a different order. Its manifest does not describe the committed csv files. The paper will move to the second panel once all nine
-forecasters have run on it, and the csv files will be regenerated then.
+The csv files and the paper's numbers come from the first 400 series of that panel, with all nine forecasters on the same series. The scripts
+`get.py`, `lap.py`, `run.py`, `fmq.py` and `tx.py` are from an earlier run on 200 series and are kept for the record. The new stores agree with that run
+on the series they share.
 
 `arxiv/` is the packet for the arXiv replacement of 2608.07479: the tex (inline bibliography, so no bbl) and the four figures.

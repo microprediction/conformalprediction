@@ -18,7 +18,7 @@ def points():
     """model -> state -> (coverage of the 10%-90% interval, quantile loss relative to raw Chronos-2, in percent)."""
     D = defaultdict(dict)
     for r in csv.DictReader(open(f'{HERE}/plane.csv')):
-        if r['kind'] == 'deciles': D[r['model'], r['state']][r['series']] = (float(r['coverage']), float(r['score']))
+        D[r['model'], r['state']][r['series']] = (float(r['coverage']), float(r['loss']))
     ref = {s: v[1] for s, v in D['chronos2', 'raw'].items()}; out = defaultdict(dict)
     for (m, st), v in D.items():
         out[m][st] = (100 * np.mean([x[0] for x in v.values()]), 100 * (np.exp(np.mean([np.log(x[1] / ref[s]) for s, x in v.items()])) - 1))
@@ -38,6 +38,6 @@ if __name__ == '__main__':
             a.annotate(NAMES[m], (x0, y0), xytext=(dx, dy), textcoords='offset points', ha=ha, fontsize=8.5, color='#191919')
         a.set(xlim=(74.2, 84.6), ylim=(2.4, -8.6), xlabel='coverage of the 80% interval (%)'); a.set_title(f'recalibrated from {w} past errors', fontsize=10, loc='left')
     ax[0].set_ylabel('quantile loss relative to Chronos-2 (%)'); ax[0].text(74.45, -8.5, '\u2191 better', fontsize=8.5, color='#666666', va='top')
-    ax[1].text(84.4, 2.0, 'dot: as issued\narrowhead: after split conformal prediction', fontsize=8.5, color='#666666', ha='right', va='bottom')
+    ax[1].text(84.4, -5.3, 'dot: as issued\narrowhead: after split conformal prediction', fontsize=8.5, color='#666666', ha='right', va='top')
     fig.tight_layout(); fig.savefig(os.path.join(HERE, '..', 'figures', 'fig_plane.pdf'))
     if 'PREVIEW' in os.environ: fig.savefig(os.path.join(os.environ['PREVIEW'], 'fig_plane.png'), dpi=130)
