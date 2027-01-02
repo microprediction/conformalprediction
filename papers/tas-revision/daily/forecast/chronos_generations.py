@@ -17,7 +17,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 LV = np.arange(1, 10) / 10
 CTX, TEST, STEPS, WINDOWS = 128, 64, 564, (64, 128, 256, 500)
-MODELS = {"bolt": ("amazon/chronos-bolt-small", "main"),
+MODELS = {"bolt": ("amazon/chronos-bolt-small", "a910a04544e1ca518777f0ebc30f0ca2a0ea08bb"),
           "chronos2": ("amazon/chronos-2", "29ec3766d36d6f73f0696f85560a422f50e8498c"),
           "chronos3": ("amazon/chronos-3-base", "82143e8cca06")}
 
