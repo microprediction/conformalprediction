@@ -63,7 +63,9 @@ economic series, forecasters that are already close to calibrated pay the price 
 The split conformal recipe is simple. Fit a model, compute a score for each of $n$ held-out outcomes, for instance the absolute error, and quote
 the prediction plus or minus the $\lceil(n+1)\,0.9\rceil$-th smallest. If the held-out and future points are exchangeable, the interval covers the
 next outcome with probability at least 90\%, at any sample size and for any model \citep{vovk2005algorithmic,lei2018distribution}.
-\citet{achour2025} build such intervals around the forecasts of time-series foundation models.
+\citet{achour2025} build such intervals around the forecasts of time-series foundation models. \citet{adler2026} find these models
+generally well calibrated, and \citet{decker2026} find that recalibrating them after the fact repairs some forms of miscalibration and not others. Both
+studies measure calibration. We measure the score.
 
 It should go without saying that the split conformal guarantee is not in question. The danger lies solely in the interpretation of the guarantee when
 a user wants a conditional distributional prediction of the next outcome. The averaging takes place over both the input and the outcome, and that is
@@ -664,6 +666,9 @@ tradeoffs. It is unlikely that relatively crude post-hoc adjustments will contin
 \bibitem[Achour et al.(2025)]{achour2025} Achour, S., Bouher, Y., Nguyen, D., and
   Chesneau, N. (2025). Foundation models for time series forecasting: application in
   conformal prediction. arXiv:2507.08858.
+\bibitem[Adler et al.(2026)]{adler2026} Adler, C., Chang, Y., Draxler, F., Abdi, S., and Smyth, P. (2026). Beyond accuracy: are time series foundation
+  models well-calibrated? \emph{International Conference on Learning Representations}. arXiv:2510.16060.
+
 \bibitem[Akaike(1974)]{akaike1974} Akaike, H. (1974). A new look at the statistical model
   identification. \emph{IEEE Transactions on Automatic Control} 19(6), 716--723.
 \bibitem[Angelopoulos et al.(2023)]{angelopoulos2023pid} Angelopoulos, A.~N., Cand\`es, E.~J.,
@@ -700,6 +705,9 @@ information in a forecast. \emph{Quarterly Journal of the Royal Meteorological S
   J.~A. (2006). \emph{Elements of Information Theory}, 2nd edition. Wiley.
 \bibitem[Dawid(1982)]{dawid1982} Dawid, A.~P. (1982). The well-calibrated Bayesian.
   \emph{Journal of the American Statistical Association} 77(379), 605--610.
+\bibitem[Decker and Tresp(2026)]{decker2026} Decker, T. and Tresp, V. (2026). Evaluating uncertainty calibration in probabilistic time series foundation
+  models. \emph{Advances in Neural Information Processing Systems 39}, Track on Evaluations and Datasets. arXiv:2611.03592.
+
 \bibitem[Foster and Vohra(1998)]{fostervohra1998} Foster, D.~P. and Vohra, R.~V. (1998).
   Asymptotic calibration. \emph{Biometrika} 85(2), 379--390.
 \bibitem[Gibbs and Cand\`es(2021)]{gibbs2021adaptive} Gibbs, I. and Cand\`es,
