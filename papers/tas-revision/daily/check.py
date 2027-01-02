@@ -93,6 +93,13 @@ _keep, _n, _bad = TEX, n, list(bad); TEX = TEX.replace('Chronos-Bolt &', '@@ &')
 g0 = lambda m, c: np.array([float(r[c]) for r in D[m]])
 want(f"Chronos-2 & {100*g0('chronos2','below10').mean():.1f}\\% & {100*g0('chronos2','above90').mean():.1f}\\% & {sg(g0('chronos2','w128').mean(),2)}")
 assert len(bad) == len(_bad) + 1, 'the check does not catch swapped model labels'; TEX, n, bad = _keep, _n, _bad
+# interpolated quantiles: the noise under a skewed transform density p(u) = 2u, against the uniform figure
+from calib import recalibrated_edges, LEVELS as _LV
+_rg = np.random.default_rng(1); _d = np.diff(np.r_[0, _LV[21], 1]); _gap = []
+for w in WINDOWS:
+    _e = recalibrated_edges(np.sort(np.sqrt(_rg.random((40000, w))), 1), _LV[21]); _P = np.maximum(np.diff(_e ** 2, axis=1), 1e-300)
+    _gap.append(abs((_P * np.log(_P / _d)).sum(1).mean() - C[21, w]))
+print('noise under p(u)=2u minus uniform, by window', np.round(_gap, 5)); assert max(_gap) < .001; want('the noise is within 0.001 nats of the uniform figure at every window')
 # quoted values of coverage errors, and the thresholds
 kl = lambda c, t=.9: c * np.log(c / t) + (1 - c) * np.log((1 - c) / (1 - t))
 for c in (.88, .85, .8): want(f'{kl(c):.3f}')

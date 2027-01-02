@@ -433,6 +433,8 @@ each quantile, by the same rule before and after recalibration. Intervals are tw
 Proposition~\ref{prop:noise} predicts more than a sign. If a forecaster's miscalibration is stable, its loss is the noise less a constant.
 As the window changes, the loss should therefore rise one for one with the noise. The prediction has no free parameter and uses no data.
 We compute the noise by simulating uniform transforms, because at these windows $N\tau_j$ is not an integer and the quantiles are interpolated.
+With interpolation the noise is no longer exactly the same for every forecaster. The difference is small. For a transform density as skewed as $p(u)=2u$, the noise is within 0.001 nats of the uniform figure at
+every window.
 
 \begin{figure}[t]
 \centering
