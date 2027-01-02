@@ -501,7 +501,13 @@ level by a fixed step after every outcome \citep{gibbs2021adaptive}, and conform
 with the constants of \ifanon a public benchmark\else the public benchmark at \url{https://foundationalprediction.com}\fi: decay 0.99 for NexCP, step 0.02 for ACI, and
 integral gain 0.02 for PID. For ACI and PID the window is the number of steps the wrapper has run before the scored changes.
 
-Proposition~\ref{prop:noise} covers rolling split. For the other wrappers we compute the noise in the same way, by running the wrapper on uniform transforms. It again uses no data.
+These are the benchmark's versions, built to issue a density at 21 levels, and they differ from the published methods, which issue sets. Our NexCP takes weighted
+quantiles of the past transforms and omits the mass that the published method places on the test point. Our ACI and PID move each threshold directly in transform units,
+one recursion per level, and issue the thresholds in sorted order. The PID version is an integrator with a saturating step and no scorecaster. We do not claim the
+published coverage guarantees for these versions.
+
+Proposition~\ref{prop:noise} covers rolling split. For the other wrappers we compute the noise in the same way, by running the wrapper on uniform transforms. It again uses no data. For ACI and PID the figure is the cost for a calibrated forecaster. It is not the same for every
+forecaster, because a fixed step in transform units is a different step in rank units when the transforms are not uniform.
 
 \begin{table}[t]
 \centering
@@ -534,7 +540,7 @@ finite-sample marginal coverage. Adaptive conformal inference gives long-run, ti
 methods under arbitrary shifts give regret-style or local-interval performance. None is the sharp predictive distribution now, for this step, that a
 proper score grades.
 
-The adaptive wrappers also differ from rolling split in their cost: their noise does not fade as the window grows. NexCP with decay 0.99 weights about 100 past errors however long the window, and its noise levels
+The adaptive wrappers also differ from rolling split in their cost: at these constants their noise does not fade as the window grows. NexCP with decay 0.99 weights about 100 past errors however long the window, and its noise levels
 off near 0.05 nats. ACI pays about 0.11 nats at every window, and PID pays 0.17 to 0.23. Each of the three makes at least 78\% of series worse at every window, for every forecaster.
 
 \subsection{Foundation models}\label{sec:fm}
