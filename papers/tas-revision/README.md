@@ -20,7 +20,7 @@ of the panel of 800. `forecast.py STORE MODEL SKATERS N` runs one forecaster and
 checks that the stores were made from the frozen panel. The foundation models need the skaters repository at commit 28365ac (branch
 `study/nn-orbit`), whose `benchmarks/arm_adapters.py` pins the checkpoint revisions. The stored forecasts are not in the repository.
 
-The csv files and the paper's numbers come from the first 400 series of that panel, with all nine forecasters on the same series. The scripts
+The csv files and the paper's numbers come from all 800 series of that panel, with all nine forecasters on the same series. The scripts
 `get.py`, `lap.py`, `run.py`, `fmq.py` and `tx.py` are from an earlier run on 200 series and are kept for the record. The new stores agree with that run
 on the series they share.
 

@@ -428,7 +428,7 @@ the number of levels, and fades as the sample grows.
 
 \section{Evidence from daily economic series}\label{sec:evidence}
 
-We drew daily series at random from the FRED database until 400 qualified. A series qualifies on what is known before its evaluation block, the last 564
+We drew daily series at random from the FRED database until 800 qualified. A series qualifies on what is known before its evaluation block, the last 564
 changes. It must have at least 1{,}193 changes, and the 64 changes just before the block must take at least 20 distinct values. Let $v_0,v_1,\dots$ be one
 series. Its changes are
 \[
@@ -453,14 +453,14 @@ over its last 64 changes, in nats. We use windows of 64, 128, 256 and 500, and e
 \]
 so the loss is finite however small $f_t(y_t)$ is.
 
-Of the first 629 candidates, 400 qualified, 211 were too short, 16 failed the distinct-values rule and 2 could not be continued in logarithms because a later
+Of the first 1{,}237 candidates, 800 qualified, 395 were too short, 39 failed the distinct-values rule and 3 could not be continued in logarithms because a later
 value was not positive. The panel is not a broad sample of the economy. Of its series,
-178 are Nasdaq indices and 116 are Indeed job-postings indices. The other 106 come from 38 families, where a family is the leading letters of the
+345 are Nasdaq indices and 258 are Indeed job-postings indices. The other 197 come from 58 families, where a family is the leading letters of the
 FRED identifier.
 
 The first forecaster is \texttt{laplace}, an online forecaster that weights chains of invertible transforms by likelihood \citep{cotton2026transforms}. It sees up to
 2{,}600 earlier changes. The others are foundation models, run without tuning on the preceding 128 changes. Three of them issue the 21 quantiles needed for a log score:
-Chronos-2 \citep{ansari2025}, Timestral and t0-gamma. Every forecaster runs on the same 400 series. We turn their quantiles into a density by placing a Gaussian kernel on
+Chronos-2 \citep{ansari2025}, Timestral and t0-gamma. Every forecaster runs on the same 800 series. We turn their quantiles into a density by placing a Gaussian kernel on
 each quantile, by the same rule before and after recalibration. Intervals for means are two standard errors over series. Series in one family move together, so intervals for slopes are 95\% bootstrap intervals
 that resample whole families.
 
@@ -488,13 +488,13 @@ repaired.}
 \toprule
 window & predicted noise & \texttt{laplace} & Chronos-2 & Timestral & t0-gamma \\
 \midrule
-64  & 0.140 & $0.122\pm0.010$ & $0.122\pm0.008$ & $0.128\pm0.007$ & $0.102\pm0.016$ \\
-128 & 0.073 & $0.063\pm0.008$ & $0.057\pm0.007$ & $0.065\pm0.005$ & $0.040\pm0.015$ \\
-256 & 0.039 & $0.025\pm0.009$ & $0.020\pm0.006$ & $0.023\pm0.005$ & $-0.002\pm0.014$ \\
-500 & 0.020 & $0.009\pm0.008$ & $0.003\pm0.005$ & $0.007\pm0.005$ & $-0.017\pm0.013$ \\
+64  & 0.140 & $0.123\pm0.007$ & $0.123\pm0.006$ & $0.128\pm0.006$ & $0.110\pm0.009$ \\
+128 & 0.073 & $0.060\pm0.006$ & $0.056\pm0.005$ & $0.063\pm0.004$ & $0.046\pm0.009$ \\
+256 & 0.039 & $0.024\pm0.006$ & $0.020\pm0.004$ & $0.024\pm0.004$ & $0.004\pm0.008$ \\
+500 & 0.020 & $0.009\pm0.006$ & $0.003\pm0.003$ & $0.007\pm0.004$ & $-0.011\pm0.007$ \\
 \midrule
-\multicolumn{2}{l}{slope}     & 0.96 & 1.00 & 1.03 & 1.01 \\
-\multicolumn{2}{l}{95\% interval} & (0.69, 1.02) & (0.70, 1.06) & (0.82, 1.10) & (0.72, 1.09) \\
+\multicolumn{2}{l}{slope}     & 0.96 & 1.01 & 1.02 & 1.03 \\
+\multicolumn{2}{l}{95\% interval} & (0.75, 1.01) & (0.77, 1.06) & (0.77, 1.09) & (0.74, 1.11) \\
 \bottomrule
 \end{tabular}
 \caption{Loss in log score from rolling recalibration at 21 levels, in nats per observation. The slope is that of measured loss on predicted noise
@@ -502,20 +502,20 @@ over the four windows. The theory says one.}
 \label{tab:loss}
 \end{table}
 
-Figure~\ref{fig:noise} plots measured loss against predicted noise. In Table~\ref{tab:loss} the slopes are 0.96 to 1.03, and each interval contains one. At 128 past errors 84\% to 91\%
+Figure~\ref{fig:noise} plots measured loss against predicted noise. In Table~\ref{tab:loss} the slopes are 0.96 to 1.03, and each interval contains one. At 128 past errors 85\% to 90\%
 of series are made worse. At 500 the average change is within 0.02 nats of zero for every forecaster.
 
-The intervals are wide on the low side because the panel's families differ. The Nasdaq and job-postings series give slopes of 1.02 to 1.13. On the other 106 series the slopes are 0.75 to 0.90, so there
+The intervals are wide on the low side because the panel's families differ. The Nasdaq and job-postings series give slopes of 1.00 to 1.15. On the other 197 series the slopes are 0.81 to 0.84, so there
 the repair grows with the window.
 
 The number of levels gives a second test. For \texttt{laplace} at 128 past errors, going from 21 levels to 3 should cut the loss from 0.073 to
-0.011, and it falls from 0.063 to 0.009. Over all sixteen combinations of window and level the squared correlation is at least 0.88 for every forecaster,
-and the slopes are 0.79 to 0.96. They fall a little below one. We expect this, because finer levels also repair a little more
+0.011, and it falls from 0.060 to 0.008. Over all sixteen combinations of window and level the squared correlation is at least 0.91 for every forecaster,
+and the slopes are 0.83 to 0.96. They fall a little below one. We expect this, because finer levels also repair a little more
 miscalibration. For \texttt{laplace}, Chronos-2 and t0-gamma the interval excludes one. In practice, fewer levels are cheaper.
 
 One artefact favours recalibration, and we leave it in. t0-gamma repeats quantiles, and repeated transforms leave bins of almost no width. A scored change that
-lands in one is credited with a large gain whose size is set by a tie-breaking constant. There are 18 such hits among its 25{,}600 scored changes at 128 past errors
-and 21 levels. Scored as no change, its loss at 128 is 0.050 in place of 0.040, and its slope over the sixteen combinations is 0.89 in place of 0.79. \texttt{laplace} has no such
+lands in one is credited with a large gain whose size is set by a tie-breaking constant. There are 25 such hits among its 51{,}200 scored changes at 128 past errors
+and 21 levels. Scored as no change, its loss at 128 is 0.053 in place of 0.046, and its slope over the sixteen combinations is 0.90 in place of 0.83. \texttt{laplace} has no such
 hits, and the losses of Chronos-2 and Timestral move by at most 0.005 nats.
 
 \subsection{NexCP, adaptive conformal inference and conformal PID control}\label{sec:wrappers}
@@ -539,17 +539,17 @@ forecaster, because a fixed step in transform units is a different step in rank 
 \toprule
 wrapper & window & predicted noise & \texttt{laplace} & Chronos-2 & Timestral & t0-gamma \\
 \midrule
-rolling split & 128 & 0.072 & 0.063 & 0.057 & 0.065 & 0.040 \\
- & 500 & 0.020 & 0.009 & 0.003 & 0.007 & -0.017 \\
+rolling split & 128 & 0.072 & 0.060 & 0.056 & 0.063 & 0.046 \\
+ & 500 & 0.020 & 0.009 & 0.003 & 0.007 & -0.011 \\
 \addlinespace
-NexCP & 128 & 0.086 & 0.073 & 0.070 & 0.075 & 0.052 \\
- & 500 & 0.052 & 0.035 & 0.033 & 0.042 & 0.016 \\
+NexCP & 128 & 0.086 & 0.071 & 0.071 & 0.076 & 0.057 \\
+ & 500 & 0.052 & 0.034 & 0.034 & 0.041 & 0.021 \\
 \addlinespace
-ACI & 128 & 0.110 & 0.099 & 0.089 & 0.101 & 0.081 \\
- & 500 & 0.111 & 0.096 & 0.093 & 0.099 & 0.074 \\
+ACI & 128 & 0.110 & 0.098 & 0.092 & 0.099 & 0.084 \\
+ & 500 & 0.111 & 0.096 & 0.092 & 0.096 & 0.079 \\
 \addlinespace
-PID & 128 & 0.213 & 0.202 & 0.185 & 0.192 & 0.171 \\
- & 500 & 0.168 & 0.156 & 0.155 & 0.161 & 0.136 \\
+PID & 128 & 0.213 & 0.204 & 0.190 & 0.195 & 0.177 \\
+ & 500 & 0.168 & 0.155 & 0.156 & 0.158 & 0.140 \\
 \bottomrule
 \end{tabular}
 \caption{Loss in log score under four wrappers, in nats per observation, with the noise each wrapper pays on uniform transforms.}
@@ -557,12 +557,12 @@ PID & 128 & 0.213 & 0.202 & 0.185 & 0.192 & 0.171 \\
 \end{table}
 
 Table~\ref{tab:wrappers} shows that the losses again follow the noise. Over the sixteen combinations of wrapper and window, the slopes of measured loss on predicted noise are
-1.01, 1.00, 0.98 and 1.01 for the four forecasters, and the squared correlation is at least 0.99. Every interval contains one.
+1.02, 1.00, 0.99 and 1.01 for the four forecasters, and the squared correlation is at least 0.99. Every interval contains one.
 
 The benchmark's choices are not what drives these losses. Placing the published unit of mass on the test point changes the NexCP losses at 128 past errors by at most 0.006 nats. Reading each
-level's error off the issued threshold changes ACI by at most 0.010 and makes PID worse by 0.018 to 0.043. The benchmark's own rolling split takes the empirical quantile at
+level's error off the issued threshold changes ACI by at most 0.010 and makes PID worse by 0.017 to 0.043. The benchmark's own rolling split takes the empirical quantile at
 $\tau(w+1)/w$ for every level, which is the split conformal position for an upper endpoint and not for a lower one. Against the rank $(w+1)\tau$ used in
-this section, its noise at 128 past errors is 0.075 in place of 0.072, and the losses are higher by 0.005 to 0.013 nats.
+this section, its noise at 128 past errors is 0.075 in place of 0.072, and the losses are higher by 0.005 to 0.012 nats.
 
 It is worth separating three distinct guarantees that the word conformal now spans. Split conformal prediction under exchangeability gives
 finite-sample marginal coverage. Adaptive conformal inference gives long-run, time-average coverage control under distribution shift. Online conformal
@@ -582,29 +582,29 @@ off near 0.05 nats. ACI pays about 0.11 nats at every window, and PID pays 0.17 
  & \multicolumn{2}{c}{outcomes} & \multicolumn{2}{c}{change in quantile loss} & series helped \\
 model & below 10\% & above 90\% & 128 & 500 & at 500 \\
 \midrule
-Chronos-Bolt & 11.8\% & 11.0\% & $+0.56\pm0.12$\% & $+0.02\pm0.07$\% & 46\% \\
-Chronos-2    & 11.7\% & 11.4\% & $+0.84\pm0.11$\% & $+0.20\pm0.06$\% & 32\% \\
-Chronos-3    & 8.2\% & 8.0\% & $+0.48\pm0.08$\% & $-0.15\pm0.06$\% & 56\% \\
-Timestral    & 11.0\% & 10.4\% & $+0.77\pm0.09$\% & $+0.11\pm0.05$\% & 34\% \\
-Moirai 2     & 10.9\% & 10.1\% & $+0.63\pm0.13$\% & $+0.64\pm1.14$\% & 35\% \\
-t0-gamma     & 10.2\% & 10.4\% & $+0.70\pm0.09$\% & $+0.10\pm0.07$\% & 33\% \\
-TiRex-2      & 12.1\% & 11.9\% & $+0.78\pm0.10$\% & $+0.16\pm0.06$\% & 33\% \\
-Toto 2       & 10.5\% & 10.4\% & $+0.87\pm0.11$\% & $+0.19\pm0.06$\% & 29\% \\
+Chronos-Bolt & 11.7\% & 10.9\% & $+0.51\pm0.08$\% & $+0.00\pm0.05$\% & 48\% \\
+Chronos-2    & 11.6\% & 11.4\% & $+0.86\pm0.07$\% & $+0.21\pm0.04$\% & 30\% \\
+Chronos-3    & 7.9\% & 7.9\% & $+0.48\pm0.06$\% & $-0.17\pm0.05$\% & 57\% \\
+Timestral    & 10.8\% & 10.3\% & $+0.90\pm0.27$\% & $+0.13\pm0.07$\% & 35\% \\
+Moirai 2     & 10.8\% & 10.1\% & $+0.68\pm0.12$\% & $+0.36\pm0.57$\% & 34\% \\
+t0-gamma     & 10.1\% & 10.4\% & $+0.73\pm0.07$\% & $+0.16\pm0.09$\% & 31\% \\
+TiRex-2      & 12.0\% & 11.8\% & $+0.76\pm0.07$\% & $+0.14\pm0.04$\% & 35\% \\
+Toto 2       & 10.4\% & 10.4\% & $+0.88\pm0.08$\% & $+0.21\pm0.04$\% & 29\% \\
 \bottomrule
 \end{tabular}
-\caption{Eight foundation models on the same 400 daily series. The loss is the mean quantile loss over the nine deciles, which all eight issue.
+\caption{Eight foundation models on the same 800 daily series. The loss is the mean quantile loss over the nine deciles, which all eight issue.
 Positive changes are worse. Every column is computed on the last 64 changes of each series.}
 \label{tab:fm}
 \end{table}
 
 Several foundation models issue only deciles, so Table~\ref{tab:fm} compares them by quantile loss. The theory above is for the log score, and the
 same pattern appears. With 128 past errors every model gets worse, by 0.5\% to 0.9\%. With 500, Chronos-3, whose forecasts are
-too wide, is helped by 0.15\%, and no other model is helped. The mean for Moirai 2 at 500 is carried by one Treasury-bill index on which its loss
-more than triples. Without that series it is $+0.07\pm0.10$\%.
+too wide, is helped by 0.17\%, and no other model is helped. The mean for Moirai 2 at 500 is carried by one Treasury-bill index on which its loss
+more than triples. Without that series it is $+0.08\pm0.07$\%.
 
 The series are public, and a checkpoint may have met part of one in pretraining. Four of the checkpoints were committed early enough to test this. Chronos-2, Moirai 2, Toto 2 and
-TiRex-2 are scored entirely on changes dated after the checkpoint was committed on 350, 356, 350 and 115 of the 400 series. On those series
-the losses at 128 past errors are 0.79\%, 0.65\%, 0.95\% and 0.89\%. The other four checkpoints are too recent for the comparison.
+TiRex-2 are scored entirely on changes dated after the checkpoint was committed on 714, 727, 714 and 255 of the 800 series. On those series
+the losses at 128 past errors are 0.85\%, 0.74\%, 0.96\% and 0.89\%. The other four checkpoints are too recent for the comparison.
 
 \begin{figure}[t]
 \centering
@@ -616,7 +616,7 @@ as issued. Recalibrated deciles are read off the issued ones by linear interpola
 \end{figure}
 
 Figure~\ref{fig:plane} puts the eight on the coverage--score plane of Section~\ref{sec:coverage}. With 500 past errors the moves are mostly sideways.
-Coverage changes by up to 4.9 points, and loss by at most 0.36\%, against a spread of 8.0\% between the models. All eight end between 78.3\% and 79.6\% coverage, a little
+Coverage changes by up to 4.8 points, and loss by at most 0.22\%, against a spread of 8.6\% between the models. All eight end between 78.7\% and 79.7\% coverage, a little
 short of the nominal 80\%. With 128 past errors every model also moves toward higher loss, and 4 of the eight end further from nominal coverage than they started.
 
 A good model should behave this way. The correction a wrapper learns is a function of past data that the model can also be given. A
@@ -631,10 +631,10 @@ model trained on a proper score can learn it. Once it has, $\KLop(p\,\|\,1)=0$ a
  & \multicolumn{3}{c}{coverage of the 90\% interval} & \multicolumn{2}{c}{change in log score} \\
  & raw & 128 & 500 & 128 & 500 \\
 \midrule
-\texttt{laplace} & 89.7\% & 88.7\% & 89.3\% & $-0.063$ & $-0.009$ \\
-Chronos-2 & 87.2\% & 88.7\% & 89.3\% & $-0.057$ & $-0.003$ \\
-Timestral & 88.2\% & 88.2\% & 89.1\% & $-0.065$ & $-0.007$ \\
-t0-gamma  & 88.2\% & 88.6\% & 89.3\% & $-0.040$ & $+0.017$ \\
+\texttt{laplace} & 89.7\% & 88.9\% & 89.4\% & $-0.060$ & $-0.009$ \\
+Chronos-2 & 87.2\% & 88.8\% & 89.4\% & $-0.056$ & $-0.003$ \\
+Timestral & 88.2\% & 88.3\% & 89.2\% & $-0.063$ & $-0.007$ \\
+t0-gamma  & 88.2\% & 88.6\% & 89.3\% & $-0.046$ & $+0.011$ \\
 \bottomrule
 \end{tabular}
 \caption{Coverage and log score before and after recalibrating from 128 and 500 past errors.}
@@ -643,7 +643,7 @@ t0-gamma  & 88.2\% & 88.6\% & 89.3\% & $-0.040$ & $+0.017$ \\
 
 Table~\ref{tab:cov} gives coverage and log score before and after recalibrating. With 500 past errors recalibration moves the coverage of the three foundation models toward 90\%. At 128 past
 errors it lowers the log score of all four forecasters. The same holds within series. At 128 past errors, among the
-series whose coverage came closer to 90\%, the log score still fell in 77\% to 86\%. A user who monitored coverage would
+series whose coverage came closer to 90\%, the log score still fell in 76\% to 84\%. A user who monitored coverage would
 conclude that split conformal prediction had worked.
 
 \subsection{Recalibration helps badly calibrated forecasters}\label{sec:pays}

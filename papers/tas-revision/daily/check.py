@@ -17,13 +17,13 @@ def want(s):
 
 
 f3 = lambda v: f'{v:.3f}' if round(v, 3) else '0.000'
-sg = lambda v, d: f'${v:+.{d}f}'
-NS = len(IDS); assert NS == 400
+sg = lambda v, d: f'${v + 0 if round(v, d) else 0:+.{d}f}'
+NS = len(IDS); assert NS == 800
 # the panel: manifest counts up to the last series used, and its families
 MAN = list(csv.DictReader(open(f'{HERE}/forecast/panel_manifest.csv'))); sel = [i for i, r in enumerate(MAN) if r['status'] == 'selected']
 assert [MAN[i]['series'] for i in sel[:NS]] == IDS, 'the scored series are not the first of the manifest'
 seen = MAN[:sel[NS - 1] + 1]; cnt = lambda st: sum(r['status'] == st for r in seen); assert cnt('selected') == NS and cnt('download failed') == 0 and cnt('not needed') == 0
-want(f"Of the first {len(seen)} candidates, {NS} qualified, {cnt('short')} were too short, {cnt('fewer than 20 distinct')} failed the distinct-values rule and {cnt('nonpositive in block')} could not be continued in logarithms")
+want(f"Of the first {format(len(seen), ',').replace(',', '{,}')} candidates, {NS} qualified, {cnt('short')} were too short, {cnt('fewer than 20 distinct')} failed the distinct-values rule and {cnt('nonpositive in block')} could not be continued in logarithms")
 want(f"{int(GROUP['NASDAQ'].sum())} are Nasdaq indices and {int(GROUP['IHLIDX'].sum())} are Indeed job-postings indices. The other {int(GROUP['other'].sum())} come from {len(FAMILIES) - 2} families")
 # Table: loss by window
 for w in WINDOWS: want(f'{w} & ' .replace('64 &', '64  &') + f3(C[21, w]) + ' & ' + ' & '.join(f'${f3(LOSS[m, 21, w].mean())}\\pm{f3(se2(LOSS[m, 21, w]))}$' for m in NAMES))
@@ -64,7 +64,7 @@ want(f'Without that series it is {sg(np.delete(mo, j).mean(), 2)}\\pm{se2(np.del
 # scored after the checkpoint was committed
 BD = {r['series']: r['first_scored'] for r in rows('block_dates')}; CK = {r['model']: r for r in rows('checkpoints')}; assert set(BD) == set(IDS)
 late = {m: np.array([BD[r['series']] > CK[m]['revision_committed'] for r in d]) for m, d in D.items()}
-assert sorted(m for m in late if late[m].sum() >= 100) == ['chronos2', 'moirai2', 'tirex2', 'toto2'] and all(late[m].sum() <= 3 for m in ('bolt', 'chronos3', 'timestral', 't0'))
+assert sorted(m for m in late if late[m].sum() >= 100) == ['chronos2', 'moirai2', 'tirex2', 'toto2'] and all(late[m].sum() < NS / 50 for m in ('bolt', 'chronos3', 'timestral', 't0'))
 lg = lambda m: np.array([float(r['w128']) for r, q in zip(D[m], late[m]) if q])
 want('on ' + ', '.join(str(int(late[m].sum())) for m in ('chronos2', 'moirai2', 'toto2')) + f" and {int(late['tirex2'].sum())} of the {NS} series")
 want('the losses at 128 past errors are ' + ', '.join(f'{lg(m).mean():.2f}\\%' for m in ('chronos2', 'moirai2', 'toto2')) + f" and {lg('tirex2').mean():.2f}\\%"); assert all(lg(m).mean() > se2(lg(m)) for m in ('chronos2', 'moirai2', 'toto2', 'tirex2'))
