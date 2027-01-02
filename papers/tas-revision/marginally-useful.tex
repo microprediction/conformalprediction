@@ -138,8 +138,8 @@ An empirical law has no density and would score $-\infty$, so $\widehat G_\kappa
 version. This is a requirement of the log score. Finite-sample coverage needs no density.
 
 \begin{lemma}[Chain rule]\label{lem:chain}
-Let $(U,V)$ have a joint density with $\I(U;V)<\infty$, let $P_V$ be the law of $V$ with density $p_V$, and let $Q$ have density $q$
-with $\KLop(P_V\,\|\,Q)<\infty$. Then
+Let $U$ be any random element and let $V$ be real with conditional density $p(\cdot\given U)$, so that the law $P_V$ of $V$ has a density $p_V$.
+Suppose $\I(U;V)<\infty$ and let $Q$ have density $q$ with $\KLop(P_V\,\|\,Q)<\infty$. Then
 \[
 \E\log\frac{p(V\given U)}{q(V)}=\I(U;V)+\KLop(P_V\,\|\,Q).
 \]
@@ -151,7 +151,8 @@ Insert $p_V(V)$ inside the logarithm:
 \E\log\frac{p(V\given U)}{q(V)}
 =\E\log\frac{p(V\given U)}{p_V(V)}+\E\log\frac{p_V(V)}{q(V)} .
 \]
-The first expectation is $\I(U;V)$ by definition. The integrand of the second depends on $V$ alone, and $V$ has law $P_V$, so
+The ratio $p(v\given u)/p_V(v)$ is the density of the joint law of $(U,V)$ with respect to the product of its marginals, so the first expectation is
+$\I(U;V)$. No density is asked of $U$, which may be discrete. The integrand of the second depends on $V$ alone, and $V$ has law $P_V$, so
 \[
 \E\log\frac{p_V(V)}{q(V)}=\int p_V(v)\log\frac{p_V(v)}{q(v)}\,dv=\KLop(P_V\,\|\,Q). \qedhere
 \]
@@ -224,12 +225,14 @@ $\KLop(G_\kappa\,\|\,\widehat G_\kappa)\to0$, the regret \eqref{eq:gap} tends to
 \end{lemma}
 
 \begin{proof}
-In the i.i.d.\ case the first claim is the Glivenko--Cantelli theorem. In the ergodic case the scores $W_i=A(X_i,Y_i)$ are stationary and ergodic, so the
-ergodic theorem gives
+Fix a stratum $k$ and write $\pi_k=\Pr\{\kappa(X)=k\}>0$. The empirical law of the scores in the stratum is the ratio
 \[
-\frac1n\sum_{i=1}^n\mathbf 1\{W_i\le w\}\;\to\;G_\kappa(w)\quad\text{almost surely}
+\widehat G^{\,n}_k(w)=\frac{n^{-1}\sum_{i=1}^n\mathbf 1\{\kappa(X_i)=k,\;W_i\le w\}}{n^{-1}\sum_{i=1}^n\mathbf 1\{\kappa(X_i)=k\}},
+\qquad W_i=A(X_i,Y_i).
 \]
-for each $w$ in a countable dense set. Distribution functions are monotone and $G_\kappa$ is continuous, so convergence on a dense set is uniform.
+The pairs $(\kappa(X_i),W_i)$ are i.i.d.\ or stationary and ergodic. By the strong law in the first case and the ergodic theorem in the second, the
+numerator tends to $\pi_kG_k(w)$ and the denominator to $\pi_k$, almost surely, so $\widehat G^{\,n}_k(w)\to G_k(w)$
+for each $w$ in a countable dense set. Distribution functions are monotone and $G_k$ is continuous, so convergence on a dense set is uniform.
 The second claim follows from \eqref{eq:gap}, whose second term tends to zero.
 \end{proof}
 
